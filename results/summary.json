@@ -1,0 +1,79 @@
+{
+  "gemms": 50071,
+  "mean_utilization_percent": 16.07851096756882,
+  "capacity_weighted_utilization_percent": 19.800895726982247,
+  "worst_five": [
+    {
+      "M": 1,
+      "K": 1,
+      "N": 64,
+      "mac_utilization": 8.18062827225131e-05,
+      "cycles": 191
+    },
+    {
+      "M": 1,
+      "K": 64,
+      "N": 1,
+      "mac_utilization": 0.0001220703125,
+      "cycles": 128
+    },
+    {
+      "M": 1,
+      "K": 128,
+      "N": 1,
+      "mac_utilization": 0.0001220703125,
+      "cycles": 256
+    },
+    {
+      "M": 1,
+      "K": 256,
+      "N": 1,
+      "mac_utilization": 0.0001220703125,
+      "cycles": 512
+    },
+    {
+      "M": 1,
+      "K": 512,
+      "N": 1,
+      "mac_utilization": 0.0001220703125,
+      "cycles": 1024
+    }
+  ],
+  "best_five": [
+    {
+      "M": 128,
+      "K": 64,
+      "N": 64,
+      "mac_utilization": 0.4025157232704403,
+      "cycles": 318
+    },
+    {
+      "M": 128,
+      "K": 64,
+      "N": 128,
+      "mac_utilization": 0.4025157232704403,
+      "cycles": 636
+    },
+    {
+      "M": 128,
+      "K": 64,
+      "N": 192,
+      "mac_utilization": 0.4025157232704403,
+      "cycles": 954
+    },
+    {
+      "M": 128,
+      "K": 64,
+      "N": 256,
+      "mac_utilization": 0.4025157232704403,
+      "cycles": 1272
+    },
+    {
+      "M": 128,
+      "K": 128,
+      "N": 64,
+      "mac_utilization": 0.4025157232704403,
+      "cycles": 636
+    }
+  ]
+}

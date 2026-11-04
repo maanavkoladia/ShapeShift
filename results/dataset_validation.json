@@ -1,0 +1,29 @@
+{
+  "dataset_rows": 50071,
+  "unique_rows": 50071,
+  "required_wave_shapes": 8273,
+  "stored_wave_records": 8280,
+  "coverage_and_invariants": "pass",
+  "raw_pe_count_integrity": "pass",
+  "model_and_csv_hashes": "pass",
+  "direct_dnn_checks": [
+    {
+      "MKN": [
+        12544,
+        147,
+        64
+      ],
+      "cycles": 93492,
+      "all_counters_and_pes_match": true
+    },
+    {
+      "MKN": [
+        197,
+        768,
+        768
+      ],
+      "cycles": 83088,
+      "all_counters_and_pes_match": true
+    }
+  ]
+}

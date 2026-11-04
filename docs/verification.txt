@@ -1,0 +1,16 @@
+Focused implementation audit, Python 3.12.2, 2026-11-03
+Command: python verify_model.py
+
+PASS array=1x1, wave_rows=1, MKN=(1,1,1), cycles=2, MACs=1
+PASS array=2x2, wave_rows=2, MKN=(2,3,2), cycles=12, MACs=12
+PASS array=2x3, wave_rows=2, MKN=(3,5,7), cycles=105, MACs=105
+PASS array=4x3, wave_rows=3, MKN=(2,1,2), cycles=10, MACs=4
+PASS array=1x4, wave_rows=2, MKN=(3,3,5), cycles=48, MACs=45
+PASS array=4x1, wave_rows=2, MKN=(3,5,2), cycles=68, MACs=30
+PASS array=64x64, wave_rows=128, MKN=(2,3,2), cycles=130, MACs=12
+PASS exact integer outputs, independent timing, per-cycle MAC locations,
+     per-PE counts, token invariants, shape/numeric timing equivalence.
+Scope: focused model audit only; no workload benchmarks or RTL comparison.
+
+These checks establish consistency with the documented model, not equivalence
+to a specific commercial accelerator or the full FlexSA implementation.

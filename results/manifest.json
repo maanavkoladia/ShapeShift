@@ -1,0 +1,32 @@
+{
+  "simulator_sha256": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+  "rows": 64,
+  "cols": 64,
+  "wave_rows": 128,
+  "cache_schema": 1,
+  "python": "3.12.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "unique_gemms": 50071,
+  "distinct_required_waves": 8273,
+  "workers": 8,
+  "method": "memoized_exact_waves",
+  "boundary_K": [
+    64,
+    256,
+    768
+  ],
+  "boundary_M_N": [
+    1,
+    128
+  ],
+  "elapsed_seconds_before_analysis": 6.91013490000114,
+  "csv_sha256": "11e982e028f20d27cf01dfbd15dfd3d5ce6a593ec2309477d09e01f3cfc92b6d",
+  "experiment_source_sha256": {
+    "analyze_results.py": "c7a07fdc55dd7d054f293bae67d0b67a3a61717895752bb75c9fec0e58fa66ff",
+    "measured_waves.py": "071fc4530d15de0047090272ecb9a21e4b316422630069e7e2969c4726d401ab",
+    "plot_results.py": "c53b68cc7b0c55142c3c9f1bfe0e61d10d7bf487a379c2fd3c8969e30045bd5d",
+    "run_gemm_sweep.py": "1bd07a26a1f25c4b3e6bebee39d1ebb8d5f776db366044e76edda1f2bde8e40f",
+    "verify_results.py": "11771eab1e36da7a6768893510e711891ebdb63b1ff686f55d57517c08d2227a",
+    "workloads.py": "390df9549a08037eebbfd0f553c5118bdc04c12903f0078a11d8db27e34b5bee"
+  }
+}
