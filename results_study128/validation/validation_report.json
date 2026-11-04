@@ -1,0 +1,1103 @@
+{
+  "status": "pass",
+  "failures": [],
+  "manifest_status": "complete",
+  "per_config": [
+    {
+      "config": "128x128_w128",
+      "csv": "results_study128/csv/gemm_128x128_w128.csv",
+      "rows": 66628,
+      "mn_grid_points": 65536,
+      "row_invariant_failures": {},
+      "wave_records": 16833,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "128x128_w32",
+      "csv": "results_study128/csv/gemm_128x128_w32.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 71,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "128x128_w64",
+      "csv": "results_study128/csv/gemm_128x128_w64.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 72,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "128x128_w256",
+      "csv": "results_study128/csv/gemm_128x128_w256.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 77,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "128x128_w512",
+      "csv": "results_study128/csv/gemm_128x128_w512.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 88,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "128x128_w1024",
+      "csv": "results_study128/csv/gemm_128x128_w1024.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 88,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "16x16_w128",
+      "csv": "results_study128/csv/gemm_16x16_w128.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 62,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "32x32_w128",
+      "csv": "results_study128/csv/gemm_32x32_w128.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 65,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "64x64_w128",
+      "csv": "results_study128/csv/gemm_64x64_w128.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 68,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "256x256_w128",
+      "csv": "results_study128/csv/gemm_256x256_w128.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 82,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "16x16_w1024",
+      "csv": "results_study128/csv/gemm_16x16_w1024.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 68,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "32x32_w512",
+      "csv": "results_study128/csv/gemm_32x32_w512.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 72,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "64x64_w256",
+      "csv": "results_study128/csv/gemm_64x64_w256.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 67,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "256x256_w64",
+      "csv": "results_study128/csv/gemm_256x256_w64.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 79,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "64x256_w128",
+      "csv": "results_study128/csv/gemm_64x256_w128.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 72,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "256x64_w128",
+      "csv": "results_study128/csv/gemm_256x64_w128.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 75,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "64x256_w64",
+      "csv": "results_study128/csv/gemm_64x256_w64.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 71,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    },
+    {
+      "config": "256x64_w64",
+      "csv": "results_study128/csv/gemm_256x64_w64.csv",
+      "rows": 107,
+      "row_invariant_failures": {},
+      "wave_records": 74,
+      "wave_record_failures": {},
+      "tile_count_vs_enumeration_failures": 0
+    }
+  ],
+  "direct_vs_cached": [
+    {
+      "config": "128x128_w128",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 256,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 131,
+      "K": 133,
+      "N": 135,
+      "cycles": 3096,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 256,
+      "K": 256,
+      "N": 128,
+      "cycles": 2040,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 2541,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 1,
+      "K": 128,
+      "N": 1,
+      "cycles": 256,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 256,
+      "K": 128,
+      "N": 256,
+      "cycles": 2040,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 200,
+      "K": 128,
+      "N": 77,
+      "cycles": 862,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 128,
+      "K": 4096,
+      "N": 129,
+      "cycles": 28576,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 197,
+      "K": 768,
+      "N": 768,
+      "cycles": 34596,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w128",
+      "M": 12544,
+      "K": 147,
+      "N": 64,
+      "cycles": 87416,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w32",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 256,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w32",
+      "M": 35,
+      "K": 133,
+      "N": 135,
+      "cycles": 2712,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w32",
+      "M": 64,
+      "K": 256,
+      "N": 128,
+      "cycles": 1656,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w32",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 7416,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w64",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 256,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w64",
+      "M": 67,
+      "K": 133,
+      "N": 135,
+      "cycles": 2840,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w64",
+      "M": 128,
+      "K": 256,
+      "N": 128,
+      "cycles": 1784,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w64",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 4491,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w256",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 256,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w256",
+      "M": 259,
+      "K": 133,
+      "N": 135,
+      "cycles": 3608,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w256",
+      "M": 512,
+      "K": 256,
+      "N": 128,
+      "cycles": 2552,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w256",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 1566,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w512",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 256,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w512",
+      "M": 515,
+      "K": 133,
+      "N": 135,
+      "cycles": 4632,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w512",
+      "M": 1024,
+      "K": 256,
+      "N": 128,
+      "cycles": 3576,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w512",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 1566,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w1024",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 256,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w1024",
+      "M": 1027,
+      "K": 133,
+      "N": 135,
+      "cycles": 6680,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w1024",
+      "M": 2048,
+      "K": 256,
+      "N": 128,
+      "cycles": 5624,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "128x128_w1024",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 1566,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w128",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 32,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w128",
+      "M": 131,
+      "K": 21,
+      "N": 23,
+      "cycles": 856,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w128",
+      "M": 256,
+      "K": 32,
+      "N": 16,
+      "cycles": 696,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w128",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 27113,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w128",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 64,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w128",
+      "M": 131,
+      "K": 37,
+      "N": 39,
+      "cycles": 1176,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w128",
+      "M": 256,
+      "K": 64,
+      "N": 32,
+      "cycles": 888,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w128",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 11050,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w128",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 128,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w128",
+      "M": 131,
+      "K": 69,
+      "N": 71,
+      "cycles": 1816,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w128",
+      "M": 256,
+      "K": 128,
+      "N": 64,
+      "cycles": 1272,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w128",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 5200,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w128",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 512,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w128",
+      "M": 131,
+      "K": 261,
+      "N": 263,
+      "cycles": 5656,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w128",
+      "M": 256,
+      "K": 512,
+      "N": 256,
+      "cycles": 3576,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w128",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 2718,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w1024",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 32,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w1024",
+      "M": 1027,
+      "K": 21,
+      "N": 23,
+      "cycles": 4440,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w1024",
+      "M": 2048,
+      "K": 32,
+      "N": 16,
+      "cycles": 4280,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "16x16_w1024",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 22914,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w512",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 64,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w512",
+      "M": 515,
+      "K": 37,
+      "N": 39,
+      "cycles": 2712,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w512",
+      "M": 1024,
+      "K": 64,
+      "N": 32,
+      "cycles": 2424,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "32x32_w512",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 8480,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w256",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 128,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w256",
+      "M": 259,
+      "K": 69,
+      "N": 71,
+      "cycles": 2328,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w256",
+      "M": 512,
+      "K": 128,
+      "N": 64,
+      "cycles": 1784,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x64_w256",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 3585,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w64",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 512,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w64",
+      "M": 67,
+      "K": 261,
+      "N": 263,
+      "cycles": 5400,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w64",
+      "M": 128,
+      "K": 512,
+      "N": 256,
+      "cycles": 3320,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x256_w64",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 5042,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w128",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 128,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w128",
+      "M": 131,
+      "K": 69,
+      "N": 263,
+      "cycles": 2584,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w128",
+      "M": 256,
+      "K": 128,
+      "N": 256,
+      "cycles": 2040,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w128",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 2955,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w128",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 512,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w128",
+      "M": 131,
+      "K": 261,
+      "N": 71,
+      "cycles": 4888,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w128",
+      "M": 256,
+      "K": 512,
+      "N": 64,
+      "cycles": 2808,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w128",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 5152,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w64",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 128,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w64",
+      "M": 67,
+      "K": 69,
+      "N": 263,
+      "cycles": 2328,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w64",
+      "M": 128,
+      "K": 128,
+      "N": 256,
+      "cycles": 1784,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "64x256_w64",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 4925,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w64",
+      "M": 1,
+      "K": 1,
+      "N": 1,
+      "cycles": 512,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w64",
+      "M": 67,
+      "K": 261,
+      "N": 71,
+      "cycles": 4632,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w64",
+      "M": 128,
+      "K": 512,
+      "N": 64,
+      "cycles": 2552,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    },
+    {
+      "config": "256x64_w64",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "cycles": 9516,
+      "counter_mismatches": [],
+      "all_pe_counts_match": true,
+      "tile_count_matches_enumeration": true,
+      "status": "pass"
+    }
+  ],
+  "direct_vs_cached_summary": {
+    "cases": 78,
+    "configs": 18,
+    "passed": 78
+  },
+  "prior_64x64_cross_check": {
+    "shared_shapes": 28,
+    "mismatches": [],
+    "status": "pass"
+  },
+  "verify_model_stdout": [
+    "PASS array=1x1, wave_rows=1, MKN=(1,1,1), cycles=2, MACs=1",
+    "PASS array=2x2, wave_rows=2, MKN=(2,3,2), cycles=12, MACs=12",
+    "PASS array=2x3, wave_rows=2, MKN=(3,5,7), cycles=105, MACs=105",
+    "PASS array=4x3, wave_rows=3, MKN=(2,1,2), cycles=10, MACs=4",
+    "PASS array=1x4, wave_rows=2, MKN=(3,3,5), cycles=48, MACs=45",
+    "PASS array=4x1, wave_rows=2, MKN=(3,5,2), cycles=68, MACs=30",
+    "PASS array=64x64, wave_rows=128, MKN=(2,3,2), cycles=130, MACs=12",
+    "PASS exact integer outputs, independent timing, per-cycle MAC locations,",
+    "     per-PE counts, token invariants, shape/numeric timing equivalence.",
+    "Scope: focused model audit only; no workload benchmarks or RTL comparison."
+  ],
+  "traces_direct_check": [
+    {
+      "case": "aligned",
+      "M": 128,
+      "K": 128,
+      "N": 128,
+      "status": "pass"
+    },
+    {
+      "case": "m_tail",
+      "M": 129,
+      "K": 128,
+      "N": 128,
+      "status": "pass"
+    },
+    {
+      "case": "k_tail",
+      "M": 128,
+      "K": 129,
+      "N": 128,
+      "status": "pass"
+    },
+    {
+      "case": "n_tail",
+      "M": 128,
+      "K": 128,
+      "N": 129,
+      "status": "pass"
+    },
+    {
+      "case": "skinny",
+      "M": 1024,
+      "K": 128,
+      "N": 8,
+      "status": "pass"
+    },
+    {
+      "case": "small_m_wide",
+      "M": 8,
+      "K": 256,
+      "N": 512,
+      "status": "pass"
+    },
+    {
+      "case": "irregular",
+      "M": 197,
+      "K": 300,
+      "N": 71,
+      "status": "pass"
+    }
+  ]
+}

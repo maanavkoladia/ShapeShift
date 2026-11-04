@@ -1,0 +1,20 @@
+Precheck passed: 72 uncached full GEMMs across 18 configs
+[128x128_w128] wrote 66,628 GEMM rows -> results_study128/csv/gemm_128x128_w128.csv
+[128x128_w32] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w32.csv
+[128x128_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w64.csv
+[128x128_w256] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w256.csv
+[128x128_w512] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w512.csv
+[128x128_w1024] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w1024.csv
+[16x16_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_16x16_w128.csv
+[32x32_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_32x32_w128.csv
+[64x64_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_64x64_w128.csv
+[256x256_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_256x256_w128.csv
+[16x16_w1024] wrote 107 GEMM rows -> results_study128/csv/gemm_16x16_w1024.csv
+[32x32_w512] wrote 107 GEMM rows -> results_study128/csv/gemm_32x32_w512.csv
+[64x64_w256] wrote 107 GEMM rows -> results_study128/csv/gemm_64x64_w256.csv
+[256x256_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_256x256_w64.csv
+[64x256_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_64x256_w128.csv
+[256x64_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_256x64_w128.csv
+[64x256_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_64x256_w64.csv
+[256x64_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_256x64_w64.csv
+Manifest status: complete

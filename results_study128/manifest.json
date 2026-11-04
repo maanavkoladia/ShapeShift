@@ -1,0 +1,389 @@
+{
+  "study": "ShapeShift 128x128 data collection",
+  "status": "complete",
+  "simulator_path": "systolic/model.py",
+  "simulator_sha256": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+  "measurement_method": "memoized_exact_waves (each distinct wave run by the unmodified Simulator; GEMM counters are sums of measured wave counters)",
+  "baseline": "128x128_w128",
+  "configs": [
+    {
+      "name": "128x128_w128",
+      "rows": 128,
+      "cols": 128,
+      "wave_rows": 128,
+      "pes": 16384,
+      "a_buffer_words_required": 16384,
+      "out_buffer_words_required": 16384,
+      "studies": [
+        "rect_equal_pe_fixed_buffer",
+        "rect_equal_pe_fixed_wave",
+        "square_fixed_buffer",
+        "square_fixed_wave",
+        "wave_sweep_128x128"
+      ],
+      "workload_set": "baseline",
+      "required_waves": 16827,
+      "missing_waves": 0
+    },
+    {
+      "name": "128x128_w32",
+      "rows": 128,
+      "cols": 128,
+      "wave_rows": 32,
+      "pes": 16384,
+      "a_buffer_words_required": 4096,
+      "out_buffer_words_required": 4096,
+      "studies": [
+        "wave_sweep_128x128"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 61,
+      "missing_waves": 0
+    },
+    {
+      "name": "128x128_w64",
+      "rows": 128,
+      "cols": 128,
+      "wave_rows": 64,
+      "pes": 16384,
+      "a_buffer_words_required": 8192,
+      "out_buffer_words_required": 8192,
+      "studies": [
+        "wave_sweep_128x128"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 62,
+      "missing_waves": 0
+    },
+    {
+      "name": "128x128_w256",
+      "rows": 128,
+      "cols": 128,
+      "wave_rows": 256,
+      "pes": 16384,
+      "a_buffer_words_required": 32768,
+      "out_buffer_words_required": 32768,
+      "studies": [
+        "wave_sweep_128x128"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 66,
+      "missing_waves": 0
+    },
+    {
+      "name": "128x128_w512",
+      "rows": 128,
+      "cols": 128,
+      "wave_rows": 512,
+      "pes": 16384,
+      "a_buffer_words_required": 65536,
+      "out_buffer_words_required": 65536,
+      "studies": [
+        "wave_sweep_128x128"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 77,
+      "missing_waves": 0
+    },
+    {
+      "name": "128x128_w1024",
+      "rows": 128,
+      "cols": 128,
+      "wave_rows": 1024,
+      "pes": 16384,
+      "a_buffer_words_required": 131072,
+      "out_buffer_words_required": 131072,
+      "studies": [
+        "wave_sweep_128x128"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 77,
+      "missing_waves": 0
+    },
+    {
+      "name": "16x16_w128",
+      "rows": 16,
+      "cols": 16,
+      "wave_rows": 128,
+      "pes": 256,
+      "a_buffer_words_required": 2048,
+      "out_buffer_words_required": 2048,
+      "studies": [
+        "square_fixed_wave"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 52,
+      "missing_waves": 0
+    },
+    {
+      "name": "32x32_w128",
+      "rows": 32,
+      "cols": 32,
+      "wave_rows": 128,
+      "pes": 1024,
+      "a_buffer_words_required": 4096,
+      "out_buffer_words_required": 4096,
+      "studies": [
+        "square_fixed_wave"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 55,
+      "missing_waves": 0
+    },
+    {
+      "name": "64x64_w128",
+      "rows": 64,
+      "cols": 64,
+      "wave_rows": 128,
+      "pes": 4096,
+      "a_buffer_words_required": 8192,
+      "out_buffer_words_required": 8192,
+      "studies": [
+        "square_fixed_wave"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 58,
+      "missing_waves": 0
+    },
+    {
+      "name": "256x256_w128",
+      "rows": 256,
+      "cols": 256,
+      "wave_rows": 128,
+      "pes": 65536,
+      "a_buffer_words_required": 32768,
+      "out_buffer_words_required": 32768,
+      "studies": [
+        "square_fixed_wave"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 71,
+      "missing_waves": 0
+    },
+    {
+      "name": "16x16_w1024",
+      "rows": 16,
+      "cols": 16,
+      "wave_rows": 1024,
+      "pes": 256,
+      "a_buffer_words_required": 16384,
+      "out_buffer_words_required": 16384,
+      "studies": [
+        "square_fixed_buffer"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 57,
+      "missing_waves": 0
+    },
+    {
+      "name": "32x32_w512",
+      "rows": 32,
+      "cols": 32,
+      "wave_rows": 512,
+      "pes": 1024,
+      "a_buffer_words_required": 16384,
+      "out_buffer_words_required": 16384,
+      "studies": [
+        "square_fixed_buffer"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 61,
+      "missing_waves": 0
+    },
+    {
+      "name": "64x64_w256",
+      "rows": 64,
+      "cols": 64,
+      "wave_rows": 256,
+      "pes": 4096,
+      "a_buffer_words_required": 16384,
+      "out_buffer_words_required": 16384,
+      "studies": [
+        "square_fixed_buffer"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 56,
+      "missing_waves": 0
+    },
+    {
+      "name": "256x256_w64",
+      "rows": 256,
+      "cols": 256,
+      "wave_rows": 64,
+      "pes": 65536,
+      "a_buffer_words_required": 16384,
+      "out_buffer_words_required": 16384,
+      "studies": [
+        "square_fixed_buffer"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 68,
+      "missing_waves": 0
+    },
+    {
+      "name": "64x256_w128",
+      "rows": 64,
+      "cols": 256,
+      "wave_rows": 128,
+      "pes": 16384,
+      "a_buffer_words_required": 8192,
+      "out_buffer_words_required": 32768,
+      "studies": [
+        "rect_equal_pe_fixed_wave"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 61,
+      "missing_waves": 0
+    },
+    {
+      "name": "256x64_w128",
+      "rows": 256,
+      "cols": 64,
+      "wave_rows": 128,
+      "pes": 16384,
+      "a_buffer_words_required": 32768,
+      "out_buffer_words_required": 8192,
+      "studies": [
+        "rect_equal_pe_fixed_wave"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 64,
+      "missing_waves": 0
+    },
+    {
+      "name": "64x256_w64",
+      "rows": 64,
+      "cols": 256,
+      "wave_rows": 64,
+      "pes": 16384,
+      "a_buffer_words_required": 4096,
+      "out_buffer_words_required": 16384,
+      "studies": [
+        "rect_equal_pe_fixed_buffer"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 60,
+      "missing_waves": 0
+    },
+    {
+      "name": "256x64_w64",
+      "rows": 256,
+      "cols": 64,
+      "wave_rows": 64,
+      "pes": 16384,
+      "a_buffer_words_required": 16384,
+      "out_buffer_words_required": 4096,
+      "studies": [
+        "rect_equal_pe_fixed_buffer"
+      ],
+      "workload_set": "comparison",
+      "required_waves": 63,
+      "missing_waves": 0
+    }
+  ],
+  "studies": {
+    "wave_sweep_128x128": [
+      "128x128_w32",
+      "128x128_w64",
+      "128x128_w128",
+      "128x128_w256",
+      "128x128_w512",
+      "128x128_w1024"
+    ],
+    "square_fixed_wave": [
+      "16x16_w128",
+      "32x32_w128",
+      "64x64_w128",
+      "128x128_w128",
+      "256x256_w128"
+    ],
+    "square_fixed_buffer": [
+      "16x16_w1024",
+      "32x32_w512",
+      "64x64_w256",
+      "128x128_w128",
+      "256x256_w64"
+    ],
+    "rect_equal_pe_fixed_wave": [
+      "64x256_w128",
+      "128x128_w128",
+      "256x64_w128"
+    ],
+    "rect_equal_pe_fixed_buffer": [
+      "64x256_w64",
+      "128x128_w128",
+      "256x64_w64"
+    ]
+  },
+  "buffer_policy": {
+    "fixed_wave": {
+      "wave_rows": 128
+    },
+    "fixed_buffer": {
+      "a_input_budget_words": 16384,
+      "output_budget_words": 16384,
+      "rule": "wave_rows = min(A_budget // rows, out_budget // cols)",
+      "units": "words = one A element / one output accumulator element; no bit width assumed"
+    }
+  },
+  "workloads": {
+    "baseline_unique_gemms": 66628,
+    "comparison_unique_gemms": 107,
+    "mn_grid": "M,N = 1..256 at K=128 (65,536 points, no interpolation)"
+  },
+  "python": "3.14.4",
+  "numpy": "2.5.4",
+  "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43",
+  "workers": 4,
+  "elapsed_seconds_this_invocation": 107.7,
+  "csv_sha256": {
+    "128x128_w128": "fdafd7161b27b05b275d28f88fadb073ef8ae53e68fffac09669898cf8874bbb",
+    "128x128_w32": "e16ff1126dd9019c8ff24832ddbe4723f5a31a596350e52a1cb0184ff9484c11",
+    "128x128_w64": "79e63e916a086fb27fc27dba8ee1b148688ce9f688019d4f414bed96a1614c08",
+    "128x128_w256": "911731481e83a1348c63dcae169e821ce795e34215257957acd5db0f930c8ee4",
+    "128x128_w512": "4b9cbde7e1ba1b41773af71a306cf7a3e56e35ad874ea379fe88a51f70f621b6",
+    "128x128_w1024": "eaa95490c27c7cd5807ba6b1acd471b65451977a9e619752348a1c4874ddee2b",
+    "16x16_w128": "5a53fc609c300c432c4c565c71256e6efb41cca849a885aceba3f98d490a29cd",
+    "32x32_w128": "0db1c75bdf78814ad23f4b01c687954ac78f761471354087595e4d7ecefb8376",
+    "64x64_w128": "282008778a242c3e183c68f7fae8ef55d127330647f1ac03a6029ee1a730cca8",
+    "256x256_w128": "6529de07a6784b096ab0847cd9a96d0cd37a3af3af1b139b3405dd4cb86b6419",
+    "16x16_w1024": "2e3951b24632ac9d1160e2f5df4dfecf19a30902252957eb619ff00a99635c0d",
+    "32x32_w512": "a1935c4286a99c0fd4728fc5278ca973dc8f7420a2cb165103f76df8c67ef94b",
+    "64x64_w256": "a9737555ec53166a08eaee2fba90624af2ef14da618c994894c549d24d764337",
+    "256x256_w64": "a2a3f970f04ce3ccf932ce905fedd69cfe1769bedfde5c6e0e724bfb7bd122f8",
+    "64x256_w128": "f02a927ac772c01914cc7480826ea4a79414e8fca9086971127baa4aca260ba6",
+    "256x64_w128": "49c17fce516fffd8cb9d0acb04117b0aa71731aa45d74cb59608c205a32616dd",
+    "64x256_w64": "1142fc46e493e57703b22ccebfa7b7fa63807fa69ea8bbd8b0114d5d126604eb",
+    "256x64_w64": "2a1da7f851d5ec1524a8921a9b25ce58479c2f5f5c22c26ac07a6ef215c479bd"
+  },
+  "wave_cache_sha256": {
+    "128x128_w128": "937b22da6f80fc469a0eaa72ce74b526d456d4490237d3c0d830ae5d34a220cd",
+    "128x128_w32": "e770b3d542b2fe009934a743aae17fa177bb1fa847398a479e1d9ad82fdaa68c",
+    "128x128_w64": "90c5c02d9b2e37fd84e939e023f4c5b4b2ba438fd50e5042c3a7800eec2f2b43",
+    "128x128_w256": "48562b20a9d014351d91e75ecf3c7f45d50001dcb1c2419b53d910ea0b421505",
+    "128x128_w512": "d64e0a3b7fc29f185b9d202feda7cf5311ea32cc6b627992567cfb9b4d024b8d",
+    "128x128_w1024": "f7f00cf01bb5fb52ccb223fa98b07156dfbf747b42b5e05c85d534f6cdeaebc1",
+    "16x16_w128": "6ca2acd2f3ee603059bff22b4e94faf24ecee6a39f61b694170976ff071229c9",
+    "32x32_w128": "68da5ac3d9ebbbe13b7933a4e59beb58e4b67d0aa3957863c6ad0e68d15b5b6e",
+    "64x64_w128": "58064ab10ab6da6292082c5b37045a661276b08d76f7ee91273af4f0506f32bb",
+    "256x256_w128": "6a8302ea3cb68037d8355d12ae990a312a36b4e25bf3051521d3a18b9b0bc20f",
+    "16x16_w1024": "3b959503ea8fcc88284b96d4110200ab14f4356c1b1f09cfc8be38dab5322db6",
+    "32x32_w512": "4d48f6df98ce11feb1875f8c14f594d5f72d6602093a03b2b9ad4c1975f26a04",
+    "64x64_w256": "58a5839f93dc5784bef887c8c159919bb734a9d9affea40d94a1e8f3eac2dd5c",
+    "256x256_w64": "29b526403786241c0ca406157f5d9197d016a432c8592fd24766ef09b2c54e8e",
+    "64x256_w128": "996a2303f095544515f61fdd04c63225ea0af49e60a8e529612bc4a68004c525",
+    "256x64_w128": "4c81afd453002fc83a16a0e1e5c76d8501bae317a9feab2b62ddead4ebd56a97",
+    "64x256_w64": "8f2df645cf5adf7f62e9327845d2b1e2a9c47ce2cfe9a8622b19718e9158a1e2",
+    "256x64_w64": "e7406e04c946f42a705cce917e09013164e126b727c1cd1aaed0959ed37c200a"
+  },
+  "experiment_source_sha256": {
+    "analyze.py": "1ebe7843a5e0cde294ab127d193d515652ef46acc8036223e3287beb56fbb36f",
+    "configs.py": "8be668b25fe09f7d4e2050073531fad25338a838dfbefbf7754949657fa8d12c",
+    "plots.py": "ab82a796f127b83aa4cadec42631d159668f41142a04cd3f870752b75a7dab2c",
+    "run_study.py": "91521b006350e9ae116f02366dba61e0cc4c46676a00ce285776c6929fe8a604",
+    "traces.py": "649470d9caf43cceb0d669a718f75e9284d79178747f872479530091cb2bfd4f",
+    "validate.py": "fdf9006aa4f23d14e9916283769e41b0e0beedd0dfab4f97983f0da6a78ebb1a",
+    "waves.py": "a5cb2bca449b6916cb6cc7ed0899999dfe9233f0bd2ae8e980aa616c4a5441f0",
+    "workloads.py": "61cf626303bbeae0e6453bc42cb478f54b8dd0f0ee2d2a158409d3d2793d33f6"
+  }
+}

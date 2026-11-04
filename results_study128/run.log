@@ -1,0 +1,139 @@
+Precheck passed: 72 uncached full GEMMs across 18 configs
+[128x128_w128] required waves=16,833 cached=11 missing=16,822
+[128x128_w32] required waves=71 cached=11 missing=60
+[128x128_w64] required waves=72 cached=11 missing=61
+[128x128_w256] required waves=77 cached=11 missing=66
+[128x128_w512] required waves=88 cached=11 missing=77
+[128x128_w1024] required waves=88 cached=11 missing=77
+[16x16_w128] required waves=62 cached=11 missing=51
+[32x32_w128] required waves=65 cached=11 missing=54
+[64x64_w128] required waves=68 cached=11 missing=57
+[256x256_w128] required waves=82 cached=11 missing=71
+[16x16_w1024] required waves=68 cached=11 missing=57
+[32x32_w512] required waves=72 cached=11 missing=61
+[64x64_w256] required waves=67 cached=11 missing=56
+[256x256_w64] required waves=79 cached=11 missing=68
+[64x256_w128] required waves=72 cached=11 missing=61
+[256x64_w128] required waves=75 cached=11 missing=64
+[64x256_w64] required waves=71 cached=11 missing=60
+[256x64_w64] required waves=74 cached=11 missing=63
+progress waves=70/17,886 work=0.9% elapsed=1.0min eta~112.7min
+progress waves=138/17,886 work=1.7% elapsed=2.0min eta~114.6min
+progress waves=208/17,886 work=2.6% elapsed=3.0min eta~114.2min
+progress waves=280/17,886 work=3.4% elapsed=4.0min eta~113.6min
+progress waves=356/17,886 work=4.3% elapsed=5.1min eta~111.8min
+progress waves=433/17,886 work=5.2% elapsed=6.1min eta~110.2min
+progress waves=512/17,886 work=6.1% elapsed=7.1min eta~108.5min
+progress waves=593/17,886 work=7.0% elapsed=8.1min eta~106.8min
+progress waves=676/17,886 work=8.0% elapsed=9.1min eta~105.2min
+progress waves=759/17,886 work=8.9% elapsed=10.1min eta~103.8min
+progress waves=844/17,886 work=9.8% elapsed=11.1min eta~102.3min
+progress waves=929/17,886 work=10.7% elapsed=12.1min eta~101.0min
+progress waves=1,017/17,886 work=11.6% elapsed=13.1min eta~99.6min
+progress waves=1,106/17,886 work=12.6% elapsed=14.1min eta~98.2min
+progress waves=1,198/17,886 work=13.6% elapsed=15.2min eta~96.7min
+progress waves=1,290/17,886 work=14.5% elapsed=16.2min eta~95.2min
+progress waves=1,383/17,886 work=15.5% elapsed=17.2min eta~93.8min
+progress waves=1,477/17,886 work=16.4% elapsed=18.2min eta~92.5min
+progress waves=1,573/17,886 work=17.4% elapsed=19.2min eta~91.1min
+progress waves=1,668/17,886 work=18.3% elapsed=20.2min eta~89.8min
+progress waves=1,767/17,886 work=19.3% elapsed=21.2min eta~88.5min
+progress waves=1,869/17,886 work=20.3% elapsed=22.2min eta~87.1min
+progress waves=1,970/17,886 work=21.3% elapsed=23.2min eta~85.8min
+progress waves=2,075/17,886 work=22.3% elapsed=24.2min eta~84.3min
+progress waves=2,180/17,886 work=23.3% elapsed=25.2min eta~82.9min
+progress waves=2,287/17,886 work=24.3% elapsed=26.2min eta~81.6min
+progress waves=2,394/17,886 work=25.3% elapsed=27.2min eta~80.2min
+progress waves=2,502/17,886 work=26.4% elapsed=28.2min eta~78.9min
+progress waves=2,612/17,886 work=27.4% elapsed=29.2min eta~77.6min
+progress waves=2,723/17,886 work=28.4% elapsed=30.3min eta~76.3min
+progress waves=2,834/17,886 work=29.4% elapsed=31.3min eta~75.1min
+progress waves=2,945/17,886 work=30.4% elapsed=32.3min eta~73.9min
+progress waves=3,060/17,886 work=31.4% elapsed=33.3min eta~72.7min
+progress waves=3,176/17,886 work=32.4% elapsed=34.3min eta~71.4min
+progress waves=3,293/17,886 work=33.5% elapsed=35.3min eta~70.2min
+progress waves=3,411/17,886 work=34.5% elapsed=36.3min eta~69.0min
+progress waves=3,531/17,886 work=35.5% elapsed=37.3min eta~67.8min
+progress waves=3,652/17,886 work=36.5% elapsed=38.3min eta~66.6min
+progress waves=3,775/17,886 work=37.5% elapsed=39.3min eta~65.4min
+progress waves=3,899/17,886 work=38.6% elapsed=40.3min eta~64.3min
+progress waves=4,026/17,886 work=39.6% elapsed=41.3min eta~63.1min
+progress waves=4,153/17,886 work=40.6% elapsed=42.4min eta~62.0min
+progress waves=4,280/17,886 work=41.6% elapsed=43.4min eta~60.8min
+progress waves=4,409/17,886 work=42.6% elapsed=44.4min eta~59.7min
+progress waves=4,539/17,886 work=43.6% elapsed=45.4min eta~58.6min
+progress waves=4,673/17,886 work=44.6% elapsed=46.4min eta~57.5min
+progress waves=4,808/17,886 work=45.7% elapsed=47.4min eta~56.4min
+progress waves=4,946/17,886 work=46.7% elapsed=48.4min eta~55.2min
+progress waves=5,085/17,886 work=47.7% elapsed=49.4min eta~54.1min
+progress waves=5,227/17,886 work=48.7% elapsed=50.4min eta~53.0min
+progress waves=5,371/17,886 work=49.7% elapsed=51.4min eta~51.9min
+progress waves=5,517/17,886 work=50.8% elapsed=52.4min eta~50.8min
+progress waves=5,665/17,886 work=51.8% elapsed=53.4min eta~49.7min
+progress waves=5,815/17,886 work=52.8% elapsed=54.4min eta~48.6min
+progress waves=5,966/17,886 work=53.8% elapsed=55.4min eta~47.6min
+progress waves=6,120/17,886 work=54.8% elapsed=56.4min eta~46.5min
+progress waves=6,276/17,886 work=55.8% elapsed=57.4min eta~45.4min
+progress waves=6,438/17,886 work=56.8% elapsed=58.4min eta~44.4min
+progress waves=6,603/17,886 work=57.9% elapsed=59.4min eta~43.3min
+progress waves=6,770/17,886 work=58.9% elapsed=60.4min eta~42.2min
+progress waves=6,940/17,886 work=59.9% elapsed=61.4min eta~41.1min
+progress waves=7,113/17,886 work=60.9% elapsed=62.4min eta~40.1min
+progress waves=7,290/17,886 work=61.9% elapsed=63.4min eta~39.0min
+progress waves=7,469/17,886 work=62.9% elapsed=64.4min eta~38.0min
+progress waves=7,654/17,886 work=63.9% elapsed=65.5min eta~36.9min
+progress waves=7,843/17,886 work=64.9% elapsed=66.5min eta~35.9min
+progress waves=8,038/17,886 work=65.9% elapsed=67.5min eta~34.9min
+progress waves=8,238/17,886 work=66.9% elapsed=68.5min eta~33.8min
+progress waves=8,443/17,886 work=68.0% elapsed=69.5min eta~32.8min
+progress waves=8,653/17,886 work=69.0% elapsed=70.5min eta~31.7min
+progress waves=8,870/17,886 work=70.0% elapsed=71.5min eta~30.7min
+progress waves=9,095/17,886 work=71.0% elapsed=72.5min eta~29.6min
+progress waves=9,325/17,886 work=72.0% elapsed=73.5min eta~28.6min
+progress waves=9,566/17,886 work=73.0% elapsed=74.5min eta~27.6min
+progress waves=9,815/17,886 work=74.0% elapsed=75.5min eta~26.5min
+progress waves=10,075/17,886 work=75.0% elapsed=76.5min eta~25.5min
+progress waves=10,348/17,886 work=76.0% elapsed=77.5min eta~24.5min
+progress waves=10,631/17,886 work=77.0% elapsed=78.5min eta~23.5min
+progress waves=10,931/17,886 work=78.0% elapsed=79.5min eta~22.4min
+progress waves=11,248/17,886 work=79.0% elapsed=80.5min eta~21.4min
+progress waves=11,586/17,886 work=80.0% elapsed=81.5min eta~20.4min
+progress waves=11,951/17,886 work=81.0% elapsed=82.5min eta~19.4min
+progress waves=12,347/17,886 work=82.0% elapsed=83.5min eta~18.4min
+progress waves=12,781/17,886 work=82.9% elapsed=84.5min eta~17.4min
+progress waves=13,270/17,886 work=83.9% elapsed=85.5min eta~16.4min
+progress waves=13,839/17,886 work=84.9% elapsed=86.5min eta~15.4min
+progress waves=14,539/17,886 work=85.8% elapsed=87.5min eta~14.4min
+progress waves=15,520/17,886 work=86.7% elapsed=88.5min eta~13.5min
+progress waves=16,883/17,886 work=87.6% elapsed=89.5min eta~12.7min
+progress waves=16,981/17,886 work=88.5% elapsed=90.5min eta~11.7min
+progress waves=17,052/17,886 work=89.3% elapsed=91.5min eta~11.0min
+progress waves=17,105/17,886 work=89.9% elapsed=92.6min eta~10.4min
+progress waves=17,328/17,886 work=90.7% elapsed=93.6min eta~9.5min
+progress waves=17,342/17,886 work=92.0% elapsed=94.8min eta~8.2min
+progress waves=17,358/17,886 work=93.3% elapsed=96.0min eta~6.9min
+progress waves=17,571/17,886 work=94.5% elapsed=97.1min eta~5.7min
+progress waves=17,587/17,886 work=95.8% elapsed=98.2min eta~4.3min
+progress waves=17,607/17,886 work=97.2% elapsed=99.2min eta~2.8min
+progress waves=17,708/17,886 work=98.4% elapsed=100.2min eta~1.7min
+progress waves=17,832/17,886 work=99.5% elapsed=101.2min eta~0.5min
+progress waves=17,886/17,886 work=100.0% elapsed=101.6min eta~0.0min
+[128x128_w128] wrote 66,627 GEMM rows -> results_study128/csv/gemm_128x128_w128.csv
+[128x128_w32] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w32.csv
+[128x128_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w64.csv
+[128x128_w256] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w256.csv
+[128x128_w512] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w512.csv
+[128x128_w1024] wrote 107 GEMM rows -> results_study128/csv/gemm_128x128_w1024.csv
+[16x16_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_16x16_w128.csv
+[32x32_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_32x32_w128.csv
+[64x64_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_64x64_w128.csv
+[256x256_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_256x256_w128.csv
+[16x16_w1024] wrote 107 GEMM rows -> results_study128/csv/gemm_16x16_w1024.csv
+[32x32_w512] wrote 107 GEMM rows -> results_study128/csv/gemm_32x32_w512.csv
+[64x64_w256] wrote 107 GEMM rows -> results_study128/csv/gemm_64x64_w256.csv
+[256x256_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_256x256_w64.csv
+[64x256_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_64x256_w128.csv
+[256x64_w128] wrote 107 GEMM rows -> results_study128/csv/gemm_256x64_w128.csv
+[64x256_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_64x256_w64.csv
+[256x64_w64] wrote 107 GEMM rows -> results_study128/csv/gemm_256x64_w64.csv
+Manifest status: complete
