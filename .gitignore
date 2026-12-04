@@ -1,3 +1,10 @@
 .venv/
 __pycache__/
 *.pyc
+
+# RTL simulation and Vivado work directories
+rtl/build/
+rtl/vivado/runs/
+.Xil/
+vivado*.jou
+vivado*.log
