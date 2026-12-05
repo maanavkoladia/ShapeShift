@@ -1,0 +1,27 @@
+﻿\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[>=latex,every node/.style={font=\small},box/.style={draw,align=center,minimum height=11mm,text width=31mm,inner sep=3pt}]
+\node[box] (shapes) at (0,0) {Ordered GEMMs\\$(M,K,N)$};
+\node[box] (cost) at (4.05,0) {Host cost source\\profile / heuristic / MLP};
+\node[box] (sched) at (8.1,0) {Host scheduler\\mode path + cache};
+\node[box] (plan) at (12.15,0) {Mode and tile\\descriptors};
+\node[box] (ports) at (12.15,-1.65) {Operand staging\\$A/B$ writes};
+\node[box] (pes) at (8.1,-1.65) {Four PE blocks\\boundary routing};
+\node[box] (sink) at (4.05,-1.65) {Result port\\sink / accumulator};
+\draw[->] (shapes)--(cost); \draw[->] (cost)--(sched); \draw[->] (sched)--(plan);
+\draw[->] (plan)--(ports); \draw[->] (ports)--(pes); \draw[->] (pes)--(sink);
+\draw[->] (plan.south west)--(pes.north east);
+\end{tikzpicture}
+\caption{Control and data flow. Python plans and models execution on the host. The RTL testbench supplies descriptors and operands and consumes result beats. The software model separately simulates a larger array.}
+\label{fig:architecture}
+\end{figure}
+
+\textbf{The fixed core.} For \(C[M,N]=A[M,K]B[K,N]\), physical rows map to \(K\), columns map to \(N\), and \(M\) streams through time. A PE stores a stationary element of \(B\), forwards activation tokens right and partial sums down, and performs one multiply-accumulate (MAC) per enabled cycle when both tokens are valid. All PEs read old neighbor registers and commit together. Weight preload is \(R\) clocks for a core with \(R\) physical rows. A wave with \(m\) stream rows and \(n\) active columns costs \(m+2R+n-2\) clocks including preload and drain. Partial sums still traverse padded physical rows. The simulator waits for tagged outputs. The formula serves as an independent audit. The outer loop visits \(N\) tiles, \(M\) waves, then \(K\) tiles.
+
+\textbf{The partitionable fabric.} Four \(64\times64\) blocks can run as one \(128\times128\), two \(64\times128\), two \(128\times64\), or four \(64\times64\) cores. A round assigns disjoint output tiles in \(N\)-major order and ends at the slowest core. An optional \(K\) split gives multiple cores contiguous reduction slices of one tile and charges cross-core additions. Buffer budgets limit wave length. The small RTL uses the same groupings of \(4\times4\) blocks. Its current \(K\)-tile partials leave the fabric for accumulation by the testbench. Appendix~\ref{app:design} gives the buffers, equations, and interface details.
+
+\textbf{The host scheduler.} ShapeShift enumerates legal modes and tilings and assigns a local cost to each GEMM. Dynamic programming finds the minimum-cost mode path with a cost for changing physical geometry. Ties favor fewer changes. The fast solver retains the cheapest candidate per geometry and reuses repeated block transitions. The runtime alternatives are a switch-aware heuristic, a learned cost model, and a cache keyed by the workload and incoming mode. A prepared request signature avoids hashing hundreds of dimensions on each hit.
+
+\textbf{Execution and concurrency.} Python simulates concurrent subarray steps with a round barrier. The register-level simulator advances synchronous state. Each online planning measurement uses one host thread. Historical shape sweeps parallelized independent wave measurements with worker processes. In RTL, ready/valid handshakes determine ownership at each edge. The controller blocks operand writes while a job is active, holds pending beats stable under backpressure, and drains a job before enabling a new mode.
+
+\textbf{Design decisions.} We held PE and buffer budgets constant to isolate geometry. We replaced utilization-only selection with completion-cycle optimization after duplicate traffic made always-split slower than fixed. We moved profiling off the request path after measuring it in seconds and warm reuse in microseconds. Multicast became an RTL feature after the operand sweep identified duplicate writes as a cause of regressions. Final-sum forwarding and overlapping loads remain design-space estimates.

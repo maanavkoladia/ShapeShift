@@ -1,0 +1,52 @@
+﻿\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,tabularx,longtable,graphicx,tikz,fancyhdr,xurl,titlesec}
+\definecolor{ReportOrange}{HTML}{F7921D}
+\definecolor{ReportGray}{HTML}{7F807F}
+\titleformat{\section}{\normalfont\Large\bfseries\color{ReportOrange}}{\thesection}{1em}{}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={ShapeShift Final Project Report},pdfauthor={Ibraheem Moin, Maanov Koladia, Mazen Hassouna}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\color{ReportGray} ShapeShift --- ECE 382N Final Project Report --- page \thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcommand{\source}[1]{\par\smallskip{\small\emph{Source.} #1}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ReportOrange} Final Project Report}\\[3pt]
+{\Large ShapeShift}\\[3pt]
+{\large Shape-aware scheduling for systolic arrays}\\[4pt]
+ECE 382N \enspace|\enspace Group 17 \enspace|\enspace Fall 2026\\
+Ibraheem Moin \quad Maanov Koladia \quad Mazen Hassouna
+\end{center}
+\section{Summary}
+ShapeShift chooses how a fixed number of systolic-array processing elements cooperate on each matrix multiplication, so an ordered workload can finish in fewer cycles without adding compute units.
+
+Given the dimensions and order of a model's matrix multiplications, the software can simulate a fixed array, estimate candidate partitions, and compile or reuse a schedule. A 64-PE SystemVerilog prototype runs one combined mode and three split modes, with a fixed array from the same source as a baseline. The large workload studies use a separate 16,384-PE software model.
+
+The proposal's stated goal was \textquotedblleft improve useful PE work without increasing the total compute resources.\textquotedblright{} \cite{proposal} \textbf{Met in the evaluated cycle models and RTL simulations.} At matched PE and buffer budgets, the 128-by-128 memory study cut simulated GEMM cycles by 11.8--29.5\% across four workloads and three memory settings. The 64-PE RTL fixture took 63 cycles fixed and 49 cycles with four-way multicast, counting operand loading and output stalls. The same split took 81 cycles with unicast.
+
+The gain comes from fitting the shape to smaller cooperating cores while controlling duplicate operand writes, partial-result traffic, and mode changes. In one illustrative decoder, measured host setup plus modeled GEMM time at an assumed 1 GHz was 5.04 ms fixed, 4.46 ms with a cold heuristic, and 3.09 ms with an already compiled exact schedule. Cold neural scheduling took 9.01 ms. The cached result excludes offline profiling. Physical frequency and area remain open.
+\section{What you built}
+\input{sections/design}
+\section{Correctness}
+\input{sections/correctness}
+\section{Performance}
+\input{sections/performance}
+\section{Against the proposal}
+\input{sections/proposal}
+\section{Team and process}
+\input{sections/team}
+\section{Reproducing your results}
+\input{sections/reproduction}
+\clearpage
+\input{sections/references}
+\clearpage
+\appendix
+\input{sections/appendices}
+\end{document}

@@ -1,0 +1,146 @@
+﻿\section{Extended results}
+\label{app:results}
+\subsection{Fixed array and early adaptive experiments}
+The 64-by-64 sweep had 16.08\% mean and 19.80\% capacity-weighted utilization over its full design grid. The grid dominates the sample, so these averages describe the sweep population. In the 128-by-128 baseline, \((128,128,128)\) uses every PE but yields 25.10\% overall utilization because the wave occupies only 128 of 510 clocks at full-MAC-equivalent capacity. The fixed-wave 128 experiment gives larger waves more buffer storage. On its 107-shape set, increasing the wave from 128 to 1,024 raises capacity-weighted utilization from 23.44\% to 54.79\%; both A and output capacity rise from 16,384 to 131,072 words. The cycle geometric mean relative to wave 128 is 0.644. With matched 16,384-word buffers, aggregate cycles are 108.26 million on 128-by-128 and 85.85 million on 256-by-256, which has four times the PEs and lower weighted utilization (7.39\% versus 23.44\%). Lower utilization alone cannot identify the fastest design when the PE budget changes.
+\source{\file{results/analysis.md} and \file{results_study128/analysis.md}.}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule GEMM \((M,K,N)\) & Combined cycles & Best cycles & Best plan \\ \midrule
+256, 64, 128 & 1,532 & 1,292 & Row or four-way split \\
+256, 256, 256 & 6,640 & 6,640 & Combined \\
+32, 1,024, 64 & 3,584 & 1,736 & Four-way, shared K \\
+1, 4,096, 4,096 & 524,320 & 328,752 & Four-way, disjoint tiles \\
+2,048, 4,096, 4,096 & 12,615,680 & 12,615,680 & Combined \\
+\bottomrule
+\end{tabular}
+\end{center}
+These rows use 128 shared words/cycle, a 16-cycle switch and 128 reduction adds/cycle on the 128-by-128 software fabric. In the full 15-shape evaluation at the same setting, the aggregate cycles ratio is 1.015\(\times\) for the mapper and best, and 0.769\(\times\) for always split. At 32 words/cycle, always split drops to 0.614\(\times\). The nearest-neighbor mapper tied best on ten shapes at the reference setting. For the initial 336-GEMM decoder at 128 words/cycle and switch 16, fixed to exact was 4,265,280 to 4,238,016 for prefill and 2,774,952 to 1,738,888 for decode. At 2,048 cycles per switch, prefill stayed combined. Decode kept the four-way geometry and could change K-shard count without a geometry switch.
+\source{\file{docs/fabric.md}, \file{docs/scheduler.md}.}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.78\linewidth]{figures/pe_activity.png}
+\caption{Additional fixed-model PE activity evidence from the 128-by-128 characterization. The per-PE counts are simulator counters. The visible inactive regions and tails explain why different geometries can help. Source: \file{results_study128/plots/pe_activity_maps_128x128.png}.}
+\end{figure}
+
+\subsection{CNNs and the frozen predictor}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule ResNet batch, shared rate & Fixed cycles & Always four & Exact cycles & Fewer \\ \midrule
+1, 128 & 2,322,474 & 2,395,554 & 2,027,469 & 12.7\% \\
+8, 128 & 15,301,327 & 17,092,351 & 14,107,691 & 7.8\% \\
+1, 32 & 4,554,752 & 5,964,738 & 4,392,357 & 3.6\% \\
+8, 32 & 30,708,474 & 43,561,850 & 30,480,858 & 0.7\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+All rows use 16-cycle transitions. With batch one and 128 words/cycle, the ResNet MLP shortlist measures 52 of 168 profiles, taking 29.18 s versus 47.67 s for exhaustive profiling in a separate cold run. Its resulting schedule is 0.659\% over exact. The reduction in profile count is larger than the reduction in elapsed time because candidate plans share measured waves.
+\source{\file{docs/cnn_mapping.md} and \file{results_cnn_mapping/}.}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule Frozen test & Exact profiles & Shortlist & Exact s & MLP s & Heuristic s \\ \midrule
+VGG-16 & 96 & 29 & 31.3 & 28.7 & 28.1 \\
+Decoder prefill & 48 & 14 & 17.3 & 11.9 & 12.0 \\
+Decoder decode & 48 & 18 & 8.9 & 5.1 & 5.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are single cold-cache runs at 128 words/cycle. Both shortlists include combined and use equal per-shape profile budgets. The heuristic tied the MLP in 20 of 30 sweep settings and beat it in ten. Both stayed within 0.025\% of exact. Prediction alone, with zero target profiles, stayed within 0.461\% across the tested cases. Neither decoder trace contains a training shape. One of the 12 distinct VGG-16 shapes overlapped training, the classifier GEMM \((1,4096,4096)\).
+\source{\file{results_generalization/timings.csv} and \file{docs/generalization.md}.}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.74\linewidth]{figures/predictor_savings.png}
+\caption{Cycle savings for the frozen-predictor evaluation workloads against fixed. The Python-model curves compare shared I/O scenarios, not host planning time. Source: \file{results_generalization/execution_savings.png}.}
+\end{figure}
+
+\subsection{Matched memory, serving replay and scaling}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule Layer-tuned cycle savings & 32/128 & 128/32 & 128/128 \\ \midrule
+ResNet-50 batch 1 & 16.6\% & 17.1\% & 24.9\% \\
+VGG-16 batch 1 & 16.8\% & 16.8\% & 27.9\% \\
+Decoder prefill & 17.0\% & 17.1\% & 29.5\% \\
+Decoder decode & 11.8\% & 11.8\% & 21.2\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rates are backing/on-chip words per cycle. All runs use 32-cycle backing batch latency and a 16-cycle physical transition. The comparison chooses among the same six memory policies for both architectures. The study produced 6,480 profiles and 288 comparisons. Fixed, with serial weight reuse, takes 37.14 million cycles for prefill at 32/128. Switching to double buffering raises that to 46.38 million because halving the bank shortens its waves. The same switch decreases fixed decode from 10.36 to 8.20 million cycles. With a 16-cycle multicast charge, the backing-limited double-buffered reuse schedule benefits from multicast for CNN and prefill. In that comparison decode falls back to unicast.
+\source{\file{docs/memory_experiments.md}, \file{results_memory/layer_tuned_comparison.csv}.}
+
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule Backing/on-chip/latency & Replay & Fixed ms & Empty bucket ms & Warm bucket ms \\ \midrule
+32/128/32 & Long & 253.36 & 223.00 & 211.27 \\
+32/128/32 & Mixed & 59.07 & 100.86 & 46.21 \\
+128/32/32 & Long & 253.36 & 234.13 & 211.27 \\
+128/32/32 & Mixed & 59.07 & 121.32 & 46.21 \\
+16/64/96 & Long & 447.79 & 427.82 & 406.77 \\
+16/64/96 & Mixed & 103.77 & 158.62 & 88.49 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Numbers combine local host planning with modeled GEMM cycles at assumed 1 GHz. Empty bucket starts with the cost table available and no compiled paths. Warm uses median of seven replays. A 64-token bucket matches the sequence oracle's execution cycles in all six cases. Requests carry the previous mode forward. The offline profiling sweep evaluated 11,376 profiles and is separate. The cache lowers the distinct-profile requirement from 1,248 to 576 for long replay, and from 1,680 to 720 for mixed. These counts do not imply like-for-like wall-time savings because of wave reuse.
+\source{\file{docs/replay.md}, \file{results_replay/comparison.csv}.}
+
+The expanded 4-by-4 grid uses the same 16,384 PEs. At 32/128 and a 16-cycle switch it cuts an additional 2.64\% for VGG-16, 0.27\% for prefill and 6.52\% for mixed decode over the old adaptive modes. Mixed decode adds 720 distinct plan/policy profiles and 7.42 ms of local solve time to save 758,656 execution cycles. A 4-by-2 grid alone captures 6.10\% for mixed decode. Half-length waves improved none of the evaluated workload totals. At 64 extra routing cycles per K step, the expanded menu still saved 1.25\% on mixed decode while VGG and prefill fell back. A separate matched-within-size comparison at 256-by-256 measures 27.48\% fewer cycles for \((8,128,512)\), 22.16\% for \((1,1024,64)\), and 2.01\% for aligned \((256,256,256)\). The 256-by-256 fabric has four times the PEs and logical storage of the 128-by-128 design in that study, with equal external rates.
+\source{\file{docs/partition_study.md}, \file{results_partitions/}.}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule Workload & Fixed cycles & Adaptive cycles & Fewer \\ \midrule
+SmolLM2-135M prefill & 15,773,340 & 13,361,648 & 15.29\% \\
+SmolLM2-135M decode & 7,655,010 & 6,635,482 & 13.32\% \\
+Dense bottleneck fwd./bwd. & 68,072 & 57,662 & 15.29\% \\
+Reduced bottleneck fwd./bwd. & 54,727 & 46,055 & 15.85\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+The 864-profile small-model study uses the 128-by-128 fabric, four memory policies, 32 backing and 128 on-chip words/cycle, transition cost 16, and 16 extra cycles per split multicast K step. Each fixed arm can tune its policy per layer. These traces use architecture-derived dimensions or synthetic gradients. They do not execute models or training.
+\source{\file{docs/small_models.md}, \file{results_small_models/comparison.csv}.}
+
+\subsection{RTL and analytical extension detail}
+The 960-row port sweep combines four shapes, six input rates, five output rates, and eight variants (fixed, combined, and three split modes with each delivery policy). On the short-K fixture the best multicast split wins at every tested rate pair, by 1.04--1.84\(\times\). For \((16,8,8)\) and \((16,8,2)\), extra K tiles generally erase splitting gains. The direct replay CSV contains 132 rows and 12 fixed references. The results below are geometric means of fixed cycles divided by each policy's cycles, with each setting weighted equally.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule Policy & Unicast & Wins & Multicast & Wins \\ \midrule
+Always combined & 1.000 & 0/12 & 1.000 & 0/12 \\
+Always four-way & 0.704 & 1/12 & 1.012 & 7/12 \\
+Original Python & 1.043 & 11/12 & 1.081 & 10/12 \\
+Python modes, balanced mapping & 0.991 & 5/12 & 1.045 & 8/12 \\
+RTL-profile oracle & 1.069 & 12/12 & 1.116 & 12/12 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The later independent estimator matches 960 port and 672 per-GEMM profile totals. It scores all 24 replay settings by composing measured RTL profile costs plus a conservative one-cycle switch. Under that protocol it ties the oracle, wins all settings, and attains 1.059\(\times\) unicast and 1.109\(\times\) multicast over fixed with its mapping tuned. Those are separate from direct replay.
+\source{\file{rtl/study/results/replay.csv}, \file{results_next_steps/rtl_validation.csv}, \file{results_next_steps/rtl_scheduling.csv}.}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule Analytical variant & vs. old adaptive & vs. matched fixed & Wins & Losses \\ \midrule
+Original streaming & 1.000 & 1.099 & 0 & 0 \\
+Drain after accumulation & 0.974 & 1.136 & 21 & 49 \\
+Double buffering & 1.079 & 1.194 & 53 & 17 \\
+Drain plus double buffering & 1.028 & 1.227 & 35 & 34 \\
+Forward final sums & 1.074 & 1.125 & 33 & 0 \\
+Forward sums plus double buffering & 1.138 & 1.220 & 57 & 13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Wins and losses are against original adaptive out of 70 cases. Both speedup columns are geometric means with different denominators. The accumulator sensitivity pairs throughput and extra tile delay at (16,0), (4,1), and (1,4). The joint forwarding and prefetch design achieves 1.138, 1.013, and 0.717\(\times\) versus original adaptive under those settings. The slow accumulator can be worse than retaining streaming even with equal-PE resources.
+\source{\file{results_next_steps/hardware.csv} and \file{results_next_steps/accumulator_sensitivity.csv}.}
+
+\subsection{Detailed planning totals}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule Trace & Fixed & Heuristic & MLP & Budgeted & Cached exact \\ \midrule
+VGG-16 & 10.585 & 9.327 & 15.863 & 9.354 & 8.715 \\
+Prefill & 15.443 & 16.592 & 21.242 & 16.633 & 15.252 \\
+Decode & 5.040 & 4.465 & 9.009 & 4.496 & 3.090 \\
+\bottomrule
+\end{tabular}
+\end{center}
+All cells are one-use milliseconds, with execution cycles at assumed 1 GHz and median host setup. Cached exact excludes its offline compile. Fresh profile-only times are 42.18, 16.84 and 8.16 seconds respectively. Exact precompiled execution plus a prepared cache hit wins all three at this assumption, but prefill's benefit is roughly 1.3\%. Cold planning includes shape preparation. The report's latency measurements are specific to the Windows host. The saved data also sweep 1, 10, 100, 10,000 and 100,000 uses at assumed 100 MHz and 1 GHz. For an offline cost \(P\), fixed execution time \(F\), adaptive execution time \(A\), and per-use overhead \(H\), reuse amortizes profiling only if \(n(F-A-H)>P\). A positive numerator alone cannot rescue a slow hot path.
+\source{\file{results_next_steps/planning.csv}, \file{results_next_steps/planning_samples.csv}.}
