@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
+.presentation_tools/
 
 # RTL simulation and Vivado work directories
 rtl/build/

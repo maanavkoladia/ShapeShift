@@ -1,0 +1,29 @@
+{
+  "training_plans": 584,
+  "training_shapes": 37,
+  "held_out_shapes": 42,
+  "training_seconds": 0.7744,
+  "training_epochs": 90,
+  "hidden_width": 16,
+  "seed": 42,
+  "comparisons": 80,
+  "shortlist_timing": {
+    "bandwidth": 128,
+    "batch": 1,
+    "profile_seconds": 29.1811,
+    "profiling_and_scheduling_seconds": 29.182,
+    "measured_plans": 52,
+    "steps": 54
+  },
+  "source_sha256_normalized_lf": {
+    "benchmark_learned.py": "cbb49c08d0e51f3b89491adf2fafda43848dcdadf0a97a287f07b18f22355b4c",
+    "systolic/learned_cost.py": "34bceeb441ed3eeb4482347a4cc01a2ebce035403b336e3b0cc64f8cde2099b3",
+    "systolic/scheduler.py": "80dbd31391f0863b151dd6a5aa5b42a0d3879b5d77f16c99bb0f568358f70ea6",
+    "systolic/mapper.py": "fa57bd9ad691570b360cc849ce78bbb6a4da712e3c0685c5e6ab2cd2de4196ca"
+  },
+  "input_sha256": {
+    "results_fabric\\all_plans.csv": "20595e12445ea7e071a7a12d6eee5f7a186aa56f0fcceac61373cc1ce29b5010",
+    "results_scheduler\\profiles.csv": "c6646079e8272945a963ef8c06742813ec7086d0f9ed73d9686efea4704b99e1",
+    "results_cnn_mapping\\cnn_profiles.csv": "3c4a1b8c7bb9d07837f330dcf545b40c77af00961b5951c31841b9c207d0f86d"
+  }
+}

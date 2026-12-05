@@ -1,0 +1,5 @@
+bandwidth,batch,distinct_shapes,mean_absolute_relative_cost_error,shortlist_has_fastest_plan
+128,1,21,0.03156494268586682,16
+128,8,21,0.03160160047729225,20
+32,1,21,0.02731990466376684,20
+32,8,21,0.03387785067844177,20

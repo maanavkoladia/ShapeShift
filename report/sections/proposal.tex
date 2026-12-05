@@ -1,0 +1,16 @@
+﻿The proposal goal was \textquotedblleft improve useful PE work without increasing the total compute resources.\textquotedblright{} \cite{proposal} The proposal listed PE utilization, cycles, and memory traffic as metrics and set no numerical speedup threshold. The phase-one update further defined success as fewer total cycles after the costs of cooperation. \cite{update} The results meet that criterion on the matched workloads reported in \S4. Always splitting and cold neural planning miss it in several regimes.
+
+There was no explicit risk table in the eight-slide proposal. The first two rows below reconstruct risks from its design and evaluation sections. The remaining rows record problems found during implementation.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}p{.12\linewidth}X@{}}
+\toprule Risk & Observed & Evidence and response \\ \midrule
+One fixed geometry underfills for irregular shapes & Yes & Axis sweeps separate short streams, idle rows and columns, and extra waves at tile boundaries. \\
+Smaller cores under the same PE budget may fail to improve total time & Yes & Always-four loses 11/12 unicast RTL replays. Added cost-aware mode selection and retained combined as a fallback. \\
+Shared operands inflate transfer count & Yes & 128 source words versus 64 on the short-K fixture. Added multicast storage writes. \\
+CPU search erases cycle savings & Yes & Offline profiling took seconds and cold NN lost one-shot tests. Added prepared signatures and compiled reuse. \\
+Analytical output model misses real backpressure & Yes & Original scheduler regressed in three RTL sequence settings. Added per-beat and per-K-tile timing model. \\
+Routed clock penalty offsets cycle savings & Open & The repo has an out-of-context flow, but the prototype results stop at simulation. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The scope expanded from phase-one characterization and a per-GEMM utilization mapper to sequence optimization, layered memory policies, reuse amortization, a small RTL prototype, and an RTL-aware timing model. The finer grid, forward/backward shapes, and optional accumulation and prefetch are evaluated extensions. The 128-by-128 hardware implementation, routed area and frequency, actual model serving and training, and accuracy evaluation remain outside the delivered evidence.

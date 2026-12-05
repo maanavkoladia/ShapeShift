@@ -1,0 +1,94 @@
+{
+  "inputs": {
+    "ports.csv": {
+      "original": "rtl/study/results/port_sweep.csv",
+      "sha256": "825d7e4fd167fa380c892d5e2dad6b667c92422599faf97518f28cae10c20557"
+    },
+    "replay.csv": {
+      "original": "rtl/study/results/replay.csv",
+      "sha256": "27058fd0014ff93431d9d2344128ba562601c52ce8fbfe32f3f288a7728de9d9"
+    },
+    "rtl_profiles.json": {
+      "original": "rtl/build/study/profile_config/results.json",
+      "sha256": "970dcbb69496810dab547f34dbaab58abe0b824e44c2c9933fdb6c41352d1f4f"
+    },
+    "predictor.json": {
+      "original": "results_cnn_mapping/cycle_predictor.json",
+      "sha256": "f9e6c29f79563b89040c72c5e5471a12cdbd2c31a90c6a68dee26af590504a18"
+    }
+  },
+  "validation": {
+    "cases": 1632,
+    "exact": 1632,
+    "worst_error": 0,
+    "schedule_cases": 24,
+    "oracle_matches": 24
+  },
+  "hardware": {
+    "rows": 840,
+    "sensitivity_rows": 210,
+    "workloads": 7,
+    "budgets": {
+      "PEs": 64,
+      "A_int8_words": 128,
+      "B_int8_words": 128,
+      "output_int32_words": 256
+    },
+    "variants": {
+      "stream": [
+        false,
+        false,
+        false
+      ],
+      "accumulate": [
+        true,
+        false,
+        false
+      ],
+      "prefetch": [
+        false,
+        true,
+        false
+      ],
+      "both": [
+        true,
+        true,
+        false
+      ],
+      "accumulate_forward": [
+        true,
+        false,
+        true
+      ],
+      "both_forward": [
+        true,
+        true,
+        true
+      ]
+    },
+    "random_seed": 382
+  },
+  "planning": {
+    "rows": 180,
+    "profile_rows": 192,
+    "timing_repeats": 31,
+    "timing_warmup": 3,
+    "timing_order_seed": 382,
+    "clock_note": "Assumed MHz; host CPU timing plus modeled GEMM execution, not device latency",
+    "profile_note": "One fresh cold profiling run per workload; its measured cost is replayed for each policy scenario",
+    "gate_profile_budget_ms": 60000,
+    "gate_uncertainty": 0.05
+  },
+  "runtime_seconds": 96.10866630000237,
+  "sources": {
+    "benchmark_next_steps.py": "098ed479f8b4cad1bff23229c90bf04a3f39dbed4304c1a8b37fb811df946330",
+    "systolic/rtl_cost.py": "a20565cdab386f868ee6ae8d49e539f70d6c250ba33f78caedd8d595145e0526",
+    "systolic/budget_planner.py": "e3e05f33f48684ca3274fe8ee633339b01c0fb5e6e78cb00fc2a66ffdccd8c35",
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fabric.py": "5df60577e8c71be6a9c1f64aabda54ee1cec7f9e0fa919d2591c631d0563263a",
+    "systolic/fast_scheduler.py": "693822f2027e1d6d9cf4418e1fb35a1db468a03ce5f9aa223c159d80e794a13f",
+    "systolic/learned_cost.py": "34bceeb441ed3eeb4482347a4cc01a2ebce035403b336e3b0cc64f8cde2099b3",
+    "benchmark_generalization.py": "78f49b0678952c0c0404c58de9fbf9b2860a88008ca3420868a23f5d52db23ff",
+    "benchmark_learned.py": "cbb49c08d0e51f3b89491adf2fafda43848dcdadf0a97a287f07b18f22355b4c"
+  }
+}

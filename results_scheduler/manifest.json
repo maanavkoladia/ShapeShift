@@ -1,0 +1,40 @@
+{
+  "model": {
+    "blocks": 12,
+    "hidden": 768,
+    "heads": 12,
+    "feed_forward": 3072,
+    "context": 128
+  },
+  "fabric": {
+    "rows": 128,
+    "cols": 128,
+    "a_buffer_words": 16384,
+    "out_buffer_words": 16384,
+    "io_words_per_cycle": null,
+    "switch_cycles": 0,
+    "reduction_adds_per_cycle": 128
+  },
+  "io_rates": {
+    "ideal": null,
+    "io128": 128,
+    "io32": 32
+  },
+  "switch_cycles": [
+    0,
+    16,
+    128,
+    512,
+    2048
+  ],
+  "comparisons": 120,
+  "reference_steps": 2688,
+  "profiles": 288,
+  "runtime_seconds": 23.02,
+  "source_sha256_normalized_lf": {
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fabric.py": "e59d677cc09f6c81934840a229cda9998ee4da867223c20b68e5094f424716de",
+    "systolic/scheduler.py": "80dbd31391f0863b151dd6a5aa5b42a0d3879b5d77f16c99bb0f568358f70ea6",
+    "benchmark_scheduler.py": "7663161f7d7358fd955b1b4eb72c2ef58b27bc0476058b0d61d414b6f2f0c6d7"
+  }
+}

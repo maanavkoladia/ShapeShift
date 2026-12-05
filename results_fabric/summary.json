@@ -1,0 +1,146 @@
+{
+  "numeric_validation": {
+    "case": "first_split",
+    "shape": {
+      "m": 256,
+      "k": 64,
+      "n": 128
+    },
+    "plans_passed": [
+      "combined",
+      "split_rows",
+      "split_rows/k2",
+      "split_cols",
+      "split_cols/k2",
+      "split_four",
+      "split_four/k2",
+      "split_four/k4"
+    ]
+  },
+  "calibration_cases": 12,
+  "scenarios": {
+    "ideal_io": {
+      "config": {
+        "rows": 128,
+        "cols": 128,
+        "a_buffer_words": 16384,
+        "out_buffer_words": 16384,
+        "io_words_per_cycle": null,
+        "switch_cycles": 0,
+        "reduction_adds_per_cycle": 128
+      },
+      "held_out_cases": 15,
+      "total_cycles": {
+        "combined": 8769274,
+        "always_split": 8536238,
+        "mapper": 8535215,
+        "oracle": 8533312
+      },
+      "aggregate_speedup": {
+        "combined": 1.0,
+        "always_split": 1.0272996137174244,
+        "mapper": 1.0274227421336193,
+        "oracle": 1.027651866004665
+      },
+      "oracle_improvements": 14,
+      "mapper_improvements": 12,
+      "mapper_regressions": 3,
+      "mapper_optimal": 7,
+      "worst_mapper_slowdown": 1.3229166666666667
+    },
+    "io128": {
+      "config": {
+        "rows": 128,
+        "cols": 128,
+        "a_buffer_words": 16384,
+        "out_buffer_words": 16384,
+        "io_words_per_cycle": 128,
+        "switch_cycles": 16,
+        "reduction_adds_per_cycle": 128
+      },
+      "held_out_cases": 15,
+      "total_cycles": {
+        "combined": 13170360,
+        "always_split": 17137373,
+        "mapper": 12970888,
+        "oracle": 12969744
+      },
+      "aggregate_speedup": {
+        "combined": 1.0,
+        "always_split": 0.7685168549462044,
+        "mapper": 1.015378438237999,
+        "oracle": 1.0154679999851963
+      },
+      "oracle_improvements": 8,
+      "mapper_improvements": 7,
+      "mapper_regressions": 0,
+      "mapper_optimal": 10,
+      "worst_mapper_slowdown": 1.0
+    },
+    "io32": {
+      "config": {
+        "rows": 128,
+        "cols": 128,
+        "a_buffer_words": 16384,
+        "out_buffer_words": 16384,
+        "io_words_per_cycle": 32,
+        "switch_cycles": 16,
+        "reduction_adds_per_cycle": 128
+      },
+      "held_out_cases": 15,
+      "total_cycles": {
+        "combined": 26373595,
+        "always_split": 42940033,
+        "mapper": 26242459,
+        "oracle": 26177667
+      },
+      "aggregate_speedup": {
+        "combined": 1.0,
+        "always_split": 0.6141959648703577,
+        "mapper": 1.0049970926886083,
+        "oracle": 1.0074845478017578
+      },
+      "oracle_improvements": 7,
+      "mapper_improvements": 2,
+      "mapper_regressions": 0,
+      "mapper_optimal": 9,
+      "worst_mapper_slowdown": 1.0
+    },
+    "slow_reduction": {
+      "config": {
+        "rows": 128,
+        "cols": 128,
+        "a_buffer_words": 16384,
+        "out_buffer_words": 16384,
+        "io_words_per_cycle": 128,
+        "switch_cycles": 16,
+        "reduction_adds_per_cycle": 16
+      },
+      "held_out_cases": 15,
+      "total_cycles": {
+        "combined": 13170360,
+        "always_split": 17137373,
+        "mapper": 12973960,
+        "oracle": 12970080
+      },
+      "aggregate_speedup": {
+        "combined": 1.0,
+        "always_split": 0.7685168549462044,
+        "mapper": 1.0151380149160318,
+        "oracle": 1.01544169349765
+      },
+      "oracle_improvements": 8,
+      "mapper_improvements": 4,
+      "mapper_regressions": 1,
+      "mapper_optimal": 10,
+      "worst_mapper_slowdown": 1.0044642857142858
+    }
+  },
+  "source_sha256_normalized_lf": {
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fabric.py": "e59d677cc09f6c81934840a229cda9998ee4da867223c20b68e5094f424716de",
+    "systolic/mapper.py": "fa57bd9ad691570b360cc849ce78bbb6a4da712e3c0685c5e6ab2cd2de4196ca",
+    "benchmark_fabric.py": "17ef5b47c8c937b4d98aebdf755a2f04b16ad77aa348a8e2a3c70d5ae6c2636b"
+  },
+  "runtime_seconds": 153.14
+}

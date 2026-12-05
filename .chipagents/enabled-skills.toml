@@ -1,0 +1,22 @@
+# Managed by ChipAgents - keeps track of skill enablement
+[skills]
+"embedded:chipagents-guide" = true
+"embedded:configure-simulator" = true
+"embedded:coverage-report-generator" = true
+"embedded:d2-diagrams" = true
+"embedded:formal-design-verification" = true
+"embedded:formal-proof-library" = true
+"embedded:formal-proof-reuse" = true
+"embedded:formal-protocol-check" = true
+"embedded:formal-ruling" = true
+"embedded:formal-workload" = true
+"embedded:formal-workload-verification" = true
+"embedded:formalize-monitors" = true
+"embedded:init-sandbox-environment" = true
+"embedded:lean-to-sva" = true
+"embedded:ppa-optimization" = true
+"embedded:projected-design-exploration" = true
+"embedded:rtl-equivalence" = true
+"embedded:rtl-transaction-equivalence" = true
+"embedded:rtl-uarch-equivalence" = true
+"embedded:waveform-review" = true

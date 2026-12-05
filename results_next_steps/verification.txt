@@ -1,0 +1,57 @@
+test_gates_charge_callbacks_and_cache (verify_next_steps.BudgetTests.test_gates_charge_callbacks_and_cache) ... ok
+test_invalid_inputs (verify_next_steps.BudgetTests.test_invalid_inputs) ... ok
+test_prepared_request_and_greedy_equivalence (verify_next_steps.BudgetTests.test_prepared_request_and_greedy_equivalence) ... ok
+test_final_forwarding_against_two_clocked_sinks (verify_next_steps.TimingTests.test_final_forwarding_against_two_clocked_sinks) ... ok
+test_important_hardware_cases (verify_next_steps.TimingTests.test_important_hardware_cases) ... ok
+test_output_beats_against_register_trace (verify_next_steps.TimingTests.test_output_beats_against_register_trace) ... ok
+test_sink_against_clock_by_clock_reference (verify_next_steps.TimingTests.test_sink_against_clock_by_clock_reference) ... ok
+test_tiled_numeric_accumulation_and_budgets (verify_next_steps.TimingTests.test_tiled_numeric_accumulation_and_budgets) ... ok
+test_all_fine_plans_assemble_exact_gemm (verify_partitions.PartitionTests.test_all_fine_plans_assemble_exact_gemm) ... ok
+test_candidate_filters_preserve_fixed_and_charge_split_multicast (verify_partitions.PartitionTests.test_candidate_filters_preserve_fixed_and_charge_split_multicast) ... ok
+test_fast_solver_tracks_all_nine_geometries (verify_partitions.PartitionTests.test_fast_solver_tracks_all_nine_geometries) ... ok
+test_fine_grid_superset_preserves_old_options (verify_partitions.PartitionTests.test_fine_grid_superset_preserves_old_options) ... ok
+test_fine_memory_keeps_matched_physical_budgets_and_safe_wave_limit (verify_partitions.PartitionTests.test_fine_memory_keeps_matched_physical_budgets_and_safe_wave_limit) ... ok
+test_bucket_holds_memory_policy_and_tracks_current_mode (verify_replay.ReplayTests.test_bucket_holds_memory_policy_and_tracks_current_mode) ... ok
+test_memory_stress_monotonicity_and_conservation (verify_replay.ReplayTests.test_memory_stress_monotonicity_and_conservation) ... ok
+test_mixed_decode_batches_projections_but_keeps_independent_attention (verify_replay.ReplayTests.test_mixed_decode_batches_projections_but_keeps_independent_attention) ... ok
+test_double_buffer_uses_same_capacity_and_overlaps_after_preload (verify_memory.MemoryTests.test_double_buffer_uses_same_capacity_and_overlaps_after_preload) ... ok
+test_multicast_preserves_core_deliveries (verify_memory.MemoryTests.test_multicast_preserves_core_deliveries) ... ok
+test_shared_cache_is_distinct_from_stationary_weights (verify_memory.MemoryTests.test_shared_cache_is_distinct_from_stationary_weights) ... ok
+test_stationary_weight_reuse_across_consecutive_m_waves (verify_memory.MemoryTests.test_stationary_weight_reuse_across_consecutive_m_waves) ... ok
+test_uneven_shapes_and_k_shards_conserve_work_and_words (verify_memory.MemoryTests.test_uneven_shapes_and_k_shards_conserve_work_and_words) ... ok
+test_cache_reuses_path_and_keys_include_switch_and_initial_mode (verify_performance.PerformanceTests.test_cache_reuses_path_and_keys_include_switch_and_initial_mode) ... ok
+test_fast_solver_matches_reference_on_repeated_and_irregular_inputs (verify_performance.PerformanceTests.test_fast_solver_matches_reference_on_repeated_and_irregular_inputs) ... ok
+test_multicast_counts_a_and_b_once_per_round (verify_performance.PerformanceTests.test_multicast_counts_a_and_b_once_per_round) ... ok
+test_multicast_separates_k_shards_and_clears_after_each_round (verify_performance.PerformanceTests.test_multicast_separates_k_shards_and_clears_after_each_round) ... ok
+test_matched_shortlists_and_exact_profile (verify_generalization.GeneralizationTests.test_matched_shortlists_and_exact_profile) ... ok
+test_new_decoder_shapes (verify_generalization.GeneralizationTests.test_new_decoder_shapes) ... ok
+test_vgg16_trace (verify_generalization.GeneralizationTests.test_vgg16_trace) ... ok
+test_held_out_shapes_and_shortlist (verify_cnn_mapping.CnnMappingTests.test_held_out_shapes_and_shortlist) ... ok
+test_predictor_learns_per_plan_costs (verify_cnn_mapping.CnnMappingTests.test_predictor_learns_per_plan_costs) ... ok
+test_resnet_trace_shape_and_order (verify_cnn_mapping.CnnMappingTests.test_resnet_trace_shape_and_order) ... ok
+test_dynamic_programming_matches_brute_force (verify_scheduler.SchedulerTests.test_dynamic_programming_matches_brute_force) ... ok
+test_invalid_schedule (verify_scheduler.SchedulerTests.test_invalid_schedule) ... ok
+test_lookahead_and_free_k_plan_change (verify_scheduler.SchedulerTests.test_lookahead_and_free_k_plan_change) ... ok
+test_schedule_profiles_and_transition_accounting (verify_scheduler.SchedulerTests.test_schedule_profiles_and_transition_accounting) ... ok
+test_transformer_order_and_shape (verify_scheduler.SchedulerTests.test_transformer_order_and_shape) ... ok
+test_all_plans_against_direct_gemm (verify_fabric.FabricTests.test_all_plans_against_direct_gemm) ... ok
+test_mapper_uses_calibration_and_legal_plans (verify_fabric.FabricTests.test_mapper_uses_calibration_and_legal_plans) ... ok
+test_parallel_latency_and_shared_service (verify_fabric.FabricTests.test_parallel_latency_and_shared_service) ... ok
+test_reduction_cycles_and_partial_batch (verify_fabric.FabricTests.test_reduction_cycles_and_partial_batch) ... ok
+test_unavailable_plans_and_bad_inputs (verify_fabric.FabricTests.test_unavailable_plans_and_bad_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.903s
+
+OK
+
+PASS array=1x1, wave_rows=1, MKN=(1,1,1), cycles=2, MACs=1
+PASS array=2x2, wave_rows=2, MKN=(2,3,2), cycles=12, MACs=12
+PASS array=2x3, wave_rows=2, MKN=(3,5,7), cycles=105, MACs=105
+PASS array=4x3, wave_rows=3, MKN=(2,1,2), cycles=10, MACs=4
+PASS array=1x4, wave_rows=2, MKN=(3,3,5), cycles=48, MACs=45
+PASS array=4x1, wave_rows=2, MKN=(3,5,2), cycles=68, MACs=30
+PASS array=64x64, wave_rows=128, MKN=(2,3,2), cycles=130, MACs=12
+PASS exact integer outputs, independent timing, per-cycle MAC locations,
+     per-PE counts, token invariants, shape/numeric timing equivalence.
+Scope: focused model audit only; no workload benchmarks or RTL comparison.

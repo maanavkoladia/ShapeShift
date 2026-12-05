@@ -18,9 +18,10 @@ through time in waves of at most `wave_rows`.
 - **Do not edit or regenerate `results/`** (the prior 64×64 study) or the
   scripts whose hashes it records (`experiments/*.py`), unless fixing a
   demonstrated error.
-- No reconfigurable hardware, no scheduler, no analytical timing substitutes.
-  Memoization is allowed only for identical, independent, shape-only waves, and
-  only after checking it against uncached full-GEMM runs.
+- Keep fixed-array experiments independent of the Phase 2 fabric and mapper.
+  Phase 2 measures core waves through the same simulator and composes parallel
+  rounds in a separate module. Memoization is allowed only for identical,
+  independent, shape-only waves with direct validation.
 - "Array-boundary" input words (`weights_in`, `activations_in`) are **not**
   DRAM traffic. Never describe them that way.
 - Label DNN/LLM shapes as *illustrative* unless taken from a real trace.

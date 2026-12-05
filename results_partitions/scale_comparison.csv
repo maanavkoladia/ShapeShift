@@ -1,0 +1,13 @@
+size,workload,arm,switch_cycles,cycles,speedup_vs_fixed_max,mode_changes,planning_median_ms,plan_profiles,mode_counts,wave_divisor_counts
+128,aligned,fixed_max,16,17264,1.0,0,0.0072,2,combined=1,1=1
+128,aligned,legacy_max,16,15752,1.09598781107161,1,0.0108,16,split_rows=1,1=1
+128,short_stream,fixed_max,16,4696,1.0,0,0.0071,2,combined=1,1=1
+128,short_stream,legacy_max,16,3596,1.3058954393770856,1,0.01,16,split_four=1,1=1
+128,deep_narrow,fixed_max,16,4106,1.0,0,0.007,2,combined=1,1=1
+128,deep_narrow,legacy_max,16,3228,1.271995043370508,1,0.0102,16,split_four=1,1=1
+256,aligned,fixed_max,16,8766,1.0,0,0.0217,2,combined=1,1=1
+256,aligned,legacy_max,16,8590,1.020488940628638,1,0.0313,16,split_rows=1,1=1
+256,short_stream,fixed_max,16,4476,1.0,0,0.007,2,combined=1,1=1
+256,short_stream,legacy_max,16,3246,1.3789279112754158,1,0.0101,16,split_four=1,1=1
+256,deep_narrow,fixed_max,16,4106,1.0,0,0.01,2,combined=1,1=1
+256,deep_narrow,legacy_max,16,3196,1.2847309136420526,1,0.0129,16,split_four=1,1=1

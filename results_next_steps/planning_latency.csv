@@ -1,0 +1,16 @@
+workload,policy,median_ms,p95_ms,profile_ms
+vgg16,heuristic,0.6171,0.8736,0
+vgg16,neural,7.1528,7.8451,0
+vgg16,exact,0.3019,0.3256,42177.83349999809
+vgg16,cache_raw_signature,0.0348,0.0507,0
+vgg16,cache_1000_1,0.0055,0.0086,0
+prefill,heuristic,1.3452,1.5222,0
+prefill,neural,5.9893,6.2491,0
+prefill,exact,2.4966,2.7089,16844.305399994482
+prefill,cache_raw_signature,0.4914,0.6207,0
+prefill,cache_1000_1,0.0052,0.0095,0
+decode,heuristic,1.3814,2.0275,0
+decode,neural,5.9247,6.6504,0
+decode,exact,2.4613,2.7661,8156.370600001537
+decode,cache_raw_signature,0.4761,0.5196,0
+decode,cache_1000_1,0.0066,0.0112,0

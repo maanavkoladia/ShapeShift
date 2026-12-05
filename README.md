@@ -1,17 +1,47 @@
 # ShapeShift
 
-ShapeShift characterizes how GEMM shape interacts with a **fixed** systolic array, as groundwork for
-later FlexSA-inspired reconfigurable-array work. It contains:
+ShapeShift studies how matrix multiplication shapes affect systolic-array performance and whether
+partitioning a fixed compute budget improves completion time.
 
 1. **A cycle-by-cycle, register-level simulator** of a stationary-RHS (weight-stationary) systolic
-   array (`systolic/model.py`). It is the source of truth for every number in this repository.
+   array (`systolic/model.py`). It supplies the measured wave timing used by both phases.
 2. **The Phase 1 study on a 64×64 array** (`experiments/*.py` → `results/`). This is the first fixed
    baseline, characterized with about 50k GEMMs.
 3. **The 128×128 data-collection study** (`experiments/study128/` → `results_study128/`). It covers a
    128×128 baseline with an exhaustive M,N grid, a wave-length sweep, square array sizes, equal-PE
    rectangular arrays, and two explicit buffer policies.
 
-The repo has no reconfigurable hardware and no scheduler. All results come from fixed arrays.
+4. **The Phase 2 fabric simulator and mode mapper** (`systolic/fabric.py`, `systolic/mapper.py`).
+   A simulated 128×128 fabric runs as one array, two rectangular arrays, or four 64×64 arrays.
+   [Phase 2 work log and results](docs/fabric.md) covers the design, commands, and benchmark.
+5. **The offline model scheduler** (`systolic/scheduler.py`). It profiles a known layer sequence
+   and picks a minimum-cycle path through the PE partitions, including switching costs.
+   [Scheduler design and benchmarks](docs/scheduler.md) covers custom workload input and evaluation.
+6. **The ResNet-50 and learned-mapping evaluation** compares exact scheduling, the existing mapper,
+   and a small neural cost predictor on complete batch-1 and batch-8 ResNet GEMM traces.
+   [CNN and learned-mapping results](docs/cnn_mapping.md) covers the workload and reproduction.
+7. **The frozen-model evaluation** compares the learned shortlist with an equal-budget heuristic
+   on VGG-16 and a new decoder configuration. [Generalization results](docs/generalization.md)
+   includes the execution savings, profiling time, and schedule-quality figures.
+8. **The performance follow-up** reduces exact solver overhead, evaluates cached decode schedules,
+   and tests multicast operand service. [Performance work log](docs/performance.md) covers the changes
+   and benchmarks.
+9. **The matched memory evaluation** compares fixed and scheduled modes with separate backing
+   memory and on-chip service. [Memory experiments](docs/memory_experiments.md) covers the buffer
+   budgets, policies, and routing-cost sensitivity.
+10. **The serving stress replay** tests cached schedules on long prefill, growing decode, and
+    mixed context batches. [Replay benchmarks](docs/replay.md) covers planning overhead,
+    stronger memory stress, and what an RTL prototype could verify.
+11. **The partition and scaling study** tests a richer grid at the same PE count, tunes wave
+    length for both architectures, and compares fixed and adaptive execution at two array
+    sizes. [Partition study and report evidence](docs/partition_study.md).
+12. **The 64-PE RTL prototype** compares fixed and configurable arrays in functional simulation.
+    The operand delivery study measures loading, computation, and result backpressure together.
+    [RTL regression](rtl/RESULTS.md) and [RTL experiments](rtl/study/README.md).
+13. **The final scheduling study** checks an analytical cost model against saved RTL measurements,
+    measures host planning overhead, and models two hardware extensions. The planning experiment
+    uses a separate 128×128 software fabric. [Methods and reproduction](docs/next_steps_experiments.md)
+    and [results](results_next_steps/analysis.md).
 
 > Read [`docs/architecture.md`](docs/architecture.md) before interpreting any number. Agents and
 > contributors should also read [`CLAUDE.md`](CLAUDE.md) for the hard rules: never edit the simulator,
@@ -380,9 +410,9 @@ Plots: [`axis_boundary_M`](results_study128/plots/axis_boundary_M_128x128.png),
 - **Utilization and cycles move in opposite directions.** Smaller arrays are better utilized but
   much slower: 16×16 is the most efficient and takes 16.5–20.9× the Σcycles of 128×128, depending on the policy.
 - **The buffer policy changes the conclusion for large arrays.** With a fixed wave, 256×256 is the
-  fastest (48 M cycles). With a fixed buffer, it is forced to w = 64 and becomes *slower* than 128×128
-  (85.9 M vs. 108 M; 1.79× its own fixed-wave cycles). A size comparison without a stated buffer
-  policy is ambiguous.
+  fastest (48 M cycles). With a fixed buffer, w = 64 raises its total to 85.9 M cycles, or 1.79×
+  its own fixed-wave result. It still completes the comparison set in fewer cycles than 128×128
+  at 108 M cycles and uses four times as many PEs.
 
 #### Equal-PE rectangles (16,384 PEs)
 
@@ -506,6 +536,19 @@ results/                     Phase 1 64x64 results (frozen)
 experiments/study128/        128x128 study: configs, workloads, waves, run_study, traces,
                              validate, analyze, plots
 results_study128/            128x128 study outputs
+systolic/fabric.py           Phase 2 scheduling, parallel timing, and numeric output assembly
+systolic/mapper.py           calibration-based mode selection
+simulate_fabric.py           inspect or select a single GEMM plan
+verify_fabric.py             Phase 2 correctness and timing checks
+benchmark_fabric.py          matched-resource benchmark and held-out evaluation
+results_fabric/              per-plan measurements and comparison results
+docs/fabric.md               Phase 2 design and work log
+systolic/scheduler.py        offline sequence scheduling with persistent partition state
+schedule_model.py           schedule an ordered GEMM list or illustrative Transformer
+verify_scheduler.py         exhaustive-search and schedule-accounting checks
+benchmark_scheduler.py      prefill and decode sensitivity sweep
+results_scheduler/          schedule comparisons, profiles, and reference traces
+docs/scheduler.md           scheduler design, evaluation, and work log
 CLAUDE.md                    rules and commands for agents and contributors
 ```
 

@@ -1,0 +1,10 @@
+workload,bandwidth,policy,profiles,seconds
+vgg16,128,exact,96,31.3085
+vgg16,128,mlp_shortlist,29,28.7321
+vgg16,128,heuristic_shortlist,29,28.1208
+decoder_prefill,128,exact,48,17.343
+decoder_prefill,128,mlp_shortlist,14,11.8783
+decoder_prefill,128,heuristic_shortlist,14,12.0182
+decoder_decode,128,exact,48,8.9322
+decoder_decode,128,mlp_shortlist,18,5.1213
+decoder_decode,128,heuristic_shortlist,18,5.2986

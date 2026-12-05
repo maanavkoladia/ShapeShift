@@ -1,0 +1,13 @@
+scenario,workload,fixed_cycles,optimal_cycles,mode_changes,fixed_policy_counts,optimal_policy_counts,speedup_vs_layer_tuned_fixed
+backing_limited,resnet50,4947188,4124468,15,cold=32 | double_cold=10 | reuse=12,double_reuse_multicast=39 | reuse=4 | reuse_multicast=11,1.1994729986994686
+backing_limited,vgg16,21756184,18102006,3,cold=12 | double_cold=3 | reuse=1,double_reuse_multicast=14 | reuse_multicast=2,1.2018659147500006
+backing_limited,decoder_prefill,37137408,30830224,385,cold=48 | reuse=384,double_reuse_multicast=48 | reuse_multicast=384,1.2045779492228146
+backing_limited,decoder_decode,8198400,7232704,1,cold=192 | double_cold=240,cold=192 | double_reuse_multicast=48 | reuse_multicast=192,1.1335179761262177
+onchip_limited,resnet50,4986960,4136576,15,cold=32 | double_cold=10 | reuse=12,double_reuse_multicast=39 | reuse=6 | reuse_multicast=9,1.2055767862115914
+onchip_limited,vgg16,21756184,18102006,3,cold=12 | double_cold=3 | reuse=1,double_reuse_multicast=14 | reuse_multicast=2,1.2018659147500006
+onchip_limited,decoder_prefill,37211136,30830224,385,cold=48 | reuse=384,double_reuse_multicast=48 | reuse_multicast=384,1.206969368759695
+onchip_limited,decoder_decode,8198400,7232704,1,cold=192 | double_cold=240,cold=192 | double_reuse_multicast=48 | reuse_multicast=192,1.1335179761262177
+wide,resnet50,2830714,2127148,15,cold=32 | double_cold=10 | reuse=12,double_reuse_multicast=42 | reuse=4 | reuse_multicast=8,1.3307555468636878
+wide,vgg16,12343296,8900674,3,cold=12 | double_cold=3 | reuse=1,double_reuse_multicast=14 | reuse_multicast=2,1.3867821695300828
+wide,decoder_prefill,21359616,15052432,385,cold=48 | reuse=384,double_reuse_multicast=48 | reuse_multicast=384,1.4190142828746877
+wide,decoder_decode,4484448,3531808,1,cold=192 | double_cold=240,cold=192 | double_reuse_multicast=48 | reuse_multicast=192,1.26973153693519

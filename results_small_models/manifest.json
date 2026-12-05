@@ -1,0 +1,11 @@
+{
+  "profiles": 864,
+  "comparisons": 8,
+  "workloads": {
+    "smollm2_prefill": 661,
+    "smollm2_decode": 661,
+    "training_dense": 9,
+    "training_reduced": 9
+  },
+  "runtime_seconds": 133.59
+}

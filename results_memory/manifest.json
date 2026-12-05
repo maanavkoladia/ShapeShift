@@ -1,0 +1,199 @@
+{
+  "workloads": {
+    "resnet50": 54,
+    "vgg16": 16,
+    "decoder_prefill": 432,
+    "decoder_decode": 432
+  },
+  "switch_cycles": 16,
+  "configs": {
+    "backing_limited": {
+      "cold": {
+        "backing_words_per_cycle": 32,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": false,
+        "double_buffer": false,
+        "multicast": false
+      },
+      "reuse": {
+        "backing_words_per_cycle": 32,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": false,
+        "multicast": false
+      },
+      "double_cold": {
+        "backing_words_per_cycle": 32,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": false,
+        "double_buffer": true,
+        "multicast": false
+      },
+      "double_reuse": {
+        "backing_words_per_cycle": 32,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": true,
+        "multicast": false
+      },
+      "reuse_multicast": {
+        "backing_words_per_cycle": 32,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": false,
+        "multicast": true
+      },
+      "double_reuse_multicast": {
+        "backing_words_per_cycle": 32,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": true,
+        "multicast": true
+      }
+    },
+    "onchip_limited": {
+      "cold": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 32,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": false,
+        "double_buffer": false,
+        "multicast": false
+      },
+      "reuse": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 32,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": false,
+        "multicast": false
+      },
+      "double_cold": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 32,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": false,
+        "double_buffer": true,
+        "multicast": false
+      },
+      "double_reuse": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 32,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": true,
+        "multicast": false
+      },
+      "reuse_multicast": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 32,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": false,
+        "multicast": true
+      },
+      "double_reuse_multicast": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 32,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": true,
+        "multicast": true
+      }
+    },
+    "wide": {
+      "cold": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": false,
+        "double_buffer": false,
+        "multicast": false
+      },
+      "reuse": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": false,
+        "multicast": false
+      },
+      "double_cold": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": false,
+        "double_buffer": true,
+        "multicast": false
+      },
+      "double_reuse": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": true,
+        "multicast": false
+      },
+      "reuse_multicast": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": false,
+        "multicast": true
+      },
+      "double_reuse_multicast": {
+        "backing_words_per_cycle": 128,
+        "onchip_words_per_cycle": 128,
+        "backing_latency": 32,
+        "weight_cache_words": 16384,
+        "reuse": true,
+        "double_buffer": true,
+        "multicast": true
+      }
+    }
+  },
+  "budgets": {
+    "pes": 16384,
+    "a_buffer_words": 16384,
+    "out_buffer_words": 16384,
+    "weight_staging_words": 16384,
+    "weight_cache_words": 16384
+  },
+  "runtime_seconds": 142.55,
+  "comparisons": 288,
+  "profiles": 6480,
+  "source_sha256_normalized_lf": {
+    "benchmark_memory.py": "9f0b08d58742c79a4f5750f2b0d34decd5ec836acf925b6be14ca98f0ca447cc",
+    "systolic/memory.py": "736d379d2997c75323ecae6d85328165aec91b8e0539a1705fd29e079acbbc96",
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fabric.py": "09d111a8cf26f70b7a550c2aacf442a2d532ac53feb070f807fbd8bf1e96a119",
+    "systolic/fast_scheduler.py": "693822f2027e1d6d9cf4418e1fb35a1db468a03ce5f9aa223c159d80e794a13f",
+    "benchmark_generalization.py": "78f49b0678952c0c0404c58de9fbf9b2860a88008ca3420868a23f5d52db23ff",
+    "systolic/cnn.py": "ccb5b05c63fb3b786bf1c3d89d270de71c6c5619cf2e689c34ff0a67849cead8",
+    "systolic/scheduler.py": "cf3317af859e129d4da1ee723a6643e77ed580ffd0b41615dd6bb5d51a4c50fa"
+  }
+}

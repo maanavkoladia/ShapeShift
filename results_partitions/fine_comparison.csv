@@ -1,0 +1,55 @@
+scenario,workload,arm,switch_cycles,cycles,speedup_vs_fixed_max,mode_changes,planning_median_ms,plan_profiles,mode_counts,wave_divisor_counts
+backing_limited,vgg16,fixed_max,16,21756184,1.0,0,0.0838,48,combined=16,1=16
+backing_limited,vgg16,legacy_max,16,18363086,1.1847782012239119,2,0.1829,384,split_four=2 | split_rows=14,1=16
+backing_limited,vgg16,fine_max,16,17878534,1.21688858829253,3,0.4311,1104,grid_4x1=3 | grid_4x2=2 | split_rows=11,1=16
+backing_limited,vgg16,fixed_tuned,16,21756184,1.0,0,0.091,96,combined=16,1=16
+backing_limited,vgg16,legacy_tuned,16,18363086,1.1847782012239119,2,0.2079,768,split_four=2 | split_rows=14,1=16
+backing_limited,vgg16,fine_tuned,16,17878534,1.21688858829253,3,0.4239,2208,grid_4x1=3 | grid_4x2=2 | split_rows=11,1=16
+backing_limited,vgg16,fixed_max,128,21756184,1.0,0,0.0412,48,combined=16,1=16
+backing_limited,vgg16,legacy_max,128,18363310,1.1847637490191039,2,0.1186,384,split_four=2 | split_rows=14,1=16
+backing_limited,vgg16,fine_max,128,17878870,1.2168657191422052,3,0.427,1104,grid_4x1=3 | grid_4x2=2 | split_rows=11,1=16
+backing_limited,vgg16,fixed_tuned,128,21756184,1.0,0,0.0326,96,combined=16,1=16
+backing_limited,vgg16,legacy_tuned,128,18363310,1.1847637490191039,2,0.1008,768,split_four=2 | split_rows=14,1=16
+backing_limited,vgg16,fine_tuned,128,17878870,1.2168657191422052,3,0.43,2208,grid_4x1=3 | grid_4x2=2 | split_rows=11,1=16
+backing_limited,decoder_prefill,fixed_max,16,37137408,1.0,0,0.5932,24,combined=432,1=432
+backing_limited,decoder_prefill,legacy_max,16,31444624,1.1810415669145862,385,1.4917,192,split_four=192 | split_rows=240,1=432
+backing_limited,decoder_prefill,fine_max,16,31359760,1.1842376344716923,385,3.1002,552,grid_4x2=192 | split_rows=240,1=432
+backing_limited,decoder_prefill,fixed_tuned,16,37137408,1.0,0,0.4692,48,combined=432,1=432
+backing_limited,decoder_prefill,legacy_tuned,16,31444624,1.1810415669145862,385,1.0401,384,split_four=192 | split_rows=240,1=432
+backing_limited,decoder_prefill,fine_tuned,16,31359760,1.1842376344716923,385,2.2234,1104,grid_4x2=192 | split_rows=240,1=432
+backing_limited,decoder_prefill,fixed_max,128,37137408,1.0,0,0.6093,24,combined=432,1=432
+backing_limited,decoder_prefill,legacy_max,128,31482368,1.1796256240953666,1,1.6308,192,split_rows=432,1=432
+backing_limited,decoder_prefill,fine_max,128,31402880,1.1826115311716632,385,3.6459,552,grid_4x2=192 | split_rows=240,1=432
+backing_limited,decoder_prefill,fixed_tuned,128,37137408,1.0,0,0.6227,48,combined=432,1=432
+backing_limited,decoder_prefill,legacy_tuned,128,31482368,1.1796256240953666,1,1.6383,384,split_rows=432,1=432
+backing_limited,decoder_prefill,fine_tuned,128,31402880,1.1826115311716632,385,3.7267,1104,grid_4x2=192 | split_rows=240,1=432
+backing_limited,mixed_decode,fixed_max,16,14701440,1.0,0,2.0788,48,combined=1584,1=1584
+backing_limited,mixed_decode,legacy_max,16,11632240,1.263852877863593,25,5.1997,384,split_four=1536 | split_rows=48,1=1584
+backing_limited,mixed_decode,fine_max,16,10873584,1.35203259569246,792,12.6186,1104,grid_4x1=12 | grid_4x4=1188 | split_four=384,1=1584
+backing_limited,mixed_decode,fixed_tuned,16,14701440,1.0,0,2.0918,96,combined=1584,1=1584
+backing_limited,mixed_decode,legacy_tuned,16,11632240,1.263852877863593,25,5.2952,768,split_four=1536 | split_rows=48,1=1584
+backing_limited,mixed_decode,fine_tuned,16,10873584,1.35203259569246,792,13.093,2208,grid_4x1=12 | grid_4x4=1188 | split_four=384,1=1584
+backing_limited,mixed_decode,fixed_max,128,14701440,1.0,0,2.0809,48,combined=1584,1=1584
+backing_limited,mixed_decode,legacy_max,128,11635040,1.263548728667886,25,5.743,384,split_four=1536 | split_rows=48,1=1584
+backing_limited,mixed_decode,fine_max,128,10915568,1.3468323407448883,1,12.0358,1104,grid_4x4=1584,1=1584
+backing_limited,mixed_decode,fixed_tuned,128,14701440,1.0,0,2.109,96,combined=1584,1=1584
+backing_limited,mixed_decode,legacy_tuned,128,11635040,1.263548728667886,25,5.5785,768,split_four=1536 | split_rows=48,1=1584
+backing_limited,mixed_decode,fine_tuned,128,10915568,1.3468323407448883,1,12.6515,2208,grid_4x4=1584,1=1584
+onchip_limited,vgg16,fixed_max,16,21756184,1.0,0,0.0895,48,combined=16,1=16
+onchip_limited,vgg16,legacy_max,16,18363208,1.1847703298900716,2,0.2108,384,split_four=2 | split_rows=14,1=16
+onchip_limited,vgg16,fine_max,16,17878818,1.2168692583592495,3,0.4341,1104,grid_4x1=3 | grid_4x2=2 | split_rows=11,1=16
+onchip_limited,vgg16,fixed_max,128,21756184,1.0,0,0.0919,48,combined=16,1=16
+onchip_limited,vgg16,legacy_max,128,18363432,1.1847558778772944,2,0.211,384,split_four=2 | split_rows=14,1=16
+onchip_limited,vgg16,fine_max,128,17879154,1.2168463899354522,3,0.4337,1104,grid_4x1=3 | grid_4x2=2 | split_rows=11,1=16
+onchip_limited,decoder_prefill,fixed_max,16,37211136,1.0,0,0.6038,24,combined=432,1=432
+onchip_limited,decoder_prefill,legacy_max,16,31444624,1.1833862602395882,385,1.609,192,split_four=192 | split_rows=240,1=432
+onchip_limited,decoder_prefill,fine_max,16,31359760,1.1865886728724964,385,3.7033,552,grid_4x2=192 | split_rows=240,1=432
+onchip_limited,decoder_prefill,fixed_max,128,37211136,1.0,0,0.5969,24,combined=432,1=432
+onchip_limited,decoder_prefill,legacy_max,128,31487744,1.181765705412239,385,1.5552,192,split_four=192 | split_rows=240,1=432
+onchip_limited,decoder_prefill,fine_max,128,31402880,1.1849593413088226,385,2.9563,552,grid_4x2=192 | split_rows=240,1=432
+onchip_limited,mixed_decode,fixed_max,16,14701440,1.0,0,1.8595,48,combined=1584,1=1584
+onchip_limited,mixed_decode,legacy_max,16,11632240,1.263852877863593,25,5.2463,384,split_four=1536 | split_rows=48,1=1584
+onchip_limited,mixed_decode,fine_max,16,10873584,1.35203259569246,792,12.5044,1104,grid_4x1=12 | grid_4x4=1188 | split_four=384,1=1584
+onchip_limited,mixed_decode,fixed_max,128,14701440,1.0,0,1.9463,48,combined=1584,1=1584
+onchip_limited,mixed_decode,legacy_max,128,11635040,1.263548728667886,25,4.9935,384,split_four=1536 | split_rows=48,1=1584
+onchip_limited,mixed_decode,fine_max,128,10915568,1.3468323407448883,1,11.8071,1104,grid_4x4=1584,1=1584

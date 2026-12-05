@@ -1,0 +1,13 @@
+scenario,workload,fixed_policy,fixed_cycles,optimal_policy,optimal_cycles,speedup_vs_tuned_fixed
+backing_limited,resnet50,reuse,5218616,double_reuse_multicast,4181825,1.247927878378459
+backing_limited,vgg16,reuse,23662840,double_reuse_multicast,18323878,1.2913663799769897
+backing_limited,decoder_prefill,reuse,37137408,double_reuse_multicast,30849424,1.203828246517666
+backing_limited,decoder_decode,double_cold,8198400,double_reuse_multicast,7232704,1.1335179761262177
+onchip_limited,resnet50,reuse,5258388,double_reuse_multicast,4232948,1.242251971911774
+onchip_limited,vgg16,reuse,23662840,double_reuse_multicast,18323878,1.2913663799769897
+onchip_limited,decoder_prefill,reuse,37211136,double_reuse_multicast,30923152,1.203342272482443
+onchip_limited,decoder_decode,double_cold,8198400,double_reuse_multicast,7232704,1.1335179761262177
+wide,resnet50,reuse,3102142,double_reuse_multicast,2160978,1.435526877182461
+wide,vgg16,double_reuse,13069694,double_reuse_multicast,8953202,1.4597787473129724
+wide,decoder_prefill,reuse,21359616,double_reuse_multicast,15071632,1.4172065772306544
+wide,decoder_decode,double_cold,4484448,double_reuse_multicast,3531808,1.26973153693519

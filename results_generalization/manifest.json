@@ -1,0 +1,52 @@
+{
+  "model_sha256": "f9e6c29f79563b89040c72c5e5471a12cdbd2c31a90c6a68dee26af590504a18",
+  "training_shape_count": 37,
+  "training_shape_overlaps": {
+    "vgg16": [
+      {
+        "m": 1,
+        "k": 4096,
+        "n": 4096
+      }
+    ],
+    "decoder_prefill": [],
+    "decoder_decode": []
+  },
+  "workload_layers": {
+    "vgg16": 16,
+    "decoder_prefill": 432,
+    "decoder_decode": 432
+  },
+  "decoder": {
+    "blocks": 12,
+    "hidden": 1024,
+    "heads": 16,
+    "context": 256,
+    "feed_forward": 4096
+  },
+  "bandwidths": [
+    128,
+    32
+  ],
+  "switch_costs": [
+    0,
+    16,
+    128,
+    512,
+    2048
+  ],
+  "timing_switch_cycles": 16,
+  "rows": {
+    "comparison": 180,
+    "timings": 9,
+    "profiles": 384
+  },
+  "source_sha256_normalized_lf": {
+    "benchmark_generalization.py": "78f49b0678952c0c0404c58de9fbf9b2860a88008ca3420868a23f5d52db23ff",
+    "benchmark_learned.py": "cbb49c08d0e51f3b89491adf2fafda43848dcdadf0a97a287f07b18f22355b4c",
+    "systolic/learned_cost.py": "34bceeb441ed3eeb4482347a4cc01a2ebce035403b336e3b0cc64f8cde2099b3",
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fabric.py": "e59d677cc09f6c81934840a229cda9998ee4da867223c20b68e5094f424716de",
+    "systolic/scheduler.py": "80dbd31391f0863b151dd6a5aa5b42a0d3879b5d77f16c99bb0f568358f70ea6"
+  }
+}

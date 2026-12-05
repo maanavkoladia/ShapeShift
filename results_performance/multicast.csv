@@ -1,0 +1,17 @@
+workload,bandwidth,delivery,cycles,mode_changes,input_words
+resnet50,32,unicast,4392357,4,85167616
+resnet50,32,multicast,4013444,8,79132608
+vgg16,32,unicast,18490139,3,390379520
+vgg16,32,multicast,17761532,3,380688128
+decoder_prefill,32,unicast,31368192,0,635437056
+decoder_prefill,32,multicast,30981312,396,632291328
+decoder_decode,32,unicast,6831376,1,159744000
+decoder_decode,32,multicast,6774928,1,157937664
+resnet50,128,unicast,2027469,3,97306112
+resnet50,128,multicast,1892066,3,79951808
+vgg16,128,unicast,8709683,3,404830208
+vgg16,128,multicast,8521516,3,380688128
+decoder_prefill,128,unicast,15246720,24,654311424
+decoder_prefill,128,multicast,15099264,24,635437056
+decoder_decode,128,unicast,3083440,1,159744000
+decoder_decode,128,multicast,3069424,1,157937664

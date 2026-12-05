@@ -1,0 +1,9 @@
+workload,arm,switch_cycles,cycles,speedup_vs_fixed_max,mode_changes,planning_median_ms,plan_profiles,mode_counts,wave_divisor_counts
+smollm2_prefill,fixed_max,16,15773340,1.0,0,1.7798,28,combined=661,1=661
+smollm2_prefill,legacy_max,16,13361648,1.1804936037830065,62,5.2605,224,split_four=541 | split_rows=120,1=661
+smollm2_decode,fixed_max,16,7655010,1.0,0,1.781,28,combined=661,1=661
+smollm2_decode,legacy_max,16,6635482,1.1536479188700988,1,5.2313,224,split_four=661,1=661
+training_dense,fixed_max,16,68072,1.0,0,0.046,28,combined=9,1=9
+training_dense,legacy_max,16,57662,1.1805348409697896,7,0.1055,224,split_four=5 | split_rows=4,1=9
+training_reduced,fixed_max,16,54727,1.0,0,0.0288,28,combined=9,1=9
+training_reduced,legacy_max,16,46055,1.1882966018890457,7,0.0634,224,split_four=5 | split_rows=4,1=9

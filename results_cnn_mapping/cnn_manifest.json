@@ -1,0 +1,70 @@
+{
+  "model": "ResNet-50 v1.5",
+  "input_size": 224,
+  "batches": [
+    1,
+    8
+  ],
+  "io_words_per_cycle": [
+    128,
+    32
+  ],
+  "switch_costs": [
+    0,
+    16,
+    128,
+    512,
+    2048
+  ],
+  "default_fabric": {
+    "rows": 128,
+    "cols": 128,
+    "a_buffer_words": 16384,
+    "out_buffer_words": 16384,
+    "io_words_per_cycle": null,
+    "switch_cycles": 0,
+    "reduction_adds_per_cycle": 128
+  },
+  "layers": 54,
+  "distinct_shapes": {
+    "1": 21,
+    "8": 21
+  },
+  "profiles": 672,
+  "comparisons": 80,
+  "traces": 864,
+  "profiling": [
+    {
+      "bandwidth": 128,
+      "batch": 1,
+      "plans": 168,
+      "seconds": 47.6748
+    },
+    {
+      "bandwidth": 128,
+      "batch": 8,
+      "plans": 168,
+      "seconds": 11.9331
+    },
+    {
+      "bandwidth": 32,
+      "batch": 1,
+      "plans": 168,
+      "seconds": 0.1399
+    },
+    {
+      "bandwidth": 32,
+      "batch": 8,
+      "plans": 168,
+      "seconds": 1.0315
+    }
+  ],
+  "runtime_seconds": 61.0,
+  "source_sha256": {
+    "benchmark_cnn.py": "269b530c5267c75ecf9219892ea7ef3478928be7c8fd779c542f21378a0ae728",
+    "systolic/cnn.py": "ccb5b05c63fb3b786bf1c3d89d270de71c6c5619cf2e689c34ff0a67849cead8",
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fabric.py": "e59d677cc09f6c81934840a229cda9998ee4da867223c20b68e5094f424716de",
+    "systolic/scheduler.py": "80dbd31391f0863b151dd6a5aa5b42a0d3879b5d77f16c99bb0f568358f70ea6"
+  }
+}

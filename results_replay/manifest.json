@@ -1,0 +1,61 @@
+{
+  "clock_mhz": 1000,
+  "switch_cycles": 16,
+  "model": {
+    "blocks": 12,
+    "hidden": 1024,
+    "heads": 16,
+    "feed_forward": 4096
+  },
+  "memory_scenarios": {
+    "backing_limited": [
+      32,
+      128,
+      32
+    ],
+    "onchip_limited": [
+      128,
+      32,
+      32
+    ],
+    "latency_stress": [
+      16,
+      64,
+      96
+    ]
+  },
+  "policies": {
+    "cold": {},
+    "reuse": {
+      "reuse": true
+    },
+    "double_cold": {
+      "double_buffer": true
+    },
+    "double_reuse": {
+      "double_buffer": true,
+      "reuse": true
+    },
+    "reuse_multicast": {
+      "reuse": true,
+      "multicast": true
+    },
+    "double_reuse_multicast": {
+      "double_buffer": true,
+      "reuse": true,
+      "multicast": true
+    }
+  },
+  "comparisons": 60,
+  "request_rows": 390,
+  "runtime_seconds": 262.8,
+  "source_sha256_normalized_lf": {
+    "benchmark_replay.py": "156ee124bf81c1154f0f8685cd74c64b5a336f97f08cc9bfe43a7e1a359f6f13",
+    "benchmark_memory.py": "9f0b08d58742c79a4f5750f2b0d34decd5ec836acf925b6be14ca98f0ca447cc",
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fabric.py": "09d111a8cf26f70b7a550c2aacf442a2d532ac53feb070f807fbd8bf1e96a119",
+    "systolic/memory.py": "736d379d2997c75323ecae6d85328165aec91b8e0539a1705fd29e079acbbc96",
+    "systolic/fast_scheduler.py": "693822f2027e1d6d9cf4418e1fb35a1db468a03ce5f9aa223c159d80e794a13f",
+    "systolic/scheduler.py": "cf3317af859e129d4da1ee723a6643e77ed580ffd0b41615dd6bb5d51a4c50fa"
+  }
+}

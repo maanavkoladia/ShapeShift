@@ -1,0 +1,16 @@
+{
+  "runtime_seconds": 108.59,
+  "predictor_sha256": "f9e6c29f79563b89040c72c5e5471a12cdbd2c31a90c6a68dee26af590504a18",
+  "source_sha256_normalized_lf": {
+    "benchmark_performance.py": "050745180963ef608f63d0521bc2ae94ac9462dc5470bebc8738b313f551afc1",
+    "systolic/fast_scheduler.py": "693822f2027e1d6d9cf4418e1fb35a1db468a03ce5f9aa223c159d80e794a13f",
+    "systolic/scheduler.py": "cf3317af859e129d4da1ee723a6643e77ed580ffd0b41615dd6bb5d51a4c50fa",
+    "systolic/fabric.py": "66c7ffd7de7997063d82f2bff52b7ab10e791fbcc33e4bfcf953afe59397af38",
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373"
+  },
+  "rows": {
+    "planning": 12,
+    "buckets": 44,
+    "multicast": 16
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "comparisons": 12,
+  "profiles": 96,
+  "runtime_seconds": {
+    "128": 3.9452,
+    "256": 149.9067
+  },
+  "memory_cases": {
+    "backing_limited": [
+      32,
+      128
+    ],
+    "onchip_limited": [
+      128,
+      32
+    ]
+  },
+  "multicast_step_penalty": 16,
+  "source_sha256_normalized_lf": {
+    "benchmark_partitions.py": "59517e9e486759c5656f6096c335fdcbd86201565d41d741b446eea66a78a3ab",
+    "benchmark_memory.py": "9f0b08d58742c79a4f5750f2b0d34decd5ec836acf925b6be14ca98f0ca447cc",
+    "benchmark_replay.py": "156ee124bf81c1154f0f8685cd74c64b5a336f97f08cc9bfe43a7e1a359f6f13",
+    "systolic/fabric.py": "5df60577e8c71be6a9c1f64aabda54ee1cec7f9e0fa919d2591c631d0563263a",
+    "systolic/memory.py": "aab2fb81f182d713a12e1f8afcd739175fbb2b3eb7ec92c6debcab8bb6dd0af7",
+    "systolic/model.py": "3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373",
+    "systolic/fast_scheduler.py": "693822f2027e1d6d9cf4418e1fb35a1db468a03ce5f9aa223c159d80e794a13f"
+  }
+}
