@@ -6,7 +6,8 @@ module ss_fabric
   import ss_pkg::*;
 #(
   parameter bit CONFIGURABLE = 1'b1,
-  parameter bit TAG_CHECK    = 1'b0
+  parameter bit TAG_CHECK    = 1'b0,
+  parameter int NWR          = 1      // operand write lanes per port
 ) (
   input  logic                      clk,
   input  logic                      rst_n,
@@ -20,17 +21,20 @@ module ss_fabric
   input  logic                      cmd_valid,
   output logic                      cmd_ready,
   input  logic [CMD_W-1:0]          cmd_data,
-  // Local operand storage write ports (host preload while idle).
-  input  logic                      a_wr_en,
-  input  logic                      a_wr_edge,
-  input  logic [2:0]                a_wr_row,
-  input  logic [3:0]                a_wr_m,
-  input  logic [DW-1:0]             a_wr_data,
-  input  logic                      b_wr_en,
-  input  logic                      b_wr_edge,
-  input  logic [2:0]                b_wr_col,
-  input  logic [2:0]                b_wr_k,
-  input  logic [DW-1:0]             b_wr_data,
+  // Local operand storage write ports (host preload while idle). One lane
+  // with *_mcast set is one source transfer delivered to both edge banks.
+  input  logic [NWR-1:0]            a_wr_en,
+  input  logic [NWR-1:0]            a_wr_edge,
+  input  logic [NWR-1:0]            a_wr_mcast,
+  input  logic [NWR-1:0][2:0]       a_wr_row,
+  input  logic [NWR-1:0][3:0]       a_wr_m,
+  input  logic [NWR-1:0][DW-1:0]    a_wr_data,
+  input  logic [NWR-1:0]            b_wr_en,
+  input  logic [NWR-1:0]            b_wr_edge,
+  input  logic [NWR-1:0]            b_wr_mcast,
+  input  logic [NWR-1:0][2:0]       b_wr_col,
+  input  logic [NWR-1:0][2:0]       b_wr_k,
+  input  logic [NWR-1:0][DW-1:0]    b_wr_data,
   // Operand source not ready for the next enabled clock.
   input  logic                      in_stall,
   // Result beat: up to 16 lanes per transfer.
@@ -156,11 +160,30 @@ module ss_fabric
   // -------------------------------------------------------- operand storage
   // A: bank = edge | m[3], 8 rows x 8 words per bank (128 B total).
   // B: bank = edge | k[2], 8 cols x 4 words per bank (64 B total).
+  // Multicast (configurable design only) writes address m[2:0] / k[1:0] of
+  // both banks: the split-edge core receives the same operand as the edge-0
+  // core. Lanes must not target the same word in one cycle.
   logic [DW-1:0] a_mem [2][8][8];
   logic [DW-1:0] b_mem [2][8][4];
   always_ff @(posedge clk) begin
-    if (a_wr_en) a_mem[a_wr_edge | a_wr_m[3]][a_wr_row][a_wr_m[2:0]] <= a_wr_data;
-    if (b_wr_en) b_mem[b_wr_edge | b_wr_k[2]][b_wr_col][b_wr_k[1:0]] <= b_wr_data;
+    for (int i = 0; i < NWR; i++) begin
+      if (a_wr_en[i]) begin
+        if (CONFIGURABLE && a_wr_mcast[i]) begin
+          a_mem[0][a_wr_row[i]][a_wr_m[i][2:0]] <= a_wr_data[i];
+          a_mem[1][a_wr_row[i]][a_wr_m[i][2:0]] <= a_wr_data[i];
+        end else begin
+          a_mem[a_wr_edge[i] | a_wr_m[i][3]][a_wr_row[i]][a_wr_m[i][2:0]] <= a_wr_data[i];
+        end
+      end
+      if (b_wr_en[i]) begin
+        if (CONFIGURABLE && b_wr_mcast[i]) begin
+          b_mem[0][b_wr_col[i]][b_wr_k[i][1:0]] <= b_wr_data[i];
+          b_mem[1][b_wr_col[i]][b_wr_k[i][1:0]] <= b_wr_data[i];
+        end else begin
+          b_mem[b_wr_edge[i] | b_wr_k[i][2]][b_wr_col[i]][b_wr_k[i][1:0]] <= b_wr_data[i];
+        end
+      end
+    end
   end
   // ------------------------------------------------------ boundary sources
   // Edge e=0 is the physical left/top edge; e=1 is the internal split edge

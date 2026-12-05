@@ -19,12 +19,13 @@ and the commands.
 | Run | Fixed 8×8 | Configurable 64-PE |
 |---|---|---|
 | `verify_model.py` audit | PASS (7 configurations) | — |
-| Default regression (seed 382, 40 random GEMMs) | PASS: 49 cases, 169 jobs, 38,185 MACs | PASS: 77 cases, 208 jobs, 39,236 MACs |
-| `--random 400 --seed 2024` | PASS: 409 cases, 1,438 jobs, 324,875 MACs | PASS: 437 cases, 1,491 jobs, 249,971 MACs |
+| Default regression (seed 382, 40 random GEMMs; includes multicast and multi-round tiled cases) | PASS: 51 cases, 325 jobs, 115,656 MACs | PASS: 88 cases, 460 jobs, 127,422 MACs |
+| `--random 300 --seed 2025 --skip-audit` | PASS: 311 cases, 2,347 jobs, 818,383 MACs | PASS: 348 cases, 2,745 jobs, 773,039 MACs |
+| Performance study (`rtl/study/run_study.py`); every timed run is also checked | PASS: 132 cases, 213 jobs | PASS: 1,632 cases, 4,058 jobs |
 | Simulation-only tag checker (`TAG_CHECK=1`) | no assertion | no assertion |
-| Results transferred while `in_stall` blocked the step (default run) | 549 | 685 |
+| Results transferred while `in_stall` blocked the step (default run) | 850 | 1,820 |
 
-To check that the checker can fail, I injected nine bugs, one per run, plus
+To check that the checker can fail, I injected ten bugs, one per run, plus
 an unmutated baseline run. Each bug was detected:
 
 - Ready ignored. Caught by the pending-result stability check.
@@ -37,7 +38,44 @@ an unmutated baseline run. Each bug was detected:
 - `out_taken` disabled. Caught as duplicate outputs.
 - Wrong output coordinate. Caught as a missing or extra coordinate.
 - Final flag forced on. Caught as final-flag and fixture mismatches.
+- Multicast skips the second A bank. Caught as 60 value mismatches in the
+  column-split and four-way multicast cases.
 - Baseline with no injected bug. Passed.
+
+## Operand-delivery study (summary)
+
+The full report is [study/README.md](study/README.md). On the (8,4,8)
+fixture with an operand link of 2 words/cycle and a result sink of 8
+words/cycle:
+
+| Variant | Total | Load | Compute | Output stall |
+|---|---:|---:|---:|---:|
+| fixed | 63 | 32 | 30 | 0 |
+| four-way, unicast | 81 | 64 | 14 | 2 |
+| four-way, multicast | **49** | 32 | 14 | 2 |
+
+Each total also includes 1 accept cycle.
+
+- **Why four-way lost.** Unicast four-way sends every operand twice, which
+  costs more load cycles than the kernel saves.
+- **Multicast reverses the result.** With multicast, the best split beats
+  fixed at every tested operand rate (0.5–16 words/cycle) and result rate
+  (1–16 words/cycle), by 1.04× to 1.84×.
+- **Unicast only flips on a fast link.** Unicast four-way needs at least 8
+  words/cycle of operand link.
+- **Deep K still favours combined.** For K deeper than the split core's 4
+  rows (aligned 16×8×8, narrow-N 16×8×2), splits gain at most 1.02×, and the
+  configurable design stays combined.
+- **Sequence replay.** An RTL-calibrated scheduler never lost to fixed:
+  1.069× unicast and 1.116× multicast geomean over 12 settings. The Python
+  scheduler reached 1.043× and 1.081×, but lost 3 of 24 settings where the
+  result port bound.
+- **Switching is hidden.** Mode changes cost 1 cycle and were fully hidden
+  under operand loading in all 961 requests.
+
+While running the study, I fixed one debug-only bug: `mac_fire` could
+count a MAC on the first LOAD clock after a four-way job. PE state was never
+affected.
 
 ## Kernel fixtures
 
@@ -180,9 +218,13 @@ confirm them:
    LUT/FF/DSP/BRAM, the fastest period that meets timing, and the
    critical-path class.
 2. Accumulate multi-K results in hardware, using an output buffer that sets
-   the final flag. The testbench currently does the accumulation.
-3. Shared-operand multicast, to remove A/B duplication in split modes.
-   Then rerun the shared-port comparison.
+   the final flag. The testbench currently does the accumulation. The study
+   shows this matters: the partial outputs sent for every K tile, plus the
+   extra descriptors, are why split modes do not win when K exceeds the
+   split core's 4 rows.
+3. ~~Shared-operand multicast~~ — done as multicast storage writes; see
+   study/README.md. Delivery from one source to several cores where a
+   consumer can stall is not exercised, because storage writes never stall.
 4. Double-buffered operand storage, so the next tile can load while the
    current one runs (overlap). The current storage requires the fabric to
    be idle during writes.

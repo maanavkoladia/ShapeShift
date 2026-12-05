@@ -37,7 +37,8 @@ module ss_pe
   assign sum      = $signed(p_in) + PW'(prod);
   assign p_nx     = row_act ? $unsigned(sum) : p_in;
   assign p_v_nx   = p_v_in;
-  assign mac_fire = row_act & a_v_in & p_v_in;
+  // LOAD steps see stale tokens from the previous job; they never accumulate.
+  assign mac_fire = !load & row_act & a_v_in & p_v_in;
   always_ff @(posedge clk) begin
     if (!rst_n) begin
       a_v_q <= 1'b0;

@@ -6,6 +6,7 @@
 module tb_ss;
   import ss_pkg::*;
   parameter int CONFIGURABLE = 1;
+  parameter int NWR          = 1;
   logic clk = 1'b0;
   always #5 clk = ~clk;
   logic                      rst_n = 1'b0;
@@ -17,13 +18,13 @@ module tb_ss;
   logic                      cmd_valid = 1'b0;
   logic                      cmd_ready;
   logic [CMD_W-1:0]          cmd_data = '0;
-  logic                      a_wr_en = 1'b0, a_wr_edge = 1'b0;
-  logic [2:0]                a_wr_row = '0;
-  logic [3:0]                a_wr_m = '0;
-  logic [DW-1:0]             a_wr_data = '0;
-  logic                      b_wr_en = 1'b0, b_wr_edge = 1'b0;
-  logic [2:0]                b_wr_col = '0, b_wr_k = '0;
-  logic [DW-1:0]             b_wr_data = '0;
+  logic [NWR-1:0]            a_wr_en = '0, a_wr_edge = '0, a_wr_mcast = '0;
+  logic [NWR-1:0][2:0]       a_wr_row = '0;
+  logic [NWR-1:0][3:0]       a_wr_m = '0;
+  logic [NWR-1:0][DW-1:0]    a_wr_data = '0;
+  logic [NWR-1:0]            b_wr_en = '0, b_wr_edge = '0, b_wr_mcast = '0;
+  logic [NWR-1:0][2:0]       b_wr_col = '0, b_wr_k = '0;
+  logic [NWR-1:0][DW-1:0]    b_wr_data = '0;
   logic                      in_stall = 1'b0;
   logic                      res_valid;
   logic                      res_ready = 1'b1;
@@ -36,9 +37,9 @@ module tb_ss;
   logic [15:0]               perf_cycles, perf_steps;
   logic [63:0]               dbg_mac_fire;
   if (CONFIGURABLE != 0) begin : g_dut
-    ss_config64 #(.TAG_CHECK(1'b1)) dut (.*);
+    ss_config64 #(.TAG_CHECK(1'b1), .NWR(NWR)) dut (.*);
   end else begin : g_dut
-    ss_fixed8x8 #(.TAG_CHECK(1'b1)) dut (.*);
+    ss_fixed8x8 #(.TAG_CHECK(1'b1), .NWR(NWR)) dut (.*);
   end
   longint cyc = 0;
   always @(posedge clk) cyc <= cyc + 1;
@@ -47,6 +48,8 @@ module tb_ss;
   longint max_cycles = 2000000;
   // Result-ready and input-stall generators (decided at negedge).
   longint rdy_base = 0;
+  int credit = 0;
+  int rdy_words;
   int unsigned rdy_kind = 0, rdy_param = 0, rdy_hold = 0, ist_kind = 0, ist_param = 0, ist_hold = 0;
   logic [15:0] rdy_lfsr = 16'hACE1, ist_lfsr = 16'h1D2B;
   int unsigned rst_beat[$], rst_hold[$], ist_step[$], ist_hold_q[$];
@@ -61,6 +64,12 @@ module tb_ss;
       r = 32'(rdy_lfsr[7:0]) >= rdy_param;
     end else if (rdy_kind == 2) begin
       r = ((cyc - rdy_base) % longint'(rdy_param)) == 0;
+    end else if (rdy_kind == 3) begin
+      // Word-rate sink: rdy_param words/cycle into a NLANE-word bucket; a beat
+      // is accepted only when the bucket holds all of its valid lanes.
+      rdy_words = int'(rdy_param);
+      credit = (credit + rdy_words > NLANE) ? NLANE : credit + rdy_words;
+      r = !res_valid || credit >= $countones(res_lane_valid);
     end
     if (rdy_hold == 0 && res_valid && rst_beat.size() > 0 && beat_cnt == rst_beat[0]) begin
       rdy_hold = rst_hold[0];
@@ -115,7 +124,13 @@ module tb_ss;
             $fdisplay(lf, "O %0d %0d %0d %0d %0d %0d %0d %0d", cyc, job_step, l, res_core[l],
                       res_m[l], res_n[l], $signed(res_data[l]), res_final);
         beat_cnt++;
+        if (rdy_kind == 3) credit -= $countones(res_lane_valid);
       end
+      if (|a_wr_en || |b_wr_en)
+        $fdisplay(lf, "W %0d %0d %0d", cyc, $countones(a_wr_en) + $countones(b_wr_en),
+                  $countones(a_wr_en) + $countones(b_wr_en) +
+                  (CONFIGURABLE != 0 ? $countones(a_wr_en & a_wr_mcast) +
+                                       $countones(b_wr_en & b_wr_mcast) : 0));
       if (res_valid && !res_ready) $fdisplay(lf, "B %0d", cyc);
       if (in_stall && busy) $fdisplay(lf, "I %0d", cyc);
       if (step_o) begin
@@ -135,23 +150,17 @@ module tb_ss;
       end
     end
   end
-  // Background mode requester: valid stays high until mode_req_ready.
-  logic       mreq_pend = 1'b0;
-  logic [1:0] mreq_mode = 2'd0;
+  // Background mode requester: opcode 4 raises valid without consuming a
+  // cycle; this process holds it until mode_req_ready, then drops it.
+  logic mreq_pend = 1'b0;
   always @(negedge clk) begin
-    if (mreq_pend) begin
-      if (!mode_req_valid) $fdisplay(lf, "MR %0d %0d", cyc, mreq_mode);
-      mode_req_mode  = mreq_mode;
-      mode_req_valid = 1'b1;
-      #4;
-      if (mode_req_ready) begin
-        $fdisplay(lf, "MA %0d %0d", cyc, mode_req_mode);
-        mwant     = mode_req_mode;
-        mwait     = 1'b1;
-        mreq_pend = 1'b0;
-      end
-    end else begin
-      mode_req_valid = 1'b0;
+    if (!mreq_pend) mode_req_valid = 1'b0;
+    #4;
+    if (mreq_pend && mode_req_valid && mode_req_ready) begin
+      $fdisplay(lf, "MA %0d %0d", cyc, mode_req_mode);
+      mwant     = mode_req_mode;
+      mwait     = 1'b1;
+      mreq_pend = 1'b0;
     end
   end
   // Command driver.
@@ -186,16 +195,33 @@ module tb_ss;
           rdy_kind = 0; ist_kind = 0; rdy_hold = 0; ist_hold = 0;
           $fdisplay(lf, "C %0d %0d", cyc, f[0]);
         end
-        2: begin  // operand write pair
-          rd(10);
+        2: begin  // one cycle of operand writes: n x {port edge row|col m|k data mcast}
+          int unsigned n;
+          int na, nb;
+          rd(1);
+          n = f[0];
           while (busy) @(negedge clk);
-          a_wr_en = f[0][0]; a_wr_edge = f[1][0]; a_wr_row = 3'(f[2]); a_wr_m = 4'(f[3]);
-          a_wr_data = 8'(f[4]);
-          b_wr_en = f[5][0]; b_wr_edge = f[6][0]; b_wr_col = 3'(f[7]); b_wr_k = 3'(f[8]);
-          b_wr_data = 8'(f[9]);
+          na = 0;
+          nb = 0;
+          a_wr_mcast = '0;
+          b_wr_mcast = '0;
+          for (int unsigned e = 0; e < n; e++) begin
+            rd(6);
+            if (f[0] == 0) begin
+              if (na >= NWR) $fatal(1, "more A writes in one cycle than NWR=%0d", NWR);
+              a_wr_en[na] = 1'b1; a_wr_edge[na] = f[1][0]; a_wr_row[na] = 3'(f[2]);
+              a_wr_m[na] = 4'(f[3]); a_wr_data[na] = 8'(f[4]); a_wr_mcast[na] = f[5][0];
+              na++;
+            end else begin
+              if (nb >= NWR) $fatal(1, "more B writes in one cycle than NWR=%0d", NWR);
+              b_wr_en[nb] = 1'b1; b_wr_edge[nb] = f[1][0]; b_wr_col[nb] = 3'(f[2]);
+              b_wr_k[nb] = 3'(f[3]); b_wr_data[nb] = 8'(f[4]); b_wr_mcast[nb] = f[5][0];
+              nb++;
+            end
+          end
           @(negedge clk);
-          a_wr_en = 1'b0;
-          b_wr_en = 1'b0;
+          a_wr_en = '0;
+          b_wr_en = '0;
         end
         3: begin  // job: mode k_last {v m k n moff noff} x 4
           rd(2 + 6*NCORE);
@@ -223,18 +249,19 @@ module tb_ss;
           end
           cmd_valid = 1'b0;
         end
-        4: begin  // mode request; the background requester holds it until accepted
+        4: begin  // mode request; does not consume a cycle
           rd(1);
           while (mreq_pend) @(negedge clk);
-          mreq_mode = 2'(f[0]);
-          mreq_pend = 1'b1;
-          @(negedge clk);
+          mode_req_mode  = 2'(f[0]);
+          mode_req_valid = 1'b1;
+          mreq_pend      = 1'b1;
+          $fdisplay(lf, "MR %0d %0d", cyc, f[0]);
         end
         13: while (mreq_pend || mwait) @(negedge clk);
         5: while (busy) @(negedge clk);
-        6: begin  // result-ready pattern: kind param seed
+        6: begin  // result-ready pattern: kind param seed (kind 3: words/cycle sink)
           rd(3);
-          rdy_kind = f[0]; rdy_param = f[1]; rdy_base = cyc;
+          rdy_kind = f[0]; rdy_param = f[1]; rdy_base = cyc; credit = NLANE;
           if (f[2] != 0) rdy_lfsr = 16'(f[2]);
         end
         7: begin  // ready low for hold cycles when beat index is presented
@@ -259,6 +286,13 @@ module tb_ss;
         12: begin
           rd(1);
           repeat (f[0]) @(negedge clk);
+        end
+        15: begin  // operand-link idle cycles (link slower than 1 word/cycle)
+          rd(1);
+          repeat (f[0]) begin
+            $fdisplay(lf, "P %0d", cyc);
+            @(negedge clk);
+          end
         end
         default: $fatal(1, "unknown opcode %0d", op);
       endcase

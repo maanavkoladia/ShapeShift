@@ -168,15 +168,18 @@ testbench does this; hardware accumulation is outstanding work.
 ### Core placement and operand storage
 
 The host preloads local storage through two write ports while the fabric is
-idle. Writing while busy is not supported.
+idle. Writing while busy is not supported. Each port has `NWR` lanes
+(parameter, default 1; every field below is a per-lane vector).
 
-- **A port** (`a_wr_en`, `a_wr_edge`, `a_wr_row`, `a_wr_m[3:0]`, `a_wr_data`)
-  stores activation `A[m][k]`. Edge 0 is the left edge (col 0) and edge 1 is
-  the split edge (col 4). `row` is the physical row,
+- **A port** (`a_wr_en`, `a_wr_edge`, `a_wr_mcast`, `a_wr_row`, `a_wr_m[3:0]`,
+  `a_wr_data`) stores activation `A[m][k]`. Edge 0 is the left edge (col 0)
+  and edge 1 is the split edge (col 4). `row` is the physical row,
   `core_row0 + k`.
-- **B port** (`b_wr_en`, `b_wr_edge`, `b_wr_col`, `b_wr_k[2:0]`, `b_wr_data`)
-  stores weight `B[k][n]`. Edge 0 is the top edge (row 0) and edge 1 is the
-  split edge (row 4). `col` is the physical column, `core_col0 + n`.
+- **B port** (`b_wr_en`, `b_wr_edge`, `b_wr_mcast`, `b_wr_col`, `b_wr_k[2:0]`,
+  `b_wr_data`) stores weight `B[k][n]`. Edge 0 is the top edge (row 0) and
+  edge 1 is the split edge (row 4). `col` is the physical column,
+  `core_col0 + n`.
+- **Lane conflicts.** Lanes must not target the same word in one cycle.
 
 | Mode | core q | physical rows × cols | A edge | B edge | max m |
 |---|---|---|---|---|---|
@@ -192,8 +195,13 @@ idle. Writing while busy is not supported.
   address `k[1:0]`.
 - **Same budget in both designs.** The fixed design has the same 192 B,
   used as 8 rows × 16 A words and 8 columns × 8 B words.
-- **No multicast.** A column split stores A twice, and a row split stores
-  B twice.
+- **Multicast.** A lane with `*_mcast=1` is one source transfer
+  delivered to address `m[2:0]` (A) or `k[1:0]` (B) in *both* banks. Use
+  it for words two cores need at the same row/column: the two column-split
+  cores share A, the two row-split cores share B, and four-way uses both.
+  It is legal only for m < 8 or k < 4, which always holds in those modes.
+  The fixed design ignores `*_mcast`. Without multicast, a column split
+  sends A twice and a row split sends B twice.
 
 ### Results
 
@@ -259,7 +267,8 @@ the model:
 Stimulus opcodes (`tb/gen_vectors.py`, `OPCODES`) are:
 
 - `1` case
-- `2` operand write pair
+- `2` one cycle of operand writes:
+  `n` × {port, edge, row|col, m|k, data, mcast}, packed into lanes
 - `3` job
 - `4` mode request (held in the background)
 - `5` wait idle
@@ -270,7 +279,23 @@ Stimulus opcodes (`tb/gen_vectors.py`, `OPCODES`) are:
 - `11` marker
 - `12` idle cycles
 - `13` wait for mode ready
+- `15` operand-link idle cycles (models links slower than 1 word/cycle)
 - `0` end
+
+Ready patterns (opcode 6), by `kind`:
+
+- `0`: always ready.
+- `1`: random (LFSR).
+- `2`: every `param` cycles.
+- `3`: word-rate sink, `param` words/cycle into a 16-word bucket. A beat
+  is accepted only when the bucket holds all of its valid lanes.
+
+## Performance study
+
+[study/README.md](study/README.md) measures when the configurable fabric beats
+the fixed array once operand loading and result draining are counted. It
+sweeps multicast and port rates, and replays GEMM sequences against the
+Python scheduler. Run it with `python3 rtl/study/run_study.py`.
 
 ## Vivado
 

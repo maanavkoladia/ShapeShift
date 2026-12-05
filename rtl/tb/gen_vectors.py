@@ -9,6 +9,7 @@ import argparse
 import json
 import random
 import sys
+from itertools import permutations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,7 +18,7 @@ from systolic import Config, Gemm, Simulator  # noqa: E402
 
 OPCODES = dict(end=0, case=1, write=2, job=3, mode=4, wait_idle=5, ready=6,
                ready_stall=7, in_stall=8, in_stall_at=9, mark=11, idle=12,
-               wait_mode=13)
+               wait_mode=13, pace=15)
 MODES = dict(combined=0, row=1, col=2, four=3)
 # Per mode: physical rows R, columns C, M capacity per core, and per core q:
 # (first physical row, first physical column, A edge, B edge).
@@ -128,25 +129,35 @@ class Case:
         if name == "mode":
             self.hw["mode"] = args[0]
 
-    def write_job(self, job):
-        g = GEOM[job["mode"]]
-        aw, bw = [], []
-        for cj in job["cores"]:
-            r0, c0, ae, be = g["cores"][cj["q"]]
-            aw += [(ae, r0 + kk, i, cj["a"][i][kk] & 0xFF)
-                   for kk in range(cj["k"]) for i in range(cj["m"])]
-            bw += [(be, c0 + j, kk, cj["b"][kk][j] & 0xFF)
-                   for kk in range(cj["k"]) for j in range(cj["n"])]
-        for i in range(max(len(aw), len(bw))):
-            x = [1, *aw[i]] if i < len(aw) else [0, 0, 0, 0, 0]
-            y = [1, *bw[i]] if i < len(bw) else [0, 0, 0, 0, 0]
-            self.op("write", *x, *y)
-        return len(aw), len(bw)
+    def write_job(self, job, mcast=False, link=None):
+        """Emit the job's operand writes; returns (source transfers, deliveries).
 
-    def ensure_mode(self, mode):
+        link=None: one A and one B write per cycle (separate 1-word ports).
+        link=P: a shared operand link carrying P words per cycle (A and B
+        mixed); P < 1 inserts idle cycles. Requires the TB NWR >= max(1, P).
+        """
+        aw, bw = job_writes(job, mcast)
+        if link is None:
+            for i in range(max(len(aw), len(bw))):
+                grp = ([aw[i]] if i < len(aw) else []) + ([bw[i]] if i < len(bw) else [])
+                self.op("write", len(grp), *[x for w in grp for x in w])
+        else:
+            merged = [w for pair in zip(aw, bw) for w in pair]
+            merged += aw[len(bw):] + bw[len(aw):]
+            per, gap = (int(link), 0) if link >= 1 else (1, round(1 / link) - 1)
+            for i in range(0, len(merged), per):
+                grp = merged[i:i + per]
+                self.op("write", len(grp), *[x for w in grp for x in w])
+                if gap and i + per < len(merged):
+                    self.op("pace", gap)
+        src = len(aw) + len(bw)
+        return src, src + sum(w[5] for w in aw + bw)
+
+    def ensure_mode(self, mode, wait=True):
         if MODES[mode] != self.hw["mode"]:
             self.op("mode", MODES[mode])
-            self.op("wait_mode")
+            if wait:
+                self.op("wait_mode")
 
     def issue_job(self, job, group=None):
         self.ensure_mode(job["mode"])
@@ -162,13 +173,23 @@ class Case:
         self.jobs.append(exp)
         return exp
 
-    def run_gemm(self, mode, a, b, moff=0, noff=0, wait=True):
-        """Write, issue and (optionally) drain every K-tile job of one GEMM."""
+    def run_gemm(self, mode, a, b, moff=0, noff=0, wait=True, mcast=False, link=None,
+                 mapping=None, overlap_mode=False):
+        """Write, issue and (optionally) drain every K-tile job of one GEMM.
+
+        mapping=None uses the two-way demonstration split (plan); otherwise
+        plan_tiled with that mapping. overlap_mode issues any mode request
+        before the operand writes, so the switch overlaps loading.
+        """
         gid = len(self.groups)
         self.groups.append(dict(a=a, b=b, moff=moff, noff=noff, mode=mode,
                                 c=matmul(a, b)))
-        for job in plan(mode, a, b, moff, noff):
-            self.write_job(job)
+        jobs = (plan(mode, a, b, moff, noff) if mapping is None
+                else plan_tiled(mode, a, b, mapping, moff, noff))
+        if overlap_mode:
+            self.ensure_mode(mode, wait=False)
+        for job in jobs:
+            self.write_job(job, mcast, link)
             self.issue_job(job, gid)
             if wait:
                 self.op("wait_idle")
@@ -177,6 +198,94 @@ class Case:
     def to_json(self):
         return dict(name=self.name, id=self.id, jobs=self.jobs, groups=self.groups,
                     info=self.info)
+
+
+def job_writes(job, mcast=False):
+    """Per-word writes (port, edge, row|col, m|k, byte, mcast) for one job.
+
+    With mcast, a word needed at the same row/column and address by an edge-0
+    core and an edge-1 core is sent once and delivered to both banks.
+    """
+    g = GEOM[job["mode"]]
+    aw, bw = {}, {}
+    for cj in job["cores"]:
+        r0, c0, ae, be = g["cores"][cj["q"]]
+        for kk in range(cj["k"]):
+            for i in range(cj["m"]):
+                aw.setdefault((r0 + kk, i), {})[ae] = cj["a"][i][kk] & 0xFF
+            for j in range(cj["n"]):
+                bw.setdefault((c0 + j, kk), {})[be] = cj["b"][kk][j] & 0xFF
+    out = []
+    for port, words, lim in ((0, aw, 8), (1, bw, 4)):
+        lst = []
+        for (rc, addr), by_edge in sorted(words.items()):
+            if mcast and len(by_edge) == 2 and by_edge[0] == by_edge[1] and addr < lim:
+                lst.append((port, 0, rc, addr, by_edge[0], 1))
+            else:
+                lst += [(port, e, rc, addr, d, 0) for e, d in sorted(by_edge.items())]
+        out.append(lst)
+    return out[0], out[1]
+
+
+def chunks(total, parts):
+    base, extra = divmod(total, parts)
+    out, start = [], 0
+    for p in range(parts):
+        size = base + (p < extra)
+        out.append((start, size))
+        start += size
+    return out
+
+
+def plan_tiled(mode, a, b, mapping="balanced", moff=0, noff=0):
+    """Rounds of concurrent output tiles, each visiting its K tiles as jobs.
+
+    mapping="python" mirrors systolic.fabric.Fabric.run: tiles of wave_rows x C
+    in N-major order, `cores` tiles per round. mapping="balanced" splits M and
+    N evenly so every core in a round gets work, and keeps cores that share an
+    A row range in one block row and cores that share a B column range in one
+    block column. Within each round, cores are placed to maximize multicast
+    sharing; this does not change unicast traffic or timing.
+    """
+    g = GEOM[mode]
+    M, K, N = len(a), len(b), len(b[0])
+    ncores, R, C, maxm = len(g["cores"]), g["R"], g["C"], g["maxm"]
+    rs, cs = mode in ("row", "four"), mode in ("col", "four")
+    if mapping == "python":
+        m_rng = [(m0, min(maxm, M - m0)) for m0 in range(0, M, maxm)]
+        n_rng = [(n0, min(C, N - n0)) for n0 in range(0, N, C)]
+        tiles = [(mr, nr) for nr in n_rng for mr in m_rng]
+        rounds = [tiles[i:i + ncores] for i in range(0, len(tiles), ncores)]
+    else:
+        mc = -(-M // maxm)
+        if rs and mc % 2 and mc < M:
+            mc += 1
+        nc = -(-N // C)
+        if cs and nc % 2 and nc < N:
+            nc += 1
+        m_rng, n_rng = chunks(M, mc), chunks(N, nc)
+        mstep, nstep = (2 if rs else 1), (2 if cs else 1)
+        rounds = []
+        for i in range(0, len(m_rng), mstep):
+            for j in range(0, len(n_rng), nstep):
+                rounds.append([(mr, nr) for mr in m_rng[i:i + mstep] for nr in n_rng[j:j + nstep]])
+    jobs = []
+    for rnd in rounds:
+        best = None
+        for perm in permutations(sorted(g["cores"]), len(rnd)):
+            cand = []
+            for k0 in range(0, K, R):
+                kt = min(R, K - k0)
+                cores = [dict(q=q, m=ms, k=kt, n=ns, moff=moff + m0, noff=noff + n0,
+                              a=[row[k0:k0 + kt] for row in a[m0:m0 + ms]],
+                              b=[row[n0:n0 + ns] for row in b[k0:k0 + kt]])
+                         for q, ((m0, ms), (n0, ns)) in zip(perm, rnd)]
+                cand.append(dict(mode=mode, k_last=int(k0 + kt == K), cores=cores))
+            words = sum(len(x) + len(y) for x, y in (job_writes(j, True) for j in cand))
+            if best is None or words < best[0]:
+                best = (words, cand)
+        jobs += best[1]
+    return jobs
 
 
 def full_model(a, b, R, C, w):
@@ -294,6 +403,26 @@ def build(design, n_random, seed):
         c.op("ready", 2, 2, 0)
         c.run_gemm(mode, *det_mats(8, 4, 8, 12))
         c.info["shared_port"] = True
+    # Multicast operand writes and multi-round tiled mappings.
+    if design == "config":
+        for mode in ("row", "col", "four"):
+            c = new(f"multicast_{mode}")
+            src, dl = 0, 0
+            a, b = det_mats(8, 4, 8, 13)
+            c.groups.append(dict(a=a, b=b, moff=0, noff=0, mode=mode, c=matmul(a, b)))
+            c.ensure_mode(mode)
+            for job in plan_tiled(mode, a, b):
+                s, d = c.write_job(job, mcast=True)
+                src, dl = src + s, dl + d
+                c.issue_job(job, len(c.groups) - 1)
+                c.op("wait_idle")
+            assert src == 64 and dl > src
+            c.info["writes"] = dict(source=src, delivered=dl)
+    for mapping in ("balanced", "python"):
+        for mode in modes:
+            c = new(f"tiled_{mapping}_{mode}_20x11x13")
+            c.run_gemm(mode, *det_mats(20, 11, 13, 14), mapping=mapping,
+                       mcast=design == "config", overlap_mode=True)
     # 6. Deterministic randomized cases across legal modes, tails and stalls.
     rng = random.Random(seed)
     for i in range(n_random):
@@ -305,11 +434,19 @@ def build(design, n_random, seed):
         if rng.random() < 0.5:
             c.op("in_stall", 1, rng.choice([16, 48, 80]), rng.randint(1, 0xFFFF))
         for _ in range(rng.randint(1, 3)):
-            M = rng.randint(1, g["maxm"] * (2 if mode in ("row", "four") else 1))
-            N = rng.randint(1, g["C"] * (2 if mode in ("col", "four") else 1))
-            K = rng.randint(1, 2 * g["R"] + 3)
-            c.run_gemm(mode, *rand_mats(rng, M, K, N),
-                       moff=rng.randint(0, 200), noff=rng.randint(0, 200))
+            if rng.random() < 0.5:
+                M = rng.randint(1, g["maxm"] * (2 if mode in ("row", "four") else 1))
+                N = rng.randint(1, g["C"] * (2 if mode in ("col", "four") else 1))
+                K = rng.randint(1, 2 * g["R"] + 3)
+                c.run_gemm(mode, *rand_mats(rng, M, K, N),
+                           moff=rng.randint(0, 200), noff=rng.randint(0, 200))
+            else:
+                M, K, N = rng.randint(1, 40), rng.randint(1, 20), rng.randint(1, 20)
+                c.run_gemm(mode, *rand_mats(rng, M, K, N), moff=rng.randint(0, 200),
+                           noff=rng.randint(0, 200),
+                           mapping=rng.choice(["balanced", "python"]),
+                           mcast=design == "config" and rng.random() < 0.7,
+                           overlap_mode=rng.random() < 0.5)
     stim = []
     for c in cases:
         stim += [" ".join(map(str, o)) for o in c.ops]

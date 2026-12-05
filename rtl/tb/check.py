@@ -37,7 +37,8 @@ def parse_line(t, raw, st):
     n = [int(x) if x.lstrip("-").isdigit() else x for x in v]
     if k == "C":
         st["cur"] = st["cases"][n[1]] = dict(start=n[0], jobs=[], events=[], stall=set(),
-                                             istall=set(), marks=[])
+                                             istall=set(), ostall=set(), marks=[], writes=[],
+                                             pace=set())
         st["job"] = None
         return
     cur, job = st["cur"], st["job"]
@@ -52,8 +53,11 @@ def parse_line(t, raw, st):
                                 n=n[5], val=n[6], final=n[7]))
     elif k in ("B", "I"):
         cur["stall"].add(n[0])
-        if k == "I":
-            cur["istall"].add(n[0])
+        cur["istall" if k == "I" else "ostall"].add(n[0])
+    elif k == "W":
+        cur["writes"].append((n[0], n[1], n[2]))
+    elif k == "P":
+        cur["pace"].add(n[0])
     elif k == "JD":
         # job_done is registered, so it can follow the next case marker.
         st["open_job"]["jd"] = dict(cyc=n[0], perf_cycles=n[1], perf_steps=n[2])
@@ -196,6 +200,17 @@ def main():
             summary["simulate_py_trace_match"] = True
         if ce["info"].get("expect_stalls") and not any(j.get("stalls") for j in jobs):
             fails.append(f"{name}: expected stalls were not exercised")
+        if ce["info"].get("writes"):
+            src = sum(s for _, s, _ in got["writes"])
+            dl = sum(d for _, _, d in got["writes"])
+            want = ce["info"]["writes"]
+            if (src, dl) != (want["source"], want["delivered"]):
+                fails.append(f"{name}: writes source/delivered {(src, dl)} != {want}")
+            summary["writes"] = dict(source=src, delivered=dl)
+        if got["marks"] and got["jobs"] and got["jobs"][-1]["jd"]:
+            summary["breakdown"] = breakdown(got)
+        if ce["info"].get("study"):
+            summary["study"] = ce["info"]["study"]
         if ce["info"].get("shared_port"):
             first_job = got["jobs"][0]
             summary["shared_port"] = dict(
@@ -216,6 +231,52 @@ def main():
         print("FAIL", f)
     print("PASS" if not fails else f"FAILED ({len(fails)} mismatches)")
     sys.exit(0 if not fails else 1)
+
+
+def breakdown(got):
+    """Classify every cycle from the first mark to the final enabled clock.
+
+    Priority: compute (enabled clock) > output stall > input stall > load
+    (operand write cycle, or an idle cycle of a sub-word-rate link) > accept (command
+    handshake) > switch (waiting for a requested mode with nothing else
+    happening) > gap (testbench sequencing). Categories sum to the total.
+    """
+    start = got["marks"][0]
+    end = got["jobs"][-1]["jd"]["cyc"] - 1
+    steps = {s["cyc"] for j in got["jobs"] for s in j["steps"]}
+    wcyc = sorted(c for c, _, _ in got["writes"] if c >= start)
+    ja = {j["ja"] for j in got["jobs"]}
+    windows, mr = [], None
+    for k, n in got["events"]:
+        if k == "MR":
+            mr = n[0]
+        elif k == "MY" and mr is not None:
+            windows.append((mr, n[0]))
+            mr = None
+    cats = dict(compute=0, out_stall=0, in_stall=0, load=0, accept=0, switch=0, gap=0)
+    wset = set(wcyc) | got["pace"]
+    for c in range(start, end + 1):
+        if c in steps:
+            cats["compute"] += 1
+        elif c in got["ostall"]:
+            cats["out_stall"] += 1
+        elif c in got["istall"]:
+            cats["in_stall"] += 1
+        elif c in wset:
+            cats["load"] += 1
+        elif c in ja:
+            cats["accept"] += 1
+        elif any(lo <= c < hi for lo, hi in windows):
+            cats["switch"] += 1
+        else:
+            cats["gap"] += 1
+    cats["total"] = end - start + 1
+    cats["write_cycles"] = len(wcyc)
+    cats["source_words"] = sum(s for c, s, _ in got["writes"] if c >= start)
+    cats["delivered_words"] = sum(d for c, _, d in got["writes"] if c >= start)
+    cats["switch_latency"] = [hi - lo for lo, hi in windows if lo >= start]
+    cats["mode_changes"] = len([w for w in windows if w[0] >= start])
+    return cats
 
 
 def mode_metrics(got, fails, name):

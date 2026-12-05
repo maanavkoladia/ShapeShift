@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1108" height="380" viewBox="0 0 1108 380">
+<rect width="100%" height="100%" fill="white"/>
+<text x="554.0" y="24.0" font-size="16" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">Fixed vs configurable, fixture 8x4x8: fixed cycles / best configurable cycles</text>
+<text x="302.0" y="48.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">best configurable mode, unicast operand writes</text>
+<text x="70.0" y="94.0" font-size="11" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">16</text>
+<rect x="80" y="70" width="72" height="38" fill="#e6e6e6"/>
+<text x="116.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="116.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  158/158</text>
+<rect x="154" y="70" width="72" height="38" fill="#e6e6e6"/>
+<text x="190.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="190.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  95/95</text>
+<rect x="228" y="70" width="72" height="38" fill="#e6e6e6"/>
+<text x="264.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="264.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  63/63</text>
+<rect x="302" y="70" width="72" height="38" fill="#c6e4cd"/>
+<text x="338.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.09×</text>
+<text x="338.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  47/43</text>
+<rect x="376" y="70" width="72" height="38" fill="#8ec59f"/>
+<text x="412.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.26×</text>
+<text x="412.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  39/31</text>
+<rect x="450" y="70" width="72" height="38" fill="#359457"/>
+<text x="486.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.52×</text>
+<text x="486.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  35/23</text>
+<text x="70.0" y="134.0" font-size="11" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">8</text>
+<rect x="80" y="110" width="72" height="38" fill="#e6e6e6"/>
+<text x="116.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="116.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  158/158</text>
+<rect x="154" y="110" width="72" height="38" fill="#e6e6e6"/>
+<text x="190.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="190.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  95/95</text>
+<rect x="228" y="110" width="72" height="38" fill="#e6e6e6"/>
+<text x="264.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="264.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  63/63</text>
+<rect x="302" y="110" width="72" height="38" fill="#c6e4cd"/>
+<text x="338.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.09×</text>
+<text x="338.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  47/43</text>
+<rect x="376" y="110" width="72" height="38" fill="#8ec59f"/>
+<text x="412.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.26×</text>
+<text x="412.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  39/31</text>
+<rect x="450" y="110" width="72" height="38" fill="#5eaa79"/>
+<text x="486.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.40×</text>
+<text x="486.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">R  35/25</text>
+<text x="70.0" y="174.0" font-size="11" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4</text>
+<rect x="80" y="150" width="72" height="38" fill="#e6e6e6"/>
+<text x="116.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="116.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  159/159</text>
+<rect x="154" y="150" width="72" height="38" fill="#e6e6e6"/>
+<text x="190.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="190.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  96/96</text>
+<rect x="228" y="150" width="72" height="38" fill="#e6e6e6"/>
+<text x="264.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="264.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  64/64</text>
+<rect x="302" y="150" width="72" height="38" fill="#d7edda"/>
+<text x="338.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.04×</text>
+<text x="338.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  48/46</text>
+<rect x="376" y="150" width="72" height="38" fill="#aad4b6"/>
+<text x="412.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.18×</text>
+<text x="412.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  40/34</text>
+<rect x="450" y="150" width="72" height="38" fill="#85c098"/>
+<text x="486.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.29×</text>
+<text x="486.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  36/28</text>
+<text x="70.0" y="214.0" font-size="11" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">2</text>
+<rect x="80" y="190" width="72" height="38" fill="#e6e6e6"/>
+<text x="116.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="116.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  169/169</text>
+<rect x="154" y="190" width="72" height="38" fill="#e6e6e6"/>
+<text x="190.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="190.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  106/106</text>
+<rect x="228" y="190" width="72" height="38" fill="#e6e6e6"/>
+<text x="264.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="264.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  74/74</text>
+<rect x="302" y="190" width="72" height="38" fill="#e0f2e1"/>
+<text x="338.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.02×</text>
+<text x="338.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  58/57</text>
+<rect x="376" y="190" width="72" height="38" fill="#c0e0c8"/>
+<text x="412.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.11×</text>
+<text x="412.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  50/45</text>
+<rect x="450" y="190" width="72" height="38" fill="#a9d3b5"/>
+<text x="486.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.18×</text>
+<text x="486.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  46/39</text>
+<text x="70.0" y="254.0" font-size="11" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">1</text>
+<rect x="80" y="230" width="72" height="38" fill="#e6e6e6"/>
+<text x="116.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="116.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  192/192</text>
+<rect x="154" y="230" width="72" height="38" fill="#e6e6e6"/>
+<text x="190.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="190.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  129/129</text>
+<rect x="228" y="230" width="72" height="38" fill="#e6e6e6"/>
+<text x="264.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="264.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  97/97</text>
+<rect x="302" y="230" width="72" height="38" fill="#e6e6e6"/>
+<text x="338.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.00×</text>
+<text x="338.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">C  81/81</text>
+<rect x="376" y="230" width="72" height="38" fill="#d2ead6"/>
+<text x="412.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.06×</text>
+<text x="412.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  73/69</text>
+<rect x="450" y="230" width="72" height="38" fill="#c6e3cc"/>
+<text x="486.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.10×</text>
+<text x="486.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  69/63</text>
+<text x="117.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">0.5</text>
+<text x="191.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">1</text>
+<text x="265.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">2</text>
+<text x="339.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4</text>
+<text x="413.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">8</text>
+<text x="487.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">16</text>
+<text x="302.0" y="306.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">operand link P (words/cycle, A+B shared)</text>
+<text x="806.0" y="48.0" font-size="13" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">best configurable mode, multicast operand writes</text>
+<rect x="584" y="70" width="72" height="38" fill="#c0e0c7"/>
+<text x="620.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.11×</text>
+<text x="620.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  158/142</text>
+<rect x="658" y="70" width="72" height="38" fill="#a1cfaf"/>
+<text x="694.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.20×</text>
+<text x="694.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  95/79</text>
+<rect x="732" y="70" width="72" height="38" fill="#72b589"/>
+<text x="768.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.34×</text>
+<text x="768.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  63/47</text>
+<rect x="806" y="70" width="72" height="38" fill="#379559"/>
+<text x="842.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.52×</text>
+<text x="842.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  47/31</text>
+<rect x="880" y="70" width="72" height="38" fill="#1a8542"/>
+<text x="916.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.70×</text>
+<text x="916.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  39/23</text>
+<rect x="954" y="70" width="72" height="38" fill="#1a8542"/>
+<text x="990.0" y="86.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.84×</text>
+<text x="990.0" y="101.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  35/19</text>
+<rect x="584" y="110" width="72" height="38" fill="#c5e3cb"/>
+<text x="620.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.10×</text>
+<text x="620.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  158/144</text>
+<rect x="658" y="110" width="72" height="38" fill="#abd5b7"/>
+<text x="694.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.17×</text>
+<text x="694.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  95/81</text>
+<rect x="732" y="110" width="72" height="38" fill="#85c098"/>
+<text x="768.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.29×</text>
+<text x="768.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  63/49</text>
+<rect x="806" y="110" width="72" height="38" fill="#56a672"/>
+<text x="842.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.42×</text>
+<text x="842.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  47/33</text>
+<rect x="880" y="110" width="72" height="38" fill="#288c4d"/>
+<text x="916.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.56×</text>
+<text x="916.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  39/25</text>
+<rect x="954" y="110" width="72" height="38" fill="#1a8542"/>
+<text x="990.0" y="126.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.67×</text>
+<text x="990.0" y="141.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  35/21</text>
+<rect x="584" y="150" width="72" height="38" fill="#cde7d2"/>
+<text x="620.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.07×</text>
+<text x="620.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  159/148</text>
+<rect x="658" y="150" width="72" height="38" fill="#baddc3"/>
+<text x="694.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.13×</text>
+<text x="694.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  96/85</text>
+<rect x="732" y="150" width="72" height="38" fill="#9fcead"/>
+<text x="768.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.21×</text>
+<text x="768.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  64/53</text>
+<rect x="806" y="150" width="72" height="38" fill="#81be95"/>
+<text x="842.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.30×</text>
+<text x="842.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4  48/37</text>
+<rect x="880" y="150" width="72" height="38" fill="#65ae7e"/>
+<text x="916.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.38×</text>
+<text x="916.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  40/29</text>
+<rect x="954" y="150" width="72" height="38" fill="#50a36e"/>
+<text x="990.0" y="166.0" font-size="12" text-anchor="middle" font-weight="bold" fill="white" font-family="Helvetica, Arial, sans-serif">1.44×</text>
+<text x="990.0" y="181.0" font-size="10" text-anchor="middle" font-weight="normal" fill="white" font-family="Helvetica, Arial, sans-serif">4  36/25</text>
+<rect x="584" y="190" width="72" height="38" fill="#d3ebd7"/>
+<text x="620.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.06×</text>
+<text x="620.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  169/160</text>
+<rect x="658" y="190" width="72" height="38" fill="#c6e4cd"/>
+<text x="694.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.09×</text>
+<text x="694.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  106/97</text>
+<rect x="732" y="190" width="72" height="38" fill="#b7dbc0"/>
+<text x="768.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.14×</text>
+<text x="768.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  74/65</text>
+<rect x="806" y="190" width="72" height="38" fill="#a8d3b4"/>
+<text x="842.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.18×</text>
+<text x="842.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  58/49</text>
+<rect x="880" y="190" width="72" height="38" fill="#9bccaa"/>
+<text x="916.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.22×</text>
+<text x="916.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  50/41</text>
+<rect x="954" y="190" width="72" height="38" fill="#93c8a4"/>
+<text x="990.0" y="206.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.24×</text>
+<text x="990.0" y="221.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  46/37</text>
+<rect x="584" y="230" width="72" height="38" fill="#d7edda"/>
+<text x="620.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.04×</text>
+<text x="620.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  192/184</text>
+<rect x="658" y="230" width="72" height="38" fill="#d0e9d4"/>
+<text x="694.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.07×</text>
+<text x="694.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  129/121</text>
+<rect x="732" y="230" width="72" height="38" fill="#c7e4cd"/>
+<text x="768.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.09×</text>
+<text x="768.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  97/89</text>
+<rect x="806" y="230" width="72" height="38" fill="#c1e1c8"/>
+<text x="842.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.11×</text>
+<text x="842.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  81/73</text>
+<rect x="880" y="230" width="72" height="38" fill="#bcdec4"/>
+<text x="916.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.12×</text>
+<text x="916.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  73/65</text>
+<rect x="954" y="230" width="72" height="38" fill="#b9ddc2"/>
+<text x="990.0" y="246.0" font-size="12" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">1.13×</text>
+<text x="990.0" y="261.0" font-size="10" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">R  69/61</text>
+<text x="621.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">0.5</text>
+<text x="695.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">1</text>
+<text x="769.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">2</text>
+<text x="843.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">4</text>
+<text x="917.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">8</text>
+<text x="991.0" y="286.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">16</text>
+<text x="806.0" y="306.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">operand link P (words/cycle, A+B shared)</text>
+<text x="22.0" y="170.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif" transform="rotate(-90 22 170.0)">result sink W (words/cycle)</text>
+<text x="80.0" y="332.0" font-size="11" text-anchor="start" font-weight="normal" fill="#444" font-family="Helvetica, Arial, sans-serif">Green: configurable faster; orange: fixed faster. Label: best mode (C combined, R row, K column, 4 four-way) and fixed/best cycles.</text>
+<text x="80.0" y="348.0" font-size="11" text-anchor="start" font-weight="normal" fill="#444" font-family="Helvetica, Arial, sans-serif">RTL simulation, first operand word to last accepted result; no load/compute overlap.</text>
+<text x="80.0" y="364.0" font-size="11" text-anchor="start" font-weight="normal" fill="#444" font-family="Helvetica, Arial, sans-serif">Every run starts idle in combined mode; mode change overlaps operand loading.</text>
+</svg>

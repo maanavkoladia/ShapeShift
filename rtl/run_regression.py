@@ -54,6 +54,38 @@ def find_cxx():
     sys.exit("No C++ compiler with coroutine support (g++ >= 10) found")
 
 
+def build_tb(design, tag, exe, env, nwr=1):
+    """Build tb_ss for one design; returns the simulator binary path.
+
+    GNU Make cannot build in a path with spaces, so sources and objects are
+    staged in a space-free directory when needed.
+    """
+    out = BUILD / tag
+    stage = out if " " not in str(out) else Path(tempfile.gettempdir()) / \
+        f"shapeshift-rtl-{os.getuid()}" / tag
+    stage.mkdir(parents=True, exist_ok=True)
+    for s in SRCS:
+        shutil.copy2(s, stage / s.name)
+    run([exe, "--binary", "--timing", "--timescale", "1ns/1ps", "-j", str(os.cpu_count() or 4),
+         "-O2", "-Wno-fatal", "-Wno-MULTIDRIVEN", "-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM",
+         "--top-module", "tb_ss", f"-GCONFIGURABLE={1 if design == 'config' else 0}",
+         f"-GNWR={nwr}", "-Mdir", "obj", "-o", "Vtb_ss", "-MAKEFLAGS", f"CXX={env['CXX']}",
+         *[s.name for s in SRCS]],
+        env=env, cwd=stage, stdout=subprocess.DEVNULL)
+    return stage / "obj" / "Vtb_ss"
+
+
+def simulate(binary, out):
+    """Run one stimulus directory (stim.txt -> sim.log); returns True on clean exit."""
+    sim = subprocess.run([str(binary), f"+stim={out / 'stim.txt'}", f"+log={out / 'sim.log'}"],
+                         capture_output=True, text=True)
+    (out / "sim.stdout").write_text(sim.stdout + sim.stderr)
+    print(sim.stdout.strip().splitlines()[-1] if sim.stdout.strip() else "(no output)")
+    if sim.returncode != 0:
+        print(sim.stdout[-2000:], sim.stderr[-2000:])
+    return sim.returncode == 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--design", choices=["fixed", "config", "both"], default="both")
@@ -77,27 +109,7 @@ def main():
         out = BUILD / d
         run([py, RTL / "tb" / "gen_vectors.py", "--design", d, "--out", out,
              "--random", args.random, "--seed", args.seed])
-        # GNU Make cannot build in a path with spaces, so stage sources and
-        # objects in a space-free directory when needed.
-        stage = out if " " not in str(out) else Path(tempfile.gettempdir()) / \
-            f"shapeshift-rtl-{os.getuid()}" / d
-        stage.mkdir(parents=True, exist_ok=True)
-        for s in SRCS:
-            shutil.copy2(s, stage / s.name)
-        obj = stage / "obj"
-        run([exe, "--binary", "--timing", "--timescale", "1ns/1ps", "-j", str(os.cpu_count() or 4),
-             "-O2", "-Wno-fatal", "-Wno-MULTIDRIVEN", "-Wno-UNUSEDSIGNAL", "-Wno-UNUSEDPARAM",
-             "--top-module", "tb_ss", f"-GCONFIGURABLE={1 if d == 'config' else 0}",
-             "-Mdir", "obj", "-o", "Vtb_ss", "-MAKEFLAGS", f"CXX={env['CXX']}",
-             *[s.name for s in SRCS]],
-            env=env, cwd=stage, stdout=subprocess.DEVNULL)
-        sim = subprocess.run([str(obj / "Vtb_ss"), f"+stim={out / 'stim.txt'}",
-                              f"+log={out / 'sim.log'}"], capture_output=True, text=True)
-        (out / "sim.stdout").write_text(sim.stdout + sim.stderr)
-        print(sim.stdout.strip().splitlines()[-1] if sim.stdout.strip() else "(no output)")
-        if sim.returncode != 0:
-            print(sim.stdout[-2000:], sim.stderr[-2000:])
-            ok = False
+        ok &= simulate(build_tb(d, d, exe, env), out)
         chk = subprocess.run([py, RTL / "tb" / "check.py", "--expect", out / "expect.json",
                               "--log", out / "sim.log", "--tail-trace", BUILD / "tail.jsonl",
                               "--out", out / "results.json"])

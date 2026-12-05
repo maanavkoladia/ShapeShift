@@ -18,11 +18,13 @@ module ss_synth_top
   input  logic [CMD_W-1:0]          cmd_data,
   input  logic                      a_wr_en,
   input  logic                      a_wr_edge,
+  input  logic                      a_wr_mcast,
   input  logic [2:0]                a_wr_row,
   input  logic [3:0]                a_wr_m,
   input  logic [DW-1:0]             a_wr_data,
   input  logic                      b_wr_en,
   input  logic                      b_wr_edge,
+  input  logic                      b_wr_mcast,
   input  logic [2:0]                b_wr_col,
   input  logic [2:0]                b_wr_k,
   input  logic [DW-1:0]             b_wr_data,
@@ -43,7 +45,8 @@ module ss_synth_top
   logic                      rst_n_q, mode_req_valid_q, cmd_valid_q, in_stall_q, res_ready_q;
   logic [1:0]                mode_req_mode_q;
   logic [CMD_W-1:0]          cmd_data_q;
-  logic                      a_wr_en_q, a_wr_edge_q, b_wr_en_q, b_wr_edge_q;
+  logic                      a_wr_en_q, a_wr_edge_q, a_wr_mcast_q;
+  logic                      b_wr_en_q, b_wr_edge_q, b_wr_mcast_q;
   logic [2:0]                a_wr_row_q, b_wr_col_q, b_wr_k_q;
   logic [3:0]                a_wr_m_q;
   logic [DW-1:0]             a_wr_data_q, b_wr_data_q;
@@ -63,11 +66,13 @@ module ss_synth_top
     cmd_data_q       <= cmd_data;
     a_wr_en_q        <= a_wr_en;
     a_wr_edge_q      <= a_wr_edge;
+    a_wr_mcast_q     <= a_wr_mcast;
     a_wr_row_q       <= a_wr_row;
     a_wr_m_q         <= a_wr_m;
     a_wr_data_q      <= a_wr_data;
     b_wr_en_q        <= b_wr_en;
     b_wr_edge_q      <= b_wr_edge;
+    b_wr_mcast_q     <= b_wr_mcast;
     b_wr_col_q       <= b_wr_col;
     b_wr_k_q         <= b_wr_k;
     b_wr_data_q      <= b_wr_data;
@@ -89,15 +94,15 @@ module ss_synth_top
     perf_cycles      <= f_perf_cycles;
     perf_steps       <= f_perf_steps;
   end
-  ss_fabric #(.CONFIGURABLE(CONFIGURABLE), .TAG_CHECK(1'b0)) u_fabric (
+  ss_fabric #(.CONFIGURABLE(CONFIGURABLE), .TAG_CHECK(1'b0), .NWR(1)) u_fabric (
     .clk,
     .rst_n(rst_n_q),
     .mode_req_valid(mode_req_valid_q), .mode_req_mode(mode_req_mode_q),
     .mode_req_ready(f_mode_req_ready), .mode_cur(f_mode_cur), .mode_rdy(f_mode_rdy),
     .cmd_valid(cmd_valid_q), .cmd_ready(f_cmd_ready), .cmd_data(cmd_data_q),
-    .a_wr_en(a_wr_en_q), .a_wr_edge(a_wr_edge_q), .a_wr_row(a_wr_row_q),
+    .a_wr_en(a_wr_en_q), .a_wr_edge(a_wr_edge_q), .a_wr_mcast(a_wr_mcast_q), .a_wr_row(a_wr_row_q),
     .a_wr_m(a_wr_m_q), .a_wr_data(a_wr_data_q),
-    .b_wr_en(b_wr_en_q), .b_wr_edge(b_wr_edge_q), .b_wr_col(b_wr_col_q),
+    .b_wr_en(b_wr_en_q), .b_wr_edge(b_wr_edge_q), .b_wr_mcast(b_wr_mcast_q), .b_wr_col(b_wr_col_q),
     .b_wr_k(b_wr_k_q), .b_wr_data(b_wr_data_q),
     .in_stall(in_stall_q),
     .res_valid(f_res_valid), .res_ready(res_ready_q),

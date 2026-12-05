@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1902" height="442" viewBox="0 0 1902 442">
+<rect width="100%" height="100%" fill="white"/>
+<text x="951.0" y="24.0" font-size="16" text-anchor="middle" font-weight="bold" fill="#222" font-family="Helvetica, Arial, sans-serif">Sequence replay, multicast operand writes: speedup over fixed 8x8</text>
+<line x1="70" x2="1712" y1="320.0" y2="320.0" stroke="#eee"/>
+<text x="64.0" y="324.0" font-size="10" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">0.00</text>
+<line x1="70" x2="1712" y1="268.0" y2="268.0" stroke="#eee"/>
+<text x="64.0" y="272.0" font-size="10" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">0.27</text>
+<line x1="70" x2="1712" y1="216.0" y2="216.0" stroke="#eee"/>
+<text x="64.0" y="220.0" font-size="10" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">0.55</text>
+<line x1="70" x2="1712" y1="164.0" y2="164.0" stroke="#eee"/>
+<text x="64.0" y="168.0" font-size="10" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">0.82</text>
+<line x1="70" x2="1712" y1="112.0" y2="112.0" stroke="#eee"/>
+<text x="64.0" y="116.0" font-size="10" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">1.10</text>
+<line x1="70" x2="1712" y1="60.0" y2="60.0" stroke="#eee"/>
+<text x="64.0" y="64.0" font-size="10" text-anchor="end" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">1.37</text>
+<line x1="70" x2="1712" y1="130.3" y2="130.3" stroke="#333" stroke-dasharray="4 3"/>
+<text x="18.0" y="190.0" font-size="12" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif" transform="rotate(-90 18 190.0)">fixed cycles / policy cycles</text>
+<rect x="80" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="102" y="126.4" width="20" height="193.6" fill="#e15759"/>
+<rect x="124" y="127.7" width="20" height="192.3" fill="#4e79a7"/>
+<rect x="146" y="136.4" width="20" height="183.6" fill="#76b7b2"/>
+<rect x="168" y="117.2" width="20" height="202.8" fill="#59a14f"/>
+<text x="135.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">mixed 2/8</text>
+<rect x="216" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="238" y="123.1" width="20" height="196.9" fill="#e15759"/>
+<rect x="260" y="120.6" width="20" height="199.4" fill="#4e79a7"/>
+<rect x="282" y="137.0" width="20" height="183.0" fill="#76b7b2"/>
+<rect x="304" y="99.9" width="20" height="220.1" fill="#59a14f"/>
+<text x="271.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">mixed 8/8</text>
+<rect x="352" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="374" y="146.4" width="20" height="173.6" fill="#e15759"/>
+<rect x="396" y="147.8" width="20" height="172.2" fill="#4e79a7"/>
+<rect x="418" y="152.0" width="20" height="168.0" fill="#76b7b2"/>
+<rect x="440" y="126.1" width="20" height="193.9" fill="#59a14f"/>
+<text x="407.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">mixed 1/2</text>
+<rect x="488" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="510" y="128.8" width="20" height="191.2" fill="#e15759"/>
+<rect x="532" y="107.6" width="20" height="212.4" fill="#4e79a7"/>
+<rect x="554" y="121.8" width="20" height="198.2" fill="#76b7b2"/>
+<rect x="576" y="107.6" width="20" height="212.4" fill="#59a14f"/>
+<text x="543.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">decod 2/8</text>
+<rect x="624" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="646" y="130.3" width="20" height="189.7" fill="#e15759"/>
+<rect x="668" y="84.0" width="20" height="236.0" fill="#4e79a7"/>
+<rect x="690" y="116.3" width="20" height="203.7" fill="#76b7b2"/>
+<rect x="712" y="84.0" width="20" height="236.0" fill="#59a14f"/>
+<text x="679.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">decod 8/8</text>
+<rect x="760" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="782" y="129.3" width="20" height="190.7" fill="#e15759"/>
+<rect x="804" y="116.8" width="20" height="203.2" fill="#4e79a7"/>
+<rect x="826" y="125.1" width="20" height="194.9" fill="#76b7b2"/>
+<rect x="848" y="116.8" width="20" height="203.2" fill="#59a14f"/>
+<text x="815.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">decod 1/2</text>
+<rect x="896" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="918" y="135.5" width="20" height="184.5" fill="#e15759"/>
+<rect x="940" y="102.0" width="20" height="218.0" fill="#4e79a7"/>
+<rect x="962" y="100.9" width="20" height="219.1" fill="#76b7b2"/>
+<rect x="984" y="100.9" width="20" height="219.1" fill="#59a14f"/>
+<text x="951.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">prefi 2/8</text>
+<rect x="1032" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="1054" y="140.6" width="20" height="179.4" fill="#e15759"/>
+<rect x="1076" y="111.2" width="20" height="208.8" fill="#4e79a7"/>
+<rect x="1098" y="109.1" width="20" height="210.9" fill="#76b7b2"/>
+<rect x="1120" y="109.1" width="20" height="210.9" fill="#59a14f"/>
+<text x="1087.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">prefi 8/8</text>
+<rect x="1168" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="1190" y="157.5" width="20" height="162.5" fill="#e15759"/>
+<rect x="1212" y="138.7" width="20" height="181.3" fill="#4e79a7"/>
+<rect x="1234" y="138.6" width="20" height="181.4" fill="#76b7b2"/>
+<rect x="1256" y="124.9" width="20" height="195.1" fill="#59a14f"/>
+<text x="1223.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">prefi 1/2</text>
+<rect x="1304" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="1326" y="102.7" width="20" height="217.3" fill="#e15759"/>
+<rect x="1348" y="104.7" width="20" height="215.3" fill="#4e79a7"/>
+<rect x="1370" y="104.7" width="20" height="215.3" fill="#76b7b2"/>
+<rect x="1392" y="102.7" width="20" height="217.3" fill="#59a14f"/>
+<text x="1359.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">alter 2/8</text>
+<rect x="1440" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="1462" y="83.6" width="20" height="236.4" fill="#e15759"/>
+<rect x="1484" y="87.4" width="20" height="232.6" fill="#4e79a7"/>
+<rect x="1506" y="87.4" width="20" height="232.6" fill="#76b7b2"/>
+<rect x="1528" y="83.6" width="20" height="236.4" fill="#59a14f"/>
+<text x="1495.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">alter 8/8</text>
+<rect x="1576" y="130.3" width="20" height="189.7" fill="#9c9c9c"/>
+<rect x="1598" y="120.8" width="20" height="199.2" fill="#e15759"/>
+<rect x="1620" y="121.8" width="20" height="198.2" fill="#4e79a7"/>
+<rect x="1642" y="121.8" width="20" height="198.2" fill="#76b7b2"/>
+<rect x="1664" y="120.8" width="20" height="199.2" fill="#59a14f"/>
+<text x="1631.0" y="336.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">alter 1/2</text>
+<rect x="1722" y="60" width="12" height="12" fill="#9c9c9c"/>
+<text x="1740.0" y="70.0" font-size="11" text-anchor="start" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">always combined</text>
+<rect x="1722" y="78" width="12" height="12" fill="#e15759"/>
+<text x="1740.0" y="88.0" font-size="11" text-anchor="start" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">always four</text>
+<rect x="1722" y="96" width="12" height="12" fill="#4e79a7"/>
+<text x="1740.0" y="106.0" font-size="11" text-anchor="start" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">python selected</text>
+<rect x="1722" y="114" width="12" height="12" fill="#76b7b2"/>
+<text x="1740.0" y="124.0" font-size="11" text-anchor="start" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">python modes balanced</text>
+<rect x="1722" y="132" width="12" height="12" fill="#59a14f"/>
+<text x="1740.0" y="142.0" font-size="11" text-anchor="start" font-weight="normal" fill="#222" font-family="Helvetica, Arial, sans-serif">rtl oracle</text>
+<text x="70.0" y="364.0" font-size="11" text-anchor="start" font-weight="normal" fill="#444" font-family="Helvetica, Arial, sans-serif">Group label: sequence, operand words/cycle / result words/cycle. Dashed line: fixed array.</text>
+<text x="70.0" y="380.0" font-size="11" text-anchor="start" font-weight="normal" fill="#444" font-family="Helvetica, Arial, sans-serif">RTL simulation of whole sequences, including mode changes between jobs.</text>
+</svg>

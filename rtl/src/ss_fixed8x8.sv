@@ -2,7 +2,8 @@
 module ss_fixed8x8
   import ss_pkg::*;
 #(
-  parameter bit TAG_CHECK = 1'b0
+  parameter bit TAG_CHECK = 1'b0,
+  parameter int NWR       = 1
 ) (
   input  logic                      clk,
   input  logic                      rst_n,
@@ -14,16 +15,18 @@ module ss_fixed8x8
   input  logic                      cmd_valid,
   output logic                      cmd_ready,
   input  logic [CMD_W-1:0]          cmd_data,
-  input  logic                      a_wr_en,
-  input  logic                      a_wr_edge,
-  input  logic [2:0]                a_wr_row,
-  input  logic [3:0]                a_wr_m,
-  input  logic [DW-1:0]             a_wr_data,
-  input  logic                      b_wr_en,
-  input  logic                      b_wr_edge,
-  input  logic [2:0]                b_wr_col,
-  input  logic [2:0]                b_wr_k,
-  input  logic [DW-1:0]             b_wr_data,
+  input  logic [NWR-1:0]            a_wr_en,
+  input  logic [NWR-1:0]            a_wr_edge,
+  input  logic [NWR-1:0]            a_wr_mcast,
+  input  logic [NWR-1:0][2:0]       a_wr_row,
+  input  logic [NWR-1:0][3:0]       a_wr_m,
+  input  logic [NWR-1:0][DW-1:0]    a_wr_data,
+  input  logic [NWR-1:0]            b_wr_en,
+  input  logic [NWR-1:0]            b_wr_edge,
+  input  logic [NWR-1:0]            b_wr_mcast,
+  input  logic [NWR-1:0][2:0]       b_wr_col,
+  input  logic [NWR-1:0][2:0]       b_wr_k,
+  input  logic [NWR-1:0][DW-1:0]    b_wr_data,
   input  logic                      in_stall,
   output logic                      res_valid,
   input  logic                      res_ready,
@@ -41,5 +44,5 @@ module ss_fixed8x8
   output logic [15:0]               perf_steps,
   output logic [63:0]               dbg_mac_fire
 );
-  ss_fabric #(.CONFIGURABLE(1'b0), .TAG_CHECK(TAG_CHECK)) u_fabric (.*);
+  ss_fabric #(.CONFIGURABLE(1'b0), .TAG_CHECK(TAG_CHECK), .NWR(NWR)) u_fabric (.*);
 endmodule
