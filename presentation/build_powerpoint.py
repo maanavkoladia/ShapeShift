@@ -7,7 +7,9 @@ from statistics import geometric_mean
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR
+from pptx.oxml.ns import qn
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
 
@@ -126,6 +128,277 @@ def legend(slide, entries, y=2.03):
         x += width + .35
 
 
+# ---------------------------------------------------------------------------
+# Microarchitecture diagram helpers
+# ---------------------------------------------------------------------------
+STEEL = "9CADB7"
+
+
+def node(slide, x, y, w, h, text, fill=PALE, size=14, color=INK, bold=True,
+         kind=MSO_SHAPE.RECTANGLE, outline=None):
+    """A filled shape with centred text inside it."""
+    shape = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = RGBColor.from_string(fill)
+    if outline:
+        shape.line.color.rgb = RGBColor.from_string(outline)
+        shape.line.width = Pt(1.25)
+    else:
+        shape.line.fill.background()
+    frame = shape.text_frame
+    frame.margin_left = frame.margin_right = frame.margin_top = frame.margin_bottom = Inches(.03)
+    frame.word_wrap = True
+    frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    for index, line in enumerate(text.splitlines()):
+        paragraph = frame.paragraphs[0] if index == 0 else frame.add_paragraph()
+        paragraph.text = line
+        paragraph.alignment = PP_ALIGN.CENTER
+        paragraph.font.name = FONT
+        paragraph.font.size = Pt(size if index == 0 else size - 2)
+        paragraph.font.bold = bold if index == 0 else False
+        paragraph.font.color.rgb = RGBColor.from_string(color)
+    return shape
+
+
+def wire(slide, points, color=INK, width=1.75, head=True, dash=False):
+    """A polyline of straight connectors; the last segment gets an arrowhead."""
+    segments = list(zip(points, points[1:]))
+    for index, ((x1, y1), (x2, y2)) in enumerate(segments):
+        line = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+        line.line.color.rgb = RGBColor.from_string(color)
+        line.line.width = Pt(width)
+        ln = line.line._get_or_add_ln()
+        if dash:
+            ln.append(ln.makeelement(qn("a:prstDash"), {"val": "dash"}))
+        if head and index == len(segments) - 1:
+            ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"}))
+
+
+def dot(slide, x, y, color=INK):
+    node(slide, x - .05, y - .05, .1, .1, "", fill=color, kind=MSO_SHAPE.OVAL)
+
+
+def frame_box(slide, x, y, w, h, color=STONE):
+    """An unfilled outline used to group parts of a diagram."""
+    shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    shape.fill.background()
+    shape.line.color.rgb = RGBColor.from_string(color)
+    shape.line.width = Pt(1.5)
+    return shape
+
+
+def wave_timeline(slide):
+    """Per-wave preload/execute timelines for M = 128 and 129 (K = N = 128), from the study CSV."""
+    R = 128
+    data = {int(r["M"]): r for r in rows("results_study128/csv/gemm_128x128_w128.csv")
+            if r["K"] == r["N"] == "128" and r["M"] in {"128", "129"}}
+    x0, scale = 2.55, 9.0 / 1000
+    for tick in (0, 250, 500, 750, 1000):
+        rect(slide, x0 + tick * scale, 2.25, .012, 2.62, STONE)
+        label(slide, x0 + tick * scale - .31, 4.95, .62, .28, str(tick), 12, GRAY, align=PP_ALIGN.CENTER)
+    label(slide, x0, 5.27, 9.0, .3, "Simulated cycles  (fixed 128 × 128, K = N = 128, 128-row waves)", 13, GRAY,
+          align=PP_ALIGN.CENTER)
+    for index, m in enumerate((128, 129)):
+        row = data[m]
+        waves = [min(128, m - start) for start in range(0, m, 128)]
+        execs = [w + R + 128 - 2 for w in waves]  # m + R + n - 2 per wave (docs/architecture.md)
+        assert len(waves) == int(row["waves"]) and sum(execs) == int(row["execution_cycles"])
+        assert R * len(waves) == int(row["preload_cycles"]) and R * len(waves) + sum(execs) == int(row["cycles"])
+        y = 2.45 + index * 1.25
+        label(slide, .8, y + .1, 1.6, .4, f"M = {m}", 20, INK, True)
+        left = x0
+        for wave, (w, e) in enumerate(zip(waves, execs)):
+            node(slide, left, y, R * scale, .62, "preload", fill=STONE, size=12, bold=False)
+            left += R * scale
+            node(slide, left, y, e * scale, .62, f"wave {wave + 1}: {w} row{'s' if w > 1 else ''}",
+                 fill=ORANGE, size=13, color=WHITE)
+            left += e * scale
+        label(slide, left + .12, y + .13, 1.1, .4, row["cycles"], 20, INK, True)
+    label(slide, .82, 5.78, 11.6, .5,
+          "The 129th row needs a second wave: another 128-clock weight preload plus fill and drain.", 20, INK, True)
+
+
+def pe_slide(deck):
+    slide = make_slide(deck, "Inside one processing element",
+                       "Weight-stationary PE from rtl/src/ss_pe.sv  |  every register advances on one shared step enable")
+    frame_box(slide, 1.15, 2.2, 7.15, 4.45)
+    label(slide, 1.27, 6.28, 2.5, .3, "PE (r, c)", 13, GRAY, True)
+    # weight register and LOAD chain
+    label(slide, 2.25, 2.03, 1.9, .3, "w_in  (LOAD)", 13, GRAY)
+    wire(slide, [(3.2, 2.0), (3.2, 2.55)])
+    node(slide, 2.6, 2.55, 1.2, .5, "w_q\n8-bit weight", fill=STONE, size=13)
+    wire(slide, [(2.6, 2.8), (1.55, 2.8), (1.55, 6.45), (1.55, 6.9)], color=GRAY, dash=True)
+    label(slide, .15, 6.45, 1.35, .5, "to PE below\n(LOAD only)", 11, GRAY, align=PP_ALIGN.RIGHT)
+    wire(slide, [(3.2, 3.05), (3.2, 4.3)])
+    # activation path
+    label(slide, .2, 3.27, .9, .3, "a_in", 14, INK, True, PP_ALIGN.RIGHT)
+    wire(slide, [(.95, 3.55), (2.35, 3.55), (6.7, 3.55)])
+    dot(slide, 2.35, 3.55)
+    wire(slide, [(2.35, 3.55), (2.35, 4.6), (2.9, 4.6)])
+    node(slide, 6.7, 3.3, 1.25, .5, "a_q\n8-bit", fill=STONE, size=13)
+    wire(slide, [(7.95, 3.55), (8.9, 3.55)])
+    label(slide, 8.0, 3.12, .9, .3, "a east", 14, INK, True)
+    # multiply and add
+    node(slide, 2.9, 4.3, .6, .6, "×", fill=ORANGE, size=22, color=WHITE, kind=MSO_SHAPE.OVAL)
+    wire(slide, [(3.5, 4.6), (4.95, 4.6)])
+    label(slide, 3.55, 4.68, 1.4, .3, "INT8 × INT8", 12, GRAY, align=PP_ALIGN.CENTER)
+    node(slide, 4.95, 4.3, .6, .6, "+", fill=ORANGE, size=22, color=WHITE, kind=MSO_SHAPE.OVAL)
+    # partial-sum path with the row < K bypass
+    label(slide, 5.4, 2.03, .9, .3, "p_in", 14, INK, True)
+    wire(slide, [(5.25, 2.0), (5.25, 2.75)], head=False)
+    dot(slide, 5.25, 2.75)
+    wire(slide, [(5.25, 2.75), (5.25, 4.3)])
+    wire(slide, [(5.25, 2.75), (6.25, 2.75), (6.25, 5.38)])
+    label(slide, 6.32, 4.2, 1.6, .5, "bypass:\nrow ≥ K", 12, GRAY)
+    wire(slide, [(5.25, 4.9), (5.25, 5.38)])
+    node(slide, 4.95, 5.38, 1.6, .42, "mux: row < K ?", fill=INK, size=12, color=WHITE, kind=MSO_SHAPE.ROUNDED_RECTANGLE)
+    wire(slide, [(5.75, 5.8), (5.75, 5.95)])
+    node(slide, 5.05, 5.95, 1.4, .5, "p_q\n32-bit sum", fill=STONE, size=13)
+    wire(slide, [(5.75, 6.45), (5.75, 6.9)])
+    label(slide, 5.9, 6.6, 1.2, .3, "p south", 14, INK, True)
+    # right-hand notes
+    for i, (head, body) in enumerate([
+        ("Held weight", "LOAD shifts B down the column for R clocks, then w_q stays put for the whole wave."),
+        ("One MAC per step", "p_out = p_in + a_in × w_q, signed INT8 inputs into an INT32 sum."),
+        ("Padded rows forward", "Rows at or beyond K pass p_in through unchanged."),
+        ("Lock-step", "A stall drops the shared step, freezing every PE together."),
+    ]):
+        label(slide, 9.2, 2.15 + i * 1.18, 3.5, .3, head, 16, ORANGE, True)
+        label(slide, 9.2, 2.47 + i * 1.18, 3.5, .75, body, 13, INK)
+    return slide
+
+
+def boundary_slide(deck):
+    slide = make_slide(deck, "How a split works: boundary muxes",
+                       "rtl/src/ss_fabric.sv  |  only the boundary inputs change with the mode")
+    cell, gap, cut = .27, .04, .62
+    block = 4 * (cell + gap)
+    gx, gy = 1.75, 2.75
+
+    def origin(br, bc):
+        return gx + bc * (block + cut), gy + br * (block + cut)
+
+    for br in range(2):
+        for bc in range(2):
+            ox, oy = origin(br, bc)
+            for r in range(4):
+                for c in range(4):
+                    rect(slide, ox + c * (cell + gap), oy + r * (cell + gap), cell, cell, ORANGE if (br + bc) % 2 == 0 else "D9772B")
+    # edge banks
+    node(slide, .55, gy, .95, 2 * block + cut, "A bank 0\nleft edge", fill=PALE, size=12)
+    wire(slide, [(1.5, gy + block / 2), (gx, gy + block / 2)])
+    wire(slide, [(1.5, gy + block + cut + block / 2), (gx, gy + block + cut + block / 2)])
+    node(slide, gx, 2.1, 2 * block + cut, .42, "W bank 0 (top edge)", fill=PALE, size=12)
+    for bc in range(2):
+        cx = origin(0, bc)[0] + block / 2
+        wire(slide, [(cx, 2.52), (cx, gy)], width=1.25)
+    # column cut: activation muxes choose the left block's output or the split-edge A bank
+    mx = gx + block + (cut - .42) / 2
+    ix, iy = gx + block + cut / 2, gy + block + cut / 2
+    node(slide, ix - .3, iy - .16, .6, .32, "A bank 1", fill=PALE, size=9, outline=STONE)
+    for br in range(2):
+        cy = origin(br, 0)[1] + block / 2
+        node(slide, mx, cy - .2, .42, .4, "mux", fill=INK, size=10, color=WHITE)
+        wire(slide, [(gx + block, cy), (mx, cy)], width=1.25)
+        wire(slide, [(mx + .42, cy), (gx + block + cut, cy)], width=1.25)
+    wire(slide, [(ix, iy - .16), (ix, origin(0, 0)[1] + block / 2 + .2)], color=GRAY, width=1.25)
+    wire(slide, [(ix, iy + .16), (ix, origin(1, 0)[1] + block / 2 - .2)], color=GRAY, width=1.25)
+    # row cut: weight and partial-sum muxes choose the block above or the split-edge W bank / zero sums
+    my = gy + block + (cut - .4) / 2
+    node(slide, gx + 2 * block + cut + .15, my - .02, 1.05, .44, "W bank 1\n+ zero sums", fill=PALE, size=10)
+    for bc in range(2):
+        cx = origin(0, bc)[0] + block / 2
+        node(slide, cx - .3, my, .6, .4, "mux", fill=INK, size=10, color=WHITE)
+        wire(slide, [(cx, gy + block), (cx, my)], width=1.25)
+        wire(slide, [(cx, my + .4), (cx, gy + block + cut)], width=1.25)
+    wire(slide, [(gx + 2 * block + cut + .15, my + .2), (origin(0, 1)[0] + block / 2 + .3, my + .2)], color=GRAY, width=1.25)
+    # results
+    bottom = gy + 2 * block + cut
+
+    # legend for the two cut signals
+    label(slide, .55, bottom + .15, 5.4, .8, "Results leave row 7, plus row 3 in a row split.\ncol_split drives the A muxes; row_split drives W / psum.\nFixed baseline: both tied to 0, same source.", 12, GRAY)
+    # controller FSM on the right
+    label(slide, 6.25, 2.05, 6.2, .35, "Controller (one counter for every core)", 17, ORANGE, True)
+    states = [("IDLE", 6.45), ("LOAD", 8.45), ("EXEC", 10.45)]
+    for name, x in states:
+        node(slide, x, 2.6, 1.25, .8, name, fill=INK if name != "IDLE" else STONE, size=16,
+             color=WHITE if name != "IDLE" else INK, kind=MSO_SHAPE.OVAL)
+    wire(slide, [(7.7, 3.0), (8.45, 3.0)])
+    wire(slide, [(9.7, 3.0), (10.45, 3.0)])
+    wire(slide, [(11.07, 3.4), (11.07, 3.75), (7.07, 3.75), (7.07, 3.4)])
+    label(slide, 7.72, 2.62, .8, .3, "cmd", 11, GRAY)
+    label(slide, 9.62, 2.45, .95, .5, "R clocks", 11, GRAY, align=PP_ALIGN.CENTER)
+    label(slide, 7.6, 3.8, 3.3, .3, "all m·n outputs accepted", 11, GRAY, align=PP_ALIGN.CENTER)
+    for i, (head, body) in enumerate([
+        ("Mode switch", "Accepted only in IDLE, after the old job drains: 1 cycle when idle."),
+        ("Step enable", "step = busy · ¬in_stall · (no output ∨ output accepted)"),
+        ("Backpressure", "A pending result beat stays bit-stable until the sink takes it."),
+    ]):
+        label(slide, 6.3, 4.3 + i * .82, 1.9, .3, head, 15, ORANGE, True)
+        label(slide, 8.2, 4.3 + i * .82, 4.3, .75, body, 13, INK)
+    return slide
+
+
+def multicast_path(slide):
+    """Operand-storage write path, unicast vs multicast (rtl/src/ss_fabric.sv, rtl/README.md)."""
+    ports = {r["variant"]: r for r in rows("rtl/study/results/port_sweep.csv")
+             if r["shape"].startswith("fixture") and r["P"] == "2" and r["W"] == "8"}
+    for i, (heading, transfers, key) in enumerate([
+        ("Unicast", [("edge 0, mcast 0", [0]), ("edge 1, mcast 0", [1])], "four"),
+        ("Multicast", [("mcast 1", [0, 1])], "four+mc"),
+    ]):
+        x = .85 + i * 6.15
+        label(slide, x, 2.1, 5.5, .4, heading, 22, ORANGE, True)
+        node(slide, x, 2.75, 1.5, 1.0, "Operand link\n2 words / cycle", fill=STONE, size=13)
+        ys = [3.0] if len(transfers) == 1 else [2.65, 3.45]
+        for (text, banks), y in zip(transfers, ys):
+            node(slide, x + 1.85, y - .02 if len(transfers) == 1 else y, 1.55, .55, "write lane\n" + text, fill=PALE, size=12,
+                 outline=STONE)
+            wire(slide, [(x + 1.5, y + .27), (x + 1.85, y + .27)])
+            for b in banks:
+                by = 2.55 + b * 1.15
+                wire(slide, [(x + 3.4, y + .27), (x + 3.62, y + .27), (x + 3.62, by + .32), (x + 3.85, by + .32)])
+        for b, core in enumerate(("core 0 (left edge)", "core 1 (split edge)")):
+            by = 2.55 + b * 1.15
+            node(slide, x + 3.85, by, 1.55, .64, f"A bank {b}\n8 rows × 8 words", fill=INK, size=12, color=WHITE)
+            label(slide, x + 3.85, by + .66, 1.6, .3, "→ " + core, 11, GRAY)
+        r = ports[key]
+        label(slide, x, 4.75, 5.5, .4, f"Four-way: {r['source_words']} source → {r['delivered_words']} delivered", 19, INK, True)
+        label(slide, x, 5.2, 5.5, .4, f"{r['load']} load cycles  ·  GEMM (8, 4, 8), A + B words", 15, GRAY)
+    rect(slide, 6.6, 2.15, .012, 3.5, STONE)
+    label(slide, .85, 5.95, 11.6, .6,
+          "Multicast costs one bit per write lane and a second bank write-enable. Both cores still receive every word.", 17, INK)
+
+
+def verification_flow(slide):
+    """Model-checked RTL flow (rtl/README.md, rtl/RESULTS.md)."""
+    steps = [
+        ("systolic/model.py", "frozen reference\n(SHA-256 pinned)", STONE, INK),
+        ("gen_vectors.py", "stimulus + expected\nper-clock results", PALE, INK),
+        ("Verilator: tb_ss.sv", "fixed 8 × 8 and\nconfigurable 64-PE", ORANGE, WHITE),
+        ("check.py", "MAC map, outputs,\nstalls, final flags", PALE, INK),
+        ("PASS / FAIL", "exact integer match", INK, WHITE),
+    ]
+    for i, (head, body, fill, color) in enumerate(steps):
+        x = .8 + i * 2.48
+        node(slide, x, 2.35, 2.0, 1.25, head + "\n" + body, fill=fill, size=14, color=color)
+        if i < len(steps) - 1:
+            arrow(slide, x + 2.06, 2.86, .36, .22)
+    label(slide, .8, 3.8, 11.7, .35, "Random backpressure and input stalls  ·  mode switches with a job in flight  ·  multi-K tiles",
+          14, GRAY, align=PP_ALIGN.CENTER)
+    for i, (big, small) in enumerate([
+        ("41 / 41", "software unit tests"),
+        ("88 + 51", "RTL cases pass (config + fixed)"),
+        ("10 / 10", "injected RTL bugs caught"),
+    ]):
+        x = .8 + i * 3.97
+        label(slide, x, 4.45, 3.7, .7, big, 36, ORANGE, True, PP_ALIGN.CENTER)
+        label(slide, x, 5.2, 3.7, .35, small, 15, INK, align=PP_ALIGN.CENTER)
+    label(slide, .8, 5.85, 11.7, .6,
+          "Experiments: 64-PE RTL port sweep + replay  |  128 × 128 model, CNN + decoder GEMMs",
+          15, INK, True, PP_ALIGN.CENTER)
+
+
 def build():
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(13.3333), Inches(7.5)
@@ -177,11 +450,7 @@ def build():
         if row["N"] == row["K"] == "128" and row["M"] in {"128", "129"}
     }
     slide = make_slide(deck, "Motivation: one extra row costs another wave", "Fixed 128 × 128 software model  |  K = N = 128  |  128-row wave limit")
-    bar_rows(slide, [
-        ("M = 128", [(fixed_wave[128], STONE)], str(fixed_wave[128])),
-        ("M = 129", [(fixed_wave[129], ORANGE)], str(fixed_wave[129])),
-    ], 1000, [0, 250, 500, 750, 1000], "Simulated completion cycles", y=2.63, spacing=1.03)
-    label(slide, .82, 5.65, 11.5, .55, "The extra row triggers a second weight preload and drain.", 23, INK, True)
+    wave_timeline(slide)
 
     slide = make_slide(deck, "Implementation: four modes, same PEs",
                        "64-PE RTL prototype  |  Four 4 × 4 blocks with configurable boundaries")
@@ -210,6 +479,9 @@ def build():
         label(slide, x + .61, 6.09, 1.85, .28, mode, 16, ORANGE, True)
         label(slide, x + .61, 6.42, 1.85, .28, geometry, 14, GRAY)
 
+    pe_slide(deck)
+    boundary_slide(deck)
+
     slide = make_slide(deck, "The scheduler chooses a mode for each GEMM",
                        "Host software chooses the plan; the RTL fabric executes the commands.")
     label(slide, .85, 2.22, 2.5, .28, "COMPILE A PLAN", 13, ORANGE, True)
@@ -235,14 +507,8 @@ def build():
     arrow(slide, 10.06, 5.28, .47, .18)
     diagram_box(slide, 10.64, 4.91, 2.02, 1.05, "RTL fabric", "Operand / result ports")
 
-    slide = make_slide(deck, "Research methodology", "Matched PE and buffer budgets  |  Fixed, always split, and scheduled policies")
-    topic(slide, .84, 2.33, 5.56, "64-PE RTL simulation",
-          "Sweep operand and result ports. Replay mixed, decode-like, prefill-like and alternating sequences.")
-    topic(slide, 6.92, 2.33, 5.55, "128 × 128 software model",
-          "Compare CNN and decoder GEMMs with matched memory policies and bandwidth.")
-    rect(slide, .84, 4.28, 11.61, .015, STONE)
-    topic(slide, .84, 4.63, 11.4, "Correctness checks",
-          "Exact GEMM outputs, per-cycle MAC activity, stalls and mode changes. The software passed 41 tests. The RTL checker caught all 10 injected faults.")
+    slide = make_slide(deck, "Methodology: every RTL run is model-checked", "Matched PE and buffer budgets  |  Fixed, always split, and scheduled policies")
+    verification_flow(slide)
 
     slide = make_slide(deck, "What we changed and what we held fixed",
                        "We evaluated the prototype and the larger software model separately.")
@@ -264,26 +530,8 @@ def build():
             label(slide, x, y, width, .82, text, 17)
     label(slide, .86, 6.35, 11.66, .30, "Compare policies within each row; keep simulated cycles and measured CPU time distinct.", 15, GRAY)
 
-    slide = make_slide(deck, "What multicast changes", "Both split cores need the same weight tile in this example.")
-    for i, (heading, arrows, caption) in enumerate([
-        ("Unicast", ("→", "→"), "Two source writes"),
-        ("Multicast", ("↗", "↘"), "One source write, two bank deliveries"),
-    ]):
-        x = .90 + i * 5.98
-        label(slide, x, 2.27, 5.4, .42, heading, 22, ORANGE, True)
-        for j in range(2):
-            y = 3.16 + j * 1.07
-            rect(slide, x + 3.05, y, 1.83, .69, PALE)
-            label(slide, x + 3.18, y + .17, 1.55, .34, f"Bank {j + 1}", 18, INK, True)
-            label(slide, x + 1.88, (y if i == 0 else 3.46 + j * .43) + .13, .86, .42,
-                  arrows[j], 29, ORANGE, True, PP_ALIGN.CENTER)
-            if i == 0:
-                rect(slide, x, y, 1.58, .69, STONE)
-                label(slide, x + .12, y + .17, 1.34, .36, "Weight tile", 16, INK, True)
-        if i == 1:
-            rect(slide, x, 3.70, 1.58, .69, STONE)
-            label(slide, x + .12, 3.87, 1.34, .36, "Weight tile", 16, INK, True)
-        label(slide, x, 5.73, 5.47, .59, caption, 20, INK, True)
+    slide = make_slide(deck, "What multicast changes", "Split cores sharing an operand each need a copy. Shown: the two A banks.")
+    multicast_path(slide)
 
     ports = {row["variant"]: row for row in rows("rtl/study/results/port_sweep.csv")
              if row["shape"].startswith("fixture") and row["P"] == "2" and row["W"] == "8"}
