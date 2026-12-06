@@ -1,5 +1,14 @@
-﻿The repository is \url{https://github.com/maanavkoladia/ShapeShift}. RTL commit \texttt{63b80ba} contains the prototype and the published study tables. The software follow-up comes from the working-tree snapshot used for this report. Its frozen inputs and normalized source hashes are recorded in \file{results_next_steps/manifest.json}. This report does not assign a submission tag to a revision that omits those files.
-
-Run the commands in Appendix~\ref{app:checks} from the repository root with Python 3.10 or newer. Workloads are generated from shape lists or public architecture dimensions. No images, training corpus, model weights, GPU queue, or allocation are required. The standalone LaTeX folder includes its figures and uses Tectonic or a standard TeX Live installation.
-
-The RTL regression additionally needs Verilator 5 with timing support, GNU Make and a C++20 compiler. The Ubuntu helper can supply the pinned simulator. The RTL replay runner also needs \file{systolic/fabric.py} and \file{systolic/fast_scheduler.py}. An isolated checkout of the RTL commit fails to import the first module. Overlaying both local modules passes its startup check. Include the complete software source and artifacts with the submission, then run the full verification from that revision. The checks in this report use the available workspace and saved RTL evidence. No teammate clean-clone rerun has been recorded.
+Repository: \url{https://github.com/maanavkoladia/ShapeShift}. Commit \texttt{5bbd79b} and later contain all software, RTL and results. The submission tag is still to be created. No input data is needed: workloads are generated from shape lists and published layer dimensions \cite{resnet,vgg,smol}. Software needs Python $\ge$3.10 (plots: numpy and matplotlib). RTL needs Verilator 5 with \texttt{--timing} and a C++20 compiler; \file{rtl/scripts/fetch_tools.sh} installs it on Ubuntu. Run all commands from the repository root.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.3\linewidth}X@{}}
+\toprule Result & Command \\ \midrule
+Tests (\S3) & \texttt{python -B analyze\_next\_steps.py -{}-verify}; \texttt{python3 rtl/run\_regression.py} \\
+Figure~\ref{fig:grid} & \texttt{experiments/study128/run\_study.py}, then \texttt{traces.py}, \texttt{validate.py}, \texttt{analyze.py}, \texttt{plots.py} (about 100 min on 4 cores) \\
+Figure~\ref{fig:rtl}, Table~\ref{tab:replay} & \texttt{python3 rtl/study/run\_study.py} (about 1 min) \\
+Table~\ref{tab:memory} & \texttt{python -B benchmark\_memory.py}; \texttt{python -B analyze\_memory.py} \\
+Figure~\ref{fig:planning}, extensions & \texttt{python -B benchmark\_next\_steps.py}; \texttt{python -B analyze\_next\_steps.py -{}-verify} \\
+Appendix~\ref{app:results} tables & \texttt{benchmark\_X.py} for X in fabric, scheduler, cnn, generalization, replay, partitions, small\_models \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Host-timing results will differ by machine; cycle counts are deterministic. No teammate has yet rerun from a clean clone.

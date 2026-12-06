@@ -4,11 +4,27 @@ Guidance for Claude Code (and other agents) working in this repository.
 
 ## What this is
 
-A cycle-by-cycle, register-level Python model of a **fixed** stationary-RHS
-(weight-stationary) systolic array, plus data-collection studies built on it.
-`systolic/model.py` is the **source of truth**. Read `docs/architecture.md`
-before interpreting any number: K maps to physical rows, N to columns, M streams
-through time in waves of at most `wave_rows`.
+ShapeShift (ECE 382N, Group 17) asks whether one fixed pool of systolic-array PEs
+can run as one array or as 2/4 smaller cores, chosen per GEMM, to cut total cycles.
+
+- **Phase 1:** a cycle-by-cycle, register-level Python model of a **fixed**
+  stationary-RHS (weight-stationary) array, plus the 64×64 and 128×128
+  characterization studies. `systolic/model.py` is the **source of truth**. Read
+  `docs/architecture.md` before interpreting any number: K maps to physical rows,
+  N to columns, and M streams through time in waves of at most `wave_rows`.
+- **Phase 2 software** (repo root plus `systolic/`):
+  - partitionable fabric (`fabric.py`) and memory model (`memory.py`)
+  - DP and fast schedulers (`scheduler.py`, `fast_scheduler.py`)
+  - learned and heuristic costs (`learned_cost.py`, `mapper.py`)
+  - planning gate (`budget_planner.py`) and RTL cycle estimator (`rtl_cost.py`)
+
+  Each study has a `benchmark_*.py` and a `verify_*.py` script, and writes to a
+  `results_*/` directory. The narrative for each study is in `docs/*.md`.
+- **RTL** (`rtl/`): a 64-PE SystemVerilog fabric (four 4×4 blocks), plus a fixed
+  8×8 baseline built from the same source. Both are checked every clock against
+  `systolic/model.py` in Verilator. `rtl/study/` holds the multicast, port-sweep and
+  replay study. Interface: `rtl/README.md`. Results: `rtl/RESULTS.md`.
+- **Report** (`report/`, LaTeX) and **talk** (`presentation/`, Beamer plus `script.md`).
 
 ## Hard rules
 
@@ -85,3 +101,50 @@ Run every step from the repo root with `.venv/bin/python`, in this order:
   by hand before writing it down.
 - Equal-PE text in `analyze.py` must stay backed by the measured numbers. Don't assert winners
   without checking `derived/equal_pe_winners.csv`.
+
+## Phase 2 software and RTL commands
+
+```bash
+python -B analyze_next_steps.py --verify   # 41 unit tests + model audit (~2 s); see results_next_steps/verification.txt
+python -B benchmark_<study>.py             # fabric, scheduler, cnn, learned, generalization, memory, replay,
+                                           # partitions, small_models, performance, next_steps
+python3 rtl/run_regression.py              # needs Verilator 5 (--timing) + C++20; rtl/scripts/fetch_tools.sh on Ubuntu
+python3 rtl/study/run_study.py             # RTL port sweep + replay (~1 min); writes rtl/study/results/
+```
+
+- Verilator is not installed on this machine, so RTL numbers come from
+  `rtl/RESULTS.md` and `rtl/study/results/*.csv`. Do not claim a fresh RTL rerun.
+- No synthesis or routed timing exists: the Vivado scripts were never run. Every
+  speedup is in cycles at a common clock.
+- Host planning times in `results_next_steps/` were measured on a Windows Intel host
+  (CPython 3.11.7). They are not reproducible here; cycle counts are deterministic.
+
+## Report and presentation
+
+```bash
+cd report && latexmk -pdf main.tex && cp main.pdf ShapeShift_Final_Report.pdf   # must build with 0 warnings/overfull boxes
+cd presentation && make            # regenerates figures/*.png from results files, then slides.pdf
+python3 presentation/count_words.py # per-speaker word count / timing for script.md
+```
+
+- The report follows the 7 required headings of `ProjectReport-379K.pdf`, with a
+  10-page body limit excluding appendices. The current version is 12 pages: an
+  8-page body (references included) plus 4 pages of appendices. The pre-revision
+  19-page version is in `report/old/` (self-contained; build it inside that folder).
+- **Every number in the report, slides and script must trace to a file in
+  `results*/`, `rtl/study/results/`, or `rtl/RESULTS.md`.** Cite the file next to
+  the number. Don't round values beyond what the source shows: write
+  "21.2–29.5%", not "21–30%".
+- Slide plots are generated only by `presentation/figures/make_plots.py`, which reads
+  the CSVs directly. Never type plot values in by hand.
+- Headline numbers that appear in the report, slides and script all at once:
+  - RTL fixture: 63 / 81 / 49 cycles (fixed / 4-way unicast / 4-way multicast)
+  - RTL replay oracle: 1.069× unicast / 1.116× multicast, 12/12 wins
+  - 128×128 matched-memory savings: 11.8–29.5%
+  - decoder decode step: 5.04 → 3.09 ms
+  - correctness: 41 tests, 10/10 injected RTL faults caught
+
+  If any of these change, update all three documents.
+- Spell the team as Ibraheem Moin, **Maanav** Koladia, Mazen Hassouna. The proposal
+  spells it "Maanov", which is a typo. EIDs and the final ownership table still
+  need team confirmation (TODOs in `report/main.tex` and `report/sections/team.tex`).

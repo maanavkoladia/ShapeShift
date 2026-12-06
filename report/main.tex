@@ -1,12 +1,14 @@
 ﻿\documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,booktabs,tabularx,longtable,graphicx,tikz,fancyhdr,xurl,titlesec}
+\usepackage{amsmath,booktabs,tabularx,longtable,graphicx,tikz,fancyhdr,xurl,titlesec,enumitem}
 \definecolor{ReportOrange}{HTML}{F7921D}
 \definecolor{ReportGray}{HTML}{7F807F}
 \titleformat{\section}{\normalfont\Large\bfseries\color{ReportOrange}}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={ShapeShift Final Project Report},pdfauthor={Ibraheem Moin, Maanov Koladia, Mazen Hassouna}}
+\hypersetup{pdftitle={ShapeShift Final Project Report},pdfauthor={Ibraheem Moin, Maanav Koladia, Mazen Hassouna}}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyfoot[C]{\small\color{ReportGray} ShapeShift --- ECE 382N Final Project Report --- page \thepage}
@@ -14,24 +16,40 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
 \setlength{\emergencystretch}{2em}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt}
 \newcommand{\file}[1]{\nolinkurl{#1}}
-\newcommand{\source}[1]{\par\smallskip{\small\emph{Source.} #1}}
+\newcommand{\source}[1]{\par{\small\emph{Source:} #1}\par}
 \begin{document}
 \begin{center}
 {\LARGE\bfseries\color{ReportOrange} Final Project Report}\\[3pt]
 {\Large ShapeShift}\\[3pt]
 {\large Shape-aware scheduling for systolic arrays}\\[4pt]
 ECE 382N \enspace|\enspace Group 17 \enspace|\enspace Fall 2026\\
-Ibraheem Moin \quad Maanov Koladia \quad Mazen Hassouna
+% TODO before submission: add each member's EID (required by the report spec).
+Ibraheem Moin \quad Maanav Koladia \quad Mazen Hassouna
 \end{center}
+
 \section{Summary}
-ShapeShift chooses how a fixed number of systolic-array processing elements cooperate on each matrix multiplication, so an ordered workload can finish in fewer cycles without adding compute units.
+\textbf{ShapeShift lets one fixed pool of systolic-array processing elements (PEs) run as one large array or as two or four smaller cores, choosing per matrix multiplication (GEMM), so a model's ordered GEMMs finish in fewer cycles on the same hardware.}
 
-Given the dimensions and order of a model's matrix multiplications, the software can simulate a fixed array, estimate candidate partitions, and compile or reuse a schedule. A 64-PE SystemVerilog prototype runs one combined mode and three split modes, with a fixed array from the same source as a baseline. The large workload studies use a separate 16,384-PE software model.
+\textbf{What exists now.} Given the dimensions and order of a model's GEMMs, our Python tools simulate a fixed array cycle by cycle, cost every legal partition, and return a minimum-cycle mode schedule, either computed on demand or reused from a cache. A 64-PE SystemVerilog prototype runs the combined mode and three split modes. A fixed $8\times8$ baseline is built from the same source. Workload studies use a 16,384-PE ($128\times128$) software model.
 
-The proposal's stated goal was \textquotedblleft improve useful PE work without increasing the total compute resources.\textquotedblright{} \cite{proposal} \textbf{Met in the evaluated cycle models and RTL simulations.} At matched PE and buffer budgets, the 128-by-128 memory study cut simulated GEMM cycles by 11.8--29.5\% across four workloads and three memory settings. The 64-PE RTL fixture took 63 cycles fixed and 49 cycles with four-way multicast, counting operand loading and output stalls. The same split took 81 cycles with unicast.
+\textbf{Headline result.} The proposal's bar was to \textquotedblleft improve useful PE work without increasing the total compute resources\textquotedblright{} \cite{proposal}, measured as fewer total cycles once the cost of cooperation is included \cite{update}. \textbf{Met in cycle simulation; physical clock rate and area are not yet measured.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Experiment (equal PEs and buffers in both arms) & Fixed & ShapeShift & Result \\ \midrule
+RTL (64 PEs), GEMM $(8,4,8)$, full job$^a$ & 63 cycles & 49 cycles & $1.29\times$ faster \\
+RTL (64 PEs), 12 GEMM-sequence replays$^a$ & 1.000 & 1.116 geomean & 12/12 wins \\
+Model ($128\times128$), 4 workloads, 3 memory setups & tuned & \multicolumn{2}{r}{11.8--29.5\% fewer cycles} \\
+Model ($128\times128$), decoder decode step$^b$ & 5.04 ms & 3.09 ms & $1.63\times$ faster \\
+\bottomrule
+\end{tabularx}\\[2pt]
+\parbox{\linewidth}{\raggedright\footnotesize $^a$Verilator simulation with multicast writes; the fixture uses 2 operand / 8 result words per cycle. \enspace $^b$Measured host planning plus GEMMs at an assumed 1\,GHz.}
+\end{center}
 
-The gain comes from fitting the shape to smaller cooperating cores while controlling duplicate operand writes, partial-result traffic, and mode changes. In one illustrative decoder, measured host setup plus modeled GEMM time at an assumed 1 GHz was 5.04 ms fixed, 4.46 ms with a cold heuristic, and 3.09 ms with an already compiled exact schedule. Cold neural scheduling took 9.01 ms. The cached result excludes offline profiling. Physical frequency and area remain open.
+\textbf{Why it came out that way.} Smaller cores win on short, narrow, or shallow GEMMs only if splitting does not multiply data movement. With ordinary (unicast) operand writes, the four-way split sends every operand twice and takes 81 cycles on the fixture above, slower than fixed. Multicast writes restore the fixed array's 64 source words and bring it to 49. GEMMs with deep reductions still favor the combined array, so the scheduler must be able to stay combined.
+
 \section{What you built}
 \input{sections/design}
 \section{Correctness}
@@ -44,9 +62,9 @@ The gain comes from fitting the shape to smaller cooperating cores while control
 \input{sections/team}
 \section{Reproducing your results}
 \input{sections/reproduction}
-\clearpage
 \input{sections/references}
 \clearpage
 \appendix
 \input{sections/appendices}
+\input{sections/results}
 \end{document}

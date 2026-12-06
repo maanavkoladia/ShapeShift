@@ -9,3 +9,16 @@ rtl/vivado/runs/
 .Xil/
 vivado*.jou
 vivado*.log
+
+# LaTeX build artifacts (report/ and presentation/)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+!results*/**/*.log
+*.out
+*.nav
+*.snm
+*.toc
+*.vrb
+report/main.pdf

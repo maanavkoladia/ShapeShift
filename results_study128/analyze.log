@@ -1,0 +1,6 @@
+{
+  "status": "complete",
+  "configurations": 18,
+  "unique_gemm_shapes": 66628,
+  "gemm_config_rows": 68447
+}

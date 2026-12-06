@@ -1,16 +1,17 @@
-﻿The proposal goal was \textquotedblleft improve useful PE work without increasing the total compute resources.\textquotedblright{} \cite{proposal} The proposal listed PE utilization, cycles, and memory traffic as metrics and set no numerical speedup threshold. The phase-one update further defined success as fewer total cycles after the costs of cooperation. \cite{update} The results meet that criterion on the matched workloads reported in \S4. Always splitting and cold neural planning miss it in several regimes.
+\textbf{Success criterion.} \textquotedblleft Improve useful PE work without increasing the total compute resources\textquotedblright{} \cite{proposal}. The phase-one update made this concrete: fewer total cycles after the costs of cooperation \cite{update}. \textbf{Met} on every matched comparison in \S4 (Tables~\ref{tab:replay} and~\ref{tab:memory}). It is \textbf{not met} by always-split or by cold MLP planning, and it is unproven in wall-clock time until routed timing exists.
 
-There was no explicit risk table in the eight-slide proposal. The first two rows below reconstruct risks from its design and evaluation sections. The remaining rows record problems found during implementation.
+The proposal had no explicit risk table. The first two rows reconstruct risks implied by its design and evaluation slides; the rest arose during the project.
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}p{.12\linewidth}X@{}}
-\toprule Risk & Observed & Evidence and response \\ \midrule
-One fixed geometry underfills for irregular shapes & Yes & Axis sweeps separate short streams, idle rows and columns, and extra waves at tile boundaries. \\
-Smaller cores under the same PE budget may fail to improve total time & Yes & Always-four loses 11/12 unicast RTL replays. Added cost-aware mode selection and retained combined as a fallback. \\
-Shared operands inflate transfer count & Yes & 128 source words versus 64 on the short-K fixture. Added multicast storage writes. \\
-CPU search erases cycle savings & Yes & Offline profiling took seconds and cold NN lost one-shot tests. Added prepared signatures and compiled reuse. \\
-Analytical output model misses real backpressure & Yes & Original scheduler regressed in three RTL sequence settings. Added per-beat and per-K-tile timing model. \\
-Routed clock penalty offsets cycle savings & Open & The repo has an out-of-context flow, but the prototype results stop at simulation. \\
+\begin{tabularx}{\linewidth}{@{}p{.3\linewidth}p{.1\linewidth}X@{}}
+\toprule Risk & Seen? & What we saw, and what we did \\ \midrule
+One fixed shape underfills irregular GEMMs & Yes & Axis sweeps located tail waves and idle rows and columns (Figure~\ref{fig:grid}). \\
+Smaller cores do not cut total time & Partly & Always-four-way lost 11/12 unicast replays. We added cost-aware selection with combined as fallback. \\
+Shared operands inflate traffic & Yes & 128 vs 64 source words on the fixture. We added multicast writes. \\
+Planning cost erases savings & Yes & Profiling took seconds and the cold MLP lost. We moved planning offline and added a cache. \\
+Cost model misses output backpressure & Yes & The Python scheduler lost 3/24 RTL settings. We rebuilt the estimator to count every output beat. \\
+Routed clock penalty & Open & The Vivado flow is scripted but has not been run; only Vivado Lab, which cannot synthesize, was available. \\
 \bottomrule
 \end{tabularx}
 \end{center}
-The scope expanded from phase-one characterization and a per-GEMM utilization mapper to sequence optimization, layered memory policies, reuse amortization, a small RTL prototype, and an RTL-aware timing model. The finer grid, forward/backward shapes, and optional accumulation and prefetch are evaluated extensions. The 128-by-128 hardware implementation, routed area and frequency, actual model serving and training, and accuracy evaluation remain outside the delivered evidence.
+\label{sec:scope}
+\textbf{Scope.} We added sequence scheduling, memory-policy studies, cached planning, a 64-PE RTL prototype and an RTL-calibrated estimator. We did not deliver a $128\times128$ RTL, routed area or frequency, or real model execution. All network shapes are illustrative, derived from published layer dimensions.

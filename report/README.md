@@ -1,15 +1,20 @@
-﻿# ShapeShift final project report
+# ShapeShift final project report
 
-The compiled report is ShapeShift_Final_Report.pdf. The LaTeX entry point is main.tex. Section files are under sections/, with the copied baseline and supplementary plots under figures/. The two headline timing figures and the architecture diagram are drawn in LaTeX.
+The compiled report is `ShapeShift_Final_Report.pdf` (12 pages: 7.5-page body + references + 4 pages of appendices).
+The LaTeX entry point is `main.tex`. Section files are in `sections/`, and figures are in `figures/`.
+Figures 1, 3 and 4 are drawn in TikZ. Figure 2 is copied from `results_study128/plots/`.
 
-Build from this directory using:
+Build from this directory:
 
-    tectonic --outdir . main.tex
+    latexmk -pdf main.tex        # or: tectonic main.tex
+    cp main.pdf ShapeShift_Final_Report.pdf
 
-Or use:
+The structure follows the seven required headings of `../ProjectReport-379K.pdf` (10-page body limit).
+Every number cites its source file in the repository.
 
-    latexmk -pdf main.tex
+`old/` holds the 19-page pre-revision version (2026-12-05) for diffing. Build it with `cd old && latexmk -pdf main.tex`.
 
-The build produces main.pdf. The provided final PDF was compiled from these sources. The source uses the seven-section order and appendices from ProjectReport-379K.pdf, with the course and group identity from the ShapeShift proposal.
-
-Before submission, enter the team EIDs if required and confirm the contribution record in section 6. The repository history does not fully establish individual ownership. The report identifies the RTL revision and the separate software evidence snapshot. Update the reproduction section with the final submission revision once those sources and artifacts are published together.
+Before submission:
+- Add each member's EID to the author block in `main.tex`.
+- Confirm the contribution table in `sections/team.tex`.
+- Tag the submitted commit and update section 7.

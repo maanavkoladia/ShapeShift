@@ -16,3 +16,18 @@ checked 64x256_w128: 107 rows, 72 waves
 checked 256x64_w128: 107 rows, 75 waves
 checked 64x256_w64: 107 rows, 71 waves
 checked 256x64_w64: 107 rows, 74 waves
+direct-vs-cached: 78/78 pass
+{
+  "status": "pass",
+  "failures": [],
+  "direct_vs_cached_summary": {
+    "cases": 78,
+    "configs": 18,
+    "passed": 78
+  },
+  "prior_64x64_cross_check": {
+    "shared_shapes": 28,
+    "mismatches": [],
+    "status": "pass"
+  }
+}

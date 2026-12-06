@@ -1,0 +1,218 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{booktabs,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{SBlue}{HTML}{257DE0}
+\definecolor{SOrange}{HTML}{F47230}
+\definecolor{SAqua}{HTML}{00B894}
+\definecolor{SGray}{HTML}{9C9C9C}
+\definecolor{SInk}{HTML}{191919}
+\setbeamercolor{frametitle}{bg=SInk}
+\setbeamercolor{progress bar}{fg=SOrange}
+\setbeamercolor{alerted text}{fg=SOrange}
+\newcommand{\hero}[1]{{\fontsize{30}{34}\selectfont\bfseries #1}}
+\newcommand{\src}[1]{\vfill{\scriptsize\color{SGray} Source: \texttt{#1}}}
+\setbeamerfont{itemize/enumerate body}{size=\normalsize}
+
+\title{ShapeShift}
+\subtitle{Shape-aware scheduling for a partitionable systolic array}
+\author{Ibraheem Moin \quad Maanav Koladia \quad Mazen Hassouna}
+\institute{ECE 382N \,|\, Group 17 \,|\, Fall 2026}
+\date{}
+
+
+% Mode picture: #1..#4 = colors of blocks (top-left, top-right, bottom-left, bottom-right), #5 = label
+\newcommand{\modepic}[5]{%
+\begin{tikzpicture}[scale=.55]
+  \fill[#1] (0,0) rectangle ++(1,1);      \fill[#2] (1.05,0) rectangle ++(1,1);
+  \fill[#3] (0,-1.05) rectangle ++(1,1);  \fill[#4] (1.05,-1.05) rectangle ++(1,1);
+  \node[below,font=\small] at (1.02,-1.15) {#5};
+\end{tikzpicture}}
+
+\begin{document}
+
+% 1 -------------------------------------------------------------------------
+\maketitle
+
+% 2 -------------------------------------------------------------------------
+\begin{frame}{The problem: one array shape does not fit every GEMM}
+\begin{columns}[T]
+\column{.58\textwidth}
+\includegraphics[width=\linewidth]{figures/cliff.png}
+\column{.4\textwidth}
+\vspace{4mm}
+\hero{510 $\to$ 893}\\[1mm]
+{\large cycles} for \alert{one} extra row\\($M$: 128 $\to$ 129)
+\vspace{5mm}
+\begin{itemize}
+\item DNNs mix skinny, short and tail-tile GEMMs
+\item Goal: more work from the \alert{same} PEs
+\end{itemize}
+\end{columns}
+\src{results\_study128/csv/gemm\_128x128\_w128.csv}
+\end{frame}
+
+% 3 -------------------------------------------------------------------------
+\begin{frame}{Baseline: a cycle-accurate fixed array}
+\begin{columns}[T]
+\column{.48\textwidth}
+\includegraphics[width=\linewidth]{figures/heatmap.png}
+\column{.5\textwidth}
+\begin{itemize}
+\item Weight-stationary: $K$ on rows, $N$ on columns, $M$ streams
+\item Register-level Python model, hash-frozen reference
+\item 66,628 shapes on $128\times128$
+\end{itemize}
+\vspace{3mm}
+Even a perfect fit $(128,128,128)$:\\
+\hero{25.1\%} {\large utilization}
+\end{columns}
+\src{results\_study128/csv/gemm\_128x128\_w128.csv ($K=128$)}
+\end{frame}
+
+% 4 -------------------------------------------------------------------------
+\begin{frame}{Architecture: same PEs, four shapes}
+\centering
+\modepic{SBlue}{SBlue}{SBlue}{SBlue}{Combined}\hspace{6mm}\modepic{SBlue}{SBlue}{SOrange}{SOrange}{Row split}\hspace{6mm}\modepic{SBlue}{SOrange}{SBlue}{SOrange}{Column split}\hspace{6mm}\modepic{SBlue}{SOrange}{SAqua}{SGray}{Four-way}
+
+\vspace{5mm}
+\begin{tikzpicture}[node distance=3mm,box/.style={draw=SInk,rounded corners=2pt,align=center,minimum height=10mm,text width=21mm,font=\footnotesize},>={Stealth}]
+\node[box] (a) {Ordered GEMMs\\$(M,K,N)$};
+\node[box,right=of a] (b) {GEMM cost\\sim, heuristic\\or MLP};
+\node[box,right=of b,fill=SBlue!15] (c) {DP scheduler\\+ cache};
+\node[box,right=of c] (d) {Mode + tile\\descriptors};
+\node[box,right=of d,fill=SOrange!15] (e) {PE fabric\\RTL or model};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+\end{tikzpicture}
+
+\vspace{3mm}
+{\small $4\times4$ blocks: 64-PE SystemVerilog prototype\\ $64\times64$ blocks: $128\times128$ software model}
+\end{frame}
+
+% 5 -------------------------------------------------------------------------
+\begin{frame}{Key design decisions}
+\begin{columns}[T]
+\column{.55\textwidth}
+\begin{itemize}
+\item \textbf{Optimize total cycles}, not utilization
+\item \textbf{DP over the GEMM sequence}, charging mode switches
+\item \textbf{Multicast operand writes}
+\item \textbf{Plan offline}, reuse from a cache
+\end{itemize}
+\vspace{3mm}
+{\footnotesize $D_i(p)=c_i(p)+\min_q\bigl(D_{i-1}(q)+S\,[g_q\!\neq\!g_p]\bigr)$}
+\column{.43\textwidth}
+\centering
+{\small Profiling one workload}\\[1mm]
+\hero{8.16--42.18\,s}\\[6mm]
+{\small Cache hit}\\[1mm]
+\hero{5.2--6.6\,\textmu s}
+\end{columns}
+\src{results\_next\_steps/planning\_latency.csv}
+\end{frame}
+
+% 6 -------------------------------------------------------------------------
+\begin{frame}{Verification: everything checked against the reference model}
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Check & Compared against & Result \\ \midrule
+Model audit & independent timing formula & 7/7 \\
+Software unit tests & brute force, direct GEMM & 41/41 \\
+RTL regression & per-clock MAC map + every output & 88 + 51 cases \\
+RTL long run (seed 2025) & same, 300 random GEMMs & 348 + 311 cases \\
+Injected RTL bugs & checker must fail & \alert{10/10 caught} \\
+Cycle estimator & saved RTL runs & 1,632/1,632 exact \\
+\bottomrule
+\end{tabular}
+
+\vspace{1mm}
+{\small Exact integer match \;|\; random stalls \;|\; mid-job mode switches}
+\src{rtl/RESULTS.md, results\_next\_steps/verification.txt}
+\end{frame}
+
+% 7 -------------------------------------------------------------------------
+\begin{frame}{Result 1: splitting only pays with multicast}
+\includegraphics[width=.74\linewidth]{figures/fixture.png}
+\hfill
+\begin{minipage}[b]{.2\linewidth}
+\centering
+\hero{1.29$\times$}\\
+{\small faster than fixed}\\[3mm]
+{\small 128 $\to$ 64\\source words}
+\end{minipage}
+\src{rtl/study/results/port\_sweep.csv (Verilator)}
+\end{frame}
+
+% 8 -------------------------------------------------------------------------
+\begin{frame}{Result 2: a scheduler beats fixed and always-split}
+\begin{columns}[c]
+\column{.64\textwidth}
+\includegraphics[width=\linewidth]{figures/replay.png}
+\column{.34\textwidth}
+\centering
+\hero{12/12}\\
+{\small replays won}\\[5mm]
+\hero{1.116$\times$}\\
+{\small geomean with multicast}
+\end{columns}
+\src{rtl/study/results/replay.csv (RTL, 4 sequence families $\times$ 3 port settings)}
+\end{frame}
+
+% 10 -------------------------------------------------------------------------
+\begin{frame}{Result 3: at scale, with a matched memory system}
+\begin{columns}[c]
+\column{.64\textwidth}
+\includegraphics[width=\linewidth]{figures/memory.png}
+\column{.34\textwidth}
+\centering
+\hero{11.8--29.5\%}\\
+{\small fewer cycles}\\[5mm]
+{\small $128\times128$ model\\16,384 PEs in both arms\\fixed picks its best memory policy per layer}
+\end{columns}
+\src{results\_memory/layer\_tuned\_comparison.csv}
+\end{frame}
+
+% 10 -------------------------------------------------------------------------
+\begin{frame}{Challenges and lessons}
+\begin{columns}[T]
+\column{.55\textwidth}
+\includegraphics[width=\linewidth]{figures/planning.png}\\
+{\scriptsize\color{SGray} Illustrative decoder, one decode step}
+\column{.43\textwidth}
+\begin{itemize}
+\item First cost model missed output beats: lost 3/24 RTL settings
+\item Duplicate writes erased kernel gains
+\item Cold MLP planning costs more than it saves
+\item Deep $K$: stay combined
+\end{itemize}
+\end{columns}
+\src{results\_next\_steps/planning.csv, rtl/study/README.md}
+\end{frame}
+
+% 10 ------------------------------------------------------------------------
+\begin{frame}{Conclusion and future work}
+\begin{columns}[T]
+\column{.5\textwidth}
+\textbf{Met:} fewer cycles, same PEs
+\begin{itemize}
+\item RTL: $63\to49$ cycles; $1.116\times$ over replays
+\item $128\times128$: 11.8--29.5\% fewer cycles
+\item Decode step: $5.04\to3.09$\,ms
+\end{itemize}
+\column{.48\textwidth}
+\textbf{Next}
+\begin{itemize}
+\item Synthesize: must keep $\ge$77.8\% of fixed clock
+\item Hardware accumulation + double buffering (model: $1.138\times$)
+\item Scale RTL to $128\times128$
+\end{itemize}
+\end{columns}
+\vspace{6mm}
+\centering
+{\Large \textbf{Fit the array to the GEMM, but count every cycle.}}\\[2mm]
+{\small Questions?}
+\end{frame}
+
+\end{document}
