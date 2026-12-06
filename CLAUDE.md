@@ -24,7 +24,9 @@ can run as one array or as 2/4 smaller cores, chosen per GEMM, to cut total cycl
   8×8 baseline built from the same source. Both are checked every clock against
   `systolic/model.py` in Verilator. `rtl/study/` holds the multicast, port-sweep and
   replay study. Interface: `rtl/README.md`. Results: `rtl/RESULTS.md`.
-- **Report** (`report/`, LaTeX) and **talk** (`presentation/`, Beamer plus `script.md`).
+- **Final deliverables** are in `final submission/`. The report source is in
+  `report/`. The editable PowerPoint, rehearsal script, and deck generators
+  are in `presentation/`.
 
 ## Hard rules
 
@@ -122,16 +124,15 @@ python3 rtl/study/run_study.py             # RTL port sweep + replay (~1 min); w
 ## Report and presentation
 
 ```bash
-cd report && latexmk -pdf main.tex && cp main.pdf ShapeShift_Final_Report.pdf   # must build with 0 warnings/overfull boxes
+cd report && latexmk -pdf main.tex  # local preview; final version is final submission/team_17_report.pdf
 cd presentation && make            # regenerates figures/*.png from results files, then slides.pdf
 python3 presentation/count_words.py # per-speaker word count / timing for script.md
 ```
 
-- The report follows the 7 required headings of `ProjectReport-379K.pdf`, with a
-  10-page body limit excluding appendices. The current version is 14 pages: a
-  9-page body (references included) plus appendices. Section 2.2 covers the
-  Phase 1 fixed-array kernel profiling. The pre-revision
-  19-page version is in `report/old/` (self-contained; build it inside that folder).
+- The course template is in `docs/course/ProjectReport-379K.pdf`. The final
+  report is 14 pages, with nine before the appendices. Section 2.2 covers
+  phase-one fixed-array kernel profiling. Superseded report drafts remain in
+  Git history.
 - **Every number in the report, slides and script must trace to a file in
   `results*/`, `rtl/study/results/`, or `rtl/RESULTS.md`.** Don't round values
   beyond what the source shows: write "21.2–29.5%", not "21–30%".
@@ -152,5 +153,4 @@ python3 presentation/count_words.py # per-speaker word count / timing for script
 
   If any of these change, update all three documents.
 - Spell the team as Ibraheem Moin, **Maanav** Koladia, Mazen Hassouna. The proposal
-  spells it "Maanov", which is a typo. EIDs and the final ownership table still
-  need team confirmation (TODOs in `report/main.tex` and `report/sections/team.tex`).
+  spells it "Maanov", which is a typo.

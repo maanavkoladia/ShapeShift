@@ -4,7 +4,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'.presentation_tools'))
 import fitz
 from PIL import Image, ImageDraw
-p=fitz.open(ROOT/'DynamicSystolicArray_Project.pdf')
+p=fitz.open(ROOT/'docs/course/DynamicSystolicArray_Project.pdf')
 out=Image.new('RGB',(1500,900),'#dddddd')
 for i,page in enumerate(p):
     pix=page.get_pixmap(matrix=fitz.Matrix(.7,.7))

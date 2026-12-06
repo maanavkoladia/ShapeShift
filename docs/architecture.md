@@ -107,6 +107,6 @@ times physical PE count; this deliberately is not a fast analytical sweep.
 - [Google Cloud TPU architecture](https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm).
   Provides an industrial precedent for preloaded parameters and systolic
   accumulation. No claim is made that this simplified timing matches a TPU.
-- Local proposal: DynamicSystolicArray_Project.pptx, slide 5; alternative proposal,
+- Local proposal: [DynamicSystolicArray_Project.pptx](course/DynamicSystolicArray_Project.pptx), slide 5; alternative proposal,
   slide 4. Phase 1 compares fixed 8/16/32/64 arrays with utilization heatmaps.
   The model supports those sizes; workload collection and sweeps remain future work.

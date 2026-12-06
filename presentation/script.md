@@ -1,6 +1,6 @@
 # ShapeShift rehearsal script
 
-Deck: [ShapeShift_UT_Final_Talk.pptx](ShapeShift_UT_Final_Talk.pptx) or [PDF preview](ShapeShift_UT_Final_Talk.pdf). Read the same script in PowerPoint Presenter View. Speakers 1–3 are suggested roles; replace bracketed names when rehearsing. The main talk ends on slide 16.
+Deck: [ShapeShift_UT_Final_Talk.pptx](ShapeShift_UT_Final_Talk.pptx) or [submission slides](../final%20submission/team_17_slides.pdf). Read the same script in PowerPoint Presenter View. Speakers 1–3 are suggested roles. Replace bracketed names when rehearsing. The main talk ends on slide 16.
 
 ## Slide 1: ShapeShift
 **Speaker 1**

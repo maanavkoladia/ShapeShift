@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 .presentation_tools/
+~$*.pptx
 
 # RTL simulation and Vivado work directories
 rtl/build/

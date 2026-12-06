@@ -3,6 +3,20 @@
 ShapeShift studies how matrix multiplication shapes affect systolic-array performance and whether
 partitioning a fixed compute budget improves completion time.
 
+## Team 17 final submission
+
+The [final submission folder](final%20submission/) contains the three files for submission.
+
+| Deliverable | File |
+| --- | --- |
+| Presentation recording | [team_17_video.mp4](final%20submission/team_17_video.mp4) |
+| Presentation slides | [team_17_slides.pdf](final%20submission/team_17_slides.pdf) |
+| Final report | [team_17_report.pdf](final%20submission/team_17_report.pdf) |
+
+The [editable PowerPoint](presentation/ShapeShift_UT_Final_Talk.pptx) includes speaker notes. The [rehearsal script](presentation/script.md) is the same narration in text. The [LaTeX source and Overleaf bundle](report/) are separate from the submission PDFs.
+
+## Project studies
+
 1. **A cycle-by-cycle, register-level simulator** of a stationary-RHS (weight-stationary) systolic
    array (`systolic/model.py`). It supplies the measured wave timing used by both phases.
 2. **The Phase 1 study on a 64×64 array** (`experiments/*.py` → `results/`). This is the first fixed
@@ -525,6 +539,19 @@ curl -sSfL https://bootstrap.pypa.io/get-pip.py | .venv/bin/python
 
 ## 4. Repository layout
 
+| Location | Contents |
+| --- | --- |
+| [final submission/](final%20submission/) | Final Team 17 report, slide PDF, and video |
+| [report/](report/) | Report source, figures, and Overleaf ZIP |
+| [presentation/](presentation/) | Final editable deck, script, and build tools |
+| [presentation/archive/](presentation/archive/) | Earlier deck exports and standalone diagram drafts |
+| [docs/course/](docs/course/) | Original proposal, phase-one update, and course report template |
+| [systolic/](systolic/) | Reference simulator, partitionable fabric model, scheduler, and cost models |
+| [rtl/](rtl/) | SystemVerilog prototype, model-checked testbench, and RTL experiments |
+| [experiments/](experiments/), `results/`, and `results_*/` | Study code, saved measurements, and manifests |
+
+The root-level simulation, benchmark, analysis, and verification commands keep their existing paths because the study scripts and saved manifests reference them.
+
 ```
 systolic/model.py            simulator (source of truth; do not modify)
 simulate.py                  single-GEMM CLI with streaming traces
@@ -555,7 +582,6 @@ CLAUDE.md                    rules and commands for agents and contributors
 ### Sources
 
 - Lym and Erez, *FlexSA* (2020), https://arxiv.org/abs/2004.13027, motivates the stationary operand,
-  K/N spatial tiling, bounded M waves, and flexible subarrays. Only a fixed baseline is implemented
-  here.
+  K/N spatial tiling, bounded M waves, and flexible subarrays.
 - Google Cloud TPU system architecture is an industrial precedent for preloaded weights and systolic
   accumulation. No claim is made that this model's timing matches a TPU.
