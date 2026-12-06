@@ -146,12 +146,12 @@ designs, and report its elapsed cycles separately.
 
 An existing reference command for the combined tail fixture is:
 
-    python simulate.py --m 3 --k 2 --n 5 --rows 8 --cols 8 --wave-rows 8 --detailed-trace --trace rtl/build/tail.jsonl
+    python -m scripts.cli.simulate --m 3 --k 2 --n 5 --rows 8 --cols 8 --wave-rows 8 --detailed-trace --trace rtl/build/tail.jsonl
 
 Use `--matrices PATH` with a JSON object containing `a` and `b` for
 signed numeric fixtures. For split tests, invoke the fixed simulator
 independently per logical array using its physical rows, columns, and
-assigned matrix slices. Use [`verify_model.py`](../verify_model.py) to
+assigned matrix slices. Use [`scripts/checks/verify_model.py`](../scripts/checks/verify_model.py) to
 check the reference timing and tag invariants.
 
 ## Fair Vivado or FPGA comparison

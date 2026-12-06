@@ -8,11 +8,12 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter, perf_counter_ns
 
-from benchmark_generalization import decoder_layers, vgg16_layers
-from benchmark_learned import execution_cost
-from benchmark_memory import POLICIES, profile
-from benchmark_replay import Request, request_layers
-from benchmark_scheduler import write_csv
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_generalization import decoder_layers, vgg16_layers
+from scripts.benchmarks.benchmark_learned import execution_cost
+from scripts.benchmarks.benchmark_memory import POLICIES, profile
+from scripts.benchmarks.benchmark_replay import Request, request_layers
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic import Gemm
 from systolic.fabric import FabricConfig
 from systolic.fast_scheduler import optimal_plans_fast
@@ -176,8 +177,8 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     studies = {"fine": run_fine, "scale": run_scale}
-    root = Path(__file__).resolve().parent
-    sources = ("benchmark_partitions.py", "benchmark_memory.py", "benchmark_replay.py",
+    root = REPO_ROOT
+    sources = ("scripts/benchmarks/benchmark_partitions.py", "scripts/benchmarks/benchmark_memory.py", "scripts/benchmarks/benchmark_replay.py",
                "systolic/fabric.py", "systolic/memory.py", "systolic/model.py",
                "systolic/fast_scheduler.py")
     for name, run in studies.items():

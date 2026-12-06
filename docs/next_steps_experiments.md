@@ -10,9 +10,9 @@ continue its work independently. The original register simulator is unchanged.
 Run from the repository root:
 
 ```text
-python -B benchmark_next_steps.py
-python -B analyze_next_steps.py --verify
-python -B schedule_prototype.py --gemm 8 4 8 --gemm 3 9 5 --multicast --operand-rate 2 --result-rate 8
+python -B -m scripts.benchmarks.benchmark_next_steps
+python -B -m scripts.analysis.analyze_next_steps --verify
+python -B -m scripts.cli.schedule_prototype --gemm 8 4 8 --gemm 3 9 5 --multicast --operand-rate 2 --result-rate 8
 ```
 
 The first command preserves snapshots of the existing RTL measurements and
@@ -55,7 +55,7 @@ Fixed is allowed to choose either tested output mapping at each GEMM. Under this
 comparison the estimator-selected schedules achieve 1.059x unicast and 1.109x
 multicast geometric-mean speedup over fixed, winning all 24 cases.
 
-`schedule_prototype.py` exposes the estimator and scheduler without requiring a
+`scripts/cli/schedule_prototype.py` exposes the estimator and scheduler without requiring a
 profile table. Its optional hardware-extension flags describe proposals and must
 not be interpreted as capabilities of the current RTL.
 

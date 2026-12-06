@@ -72,17 +72,17 @@ needed three executions to pay back the initial planning cost.
 
 ## Reproduce
 
-    python benchmark_performance.py
-    python -m unittest -v verify_performance verify_generalization verify_cnn_mapping verify_scheduler verify_fabric
-    python verify_model.py
+    python -m scripts.benchmarks.benchmark_performance
+    python -m unittest -v scripts.checks.verify_performance scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
+    python -m scripts.checks.verify_model
 
 Measure the multicast cost of each legal plan on one GEMM:
 
-    python simulate_fabric.py --m 256 --k 64 --n 128 --io-words-per-cycle 32 --multicast
+    python -m scripts.cli.simulate_fabric --m 256 --k 64 --n 128 --io-words-per-cycle 32 --multicast
 
 Use the faster planner with the existing unicast predictor:
 
-    python schedule_model.py --phase decode --context 256 --hidden 1024 --heads 16 --feed-forward 4096 --policy optimal --io-words-per-cycle 128 --predictor results_cnn_mapping/cycle_predictor.json
+    python -m scripts.cli.schedule_model --phase decode --context 256 --hidden 1024 --heads 16 --feed-forward 4096 --policy optimal --io-words-per-cycle 128 --predictor results_cnn_mapping/cycle_predictor.json
 
 Predicted CLI results label their cycle source. The saved predictor covers
 unicast at the two trained I/O rates, 32 and 128 words per cycle, and a

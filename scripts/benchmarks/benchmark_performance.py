@@ -7,9 +7,10 @@ from random import Random
 from statistics import median
 from time import perf_counter, perf_counter_ns
 
-from benchmark_generalization import decoder_layers, vgg16_layers
-from benchmark_learned import execution_cost
-from benchmark_scheduler import write_csv
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_generalization import decoder_layers, vgg16_layers
+from scripts.benchmarks.benchmark_learned import execution_cost
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic.cnn import resnet50_layers
 from systolic.fabric import Fabric, FabricConfig, ceildiv
 from systolic.fast_scheduler import PlanCache, optimal_plans_fast
@@ -153,9 +154,9 @@ def main():
     print("Measuring unicast and multicast", flush=True)
     multicast = list(benchmark_multicast(workloads))
     write_csv(args.output / "multicast.csv", multicast)
-    sources = ("benchmark_performance.py", "systolic/fast_scheduler.py", "systolic/scheduler.py",
+    sources = ("scripts/benchmarks/benchmark_performance.py", "systolic/fast_scheduler.py", "systolic/scheduler.py",
                "systolic/fabric.py", "systolic/model.py")
-    root = Path(__file__).resolve().parent
+    root = REPO_ROOT
     manifest = dict(runtime_seconds=round(perf_counter() - start, 2), predictor_sha256=sha256(frozen).hexdigest(),
                     source_sha256_normalized_lf={name: sha256((root / name).read_text(
                         encoding="utf-8").encode()).hexdigest() for name in sources},

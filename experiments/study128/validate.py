@@ -7,7 +7,7 @@ Checks, per configuration:
   bounds, capacity-breakdown closure, raw per-wave per-PE counter integrity,
   exact tile counting vs. model loop enumeration, cached-vs-direct full GEMMs
   (all counters + every PE), manifest hashes, a read-only cross-check against
-  the prior 64x64 dataset, and the original verify_model.py audit.
+  the prior 64x64 dataset, and the original register-model audit.
 Writes <out>/validation/validation_report.json. Exits nonzero on any failure.
 """
 from collections import Counter
@@ -197,10 +197,10 @@ def main():
     prior = prior_cross_check(lookups["64x64_w128"])
     if prior["status"] != "pass":
         failures.append("prior 64x64 cross-check mismatch")
-    audit = subprocess.run([sys.executable, str(ROOT / "verify_model.py")], cwd=ROOT,
+    audit = subprocess.run([sys.executable, "-m", "scripts.checks.verify_model"], cwd=ROOT,
                            capture_output=True, text=True)
     if audit.returncode != 0:
-        failures.append("verify_model.py failed")
+        failures.append("Register-model audit failed")
     traces_index = out / "traces" / "traces_index.json"
     traces = json.loads(traces_index.read_text()) if traces_index.exists() else None
     if traces and any(t["status"] != "pass" for t in traces):

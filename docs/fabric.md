@@ -7,15 +7,15 @@ provides the core wave timing for both phases.
 
 ## Run the model and benchmark
 
-    python verify_model.py
-    python verify_fabric.py -v
-    python benchmark_fabric.py
-    python simulate_fabric.py --m 256 --k 64 --n 128 --plan all
-    python simulate_fabric.py --m 256 --k 64 --n 128 --plan best --io-words-per-cycle 128 --switch-cycles 16
-    python simulate_fabric.py --m 256 --k 64 --n 128 --plan mapped --io-words-per-cycle 128 --switch-cycles 16
+    python -m scripts.checks.verify_model
+    python -m scripts.checks.verify_fabric -v
+    python -m scripts.benchmarks.benchmark_fabric
+    python -m scripts.cli.simulate_fabric --m 256 --k 64 --n 128 --plan all
+    python -m scripts.cli.simulate_fabric --m 256 --k 64 --n 128 --plan best --io-words-per-cycle 128 --switch-cycles 16
+    python -m scripts.cli.simulate_fabric --m 256 --k 64 --n 128 --plan mapped --io-words-per-cycle 128 --switch-cycles 16
 
 The standard-library scripts require Python 3.10 or newer. Use
-`benchmark_fabric.py --output PATH` to save a separate run. The CLI reads mapper
+`python -m scripts.benchmarks.benchmark_fabric --output PATH` to save a separate run. The CLI reads mapper
 calibration from `results_fabric` by default. Pass `--calibration PATH` to use a
 different run with matching fabric settings.
 
@@ -101,7 +101,7 @@ the deep-reduction case. In the ideal-I/O scenario its worst regression was
 
 ## Verification and benchmark artifacts
 
-- [Model tests](../verify_fabric.py) check rectangular and small arrays, all legal
+- [Model tests](../scripts/checks/verify_fabric.py) check rectangular and small arrays, all legal
   modes, tails and partially filled rounds, exact output assembly, parallel timing,
   resource limits, and mapping behavior.
 - [Summary](../results_fabric/summary.json) records benchmark settings, source

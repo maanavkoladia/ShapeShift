@@ -16,12 +16,12 @@ remain independent.
 
 To check a set of measured values, replace the example inputs below:
 
-    python analyze_rtl_budget.py --fixed-mhz 200 --adaptive-mhz 185 --switch-cycles 64 --multicast-cycles 16
+    python -m scripts.analysis.analyze_rtl_budget --fixed-mhz 200 --adaptive-mhz 185 --switch-cycles 64 --multicast-cycles 16
 
 Run the checks for a prototype with only serial operand service and no reuse
 or multicast:
 
-    python analyze_rtl_budget.py --memory-policy cold --fixed-mhz 200 --adaptive-mhz 185
+    python -m scripts.analysis.analyze_rtl_budget --memory-policy cold --fixed-mhz 200 --adaptive-mhz 185
 
 The program writes CSV to standard output, or to a path passed with
 `--output`. Use `--planning-ms` for extra adaptive host time charged once per
@@ -32,7 +32,7 @@ it reports the allowable clock loss. For example, a ratio of 0.90 gives a
 
 ## Sensitivity before the RTL results
 
-Run `python analyze_rtl_budget.py --sweep` to examine all three memory
+Run `python -m scripts.analysis.analyze_rtl_budget --sweep` to examine all three memory
 scenarios. At 32 backing and 128 on-chip words per cycle, the maximum clock
 loss at break-even is:
 

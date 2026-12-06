@@ -7,8 +7,9 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter, perf_counter_ns
 
-from benchmark_memory import POLICIES, SWITCH, profile
-from benchmark_scheduler import write_csv
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_memory import POLICIES, SWITCH, profile
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic import Gemm
 from systolic.fabric import ceildiv, measured_wave
 from systolic.fast_scheduler import optimal_plans_fast
@@ -251,8 +252,8 @@ def main():
     write_csv(args.output / "comparison.csv", summaries)
     write_csv(args.output / "requests.csv", timing_steps)
     write_csv(args.output / "profiling.csv", profiling)
-    root = Path(__file__).resolve().parent
-    sources = ("benchmark_replay.py", "benchmark_memory.py", "systolic/model.py",
+    root = REPO_ROOT
+    sources = ("scripts/benchmarks/benchmark_replay.py", "scripts/benchmarks/benchmark_memory.py", "systolic/model.py",
                "systolic/fabric.py", "systolic/memory.py", "systolic/fast_scheduler.py",
                "systolic/scheduler.py")
     manifest = dict(clock_mhz=CLOCK_MHZ, switch_cycles=SWITCH, model=SETTINGS, memory_scenarios=SCENARIOS,

@@ -1,8 +1,8 @@
 """Verify the CNN trace and learned-mapping experiment invariants."""
-from pathlib import Path
 import unittest
 
-from benchmark_learned import execution_cost, shortlist, training_data
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_learned import execution_cost, shortlist, training_data
 from systolic import Gemm
 from systolic.cnn import resnet50_layers
 from systolic.learned_cost import CyclePredictor
@@ -36,7 +36,7 @@ class CnnMappingTests(unittest.TestCase):
 
     def test_held_out_shapes_and_shortlist(self):
         held_out = {layer.shape for batch in (1, 8) for layer in resnet50_layers(batch)}
-        training, _ = training_data(Path(__file__).resolve().parent, held_out)
+        training, _ = training_data(REPO_ROOT, held_out)
         self.assertTrue(training)
         self.assertFalse({row[0] for row in training} & held_out)
         options = {"combined": 100, "split_rows": 90, "split_four": 80}

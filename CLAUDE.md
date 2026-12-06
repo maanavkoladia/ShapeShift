@@ -12,14 +12,15 @@ can run as one array or as 2/4 smaller cores, chosen per GEMM, to cut total cycl
   characterization studies. `systolic/model.py` is the **source of truth**. Read
   `docs/architecture.md` before interpreting any number: K maps to physical rows,
   N to columns, and M streams through time in waves of at most `wave_rows`.
-- **Phase 2 software** (repo root plus `systolic/`):
+- **Phase 2 software** (`systolic/` and `scripts/`):
   - partitionable fabric (`fabric.py`) and memory model (`memory.py`)
   - DP and fast schedulers (`scheduler.py`, `fast_scheduler.py`)
   - learned and heuristic costs (`learned_cost.py`, `mapper.py`)
   - planning gate (`budget_planner.py`) and RTL cycle estimator (`rtl_cost.py`)
 
-  Each study has a `benchmark_*.py` and a `verify_*.py` script, and writes to a
-  `results_*/` directory. The narrative for each study is in `docs/*.md`.
+  Benchmark entry points live in `scripts/benchmarks/`, with analysis in
+  `scripts/analysis/` and verification in `scripts/checks/`. Each study
+  writes to a `results_*/` directory. The narrative is in `docs/*.md`.
 - **RTL** (`rtl/`): a 64-PE SystemVerilog fabric (four 4×4 blocks), plus a fixed
   8×8 baseline built from the same source. Both are checked every clock against
   `systolic/model.py` in Verilator. `rtl/study/` holds the multicast, port-sweep and
@@ -58,8 +59,8 @@ can run as one array or as 2/4 smaller cores, chosen per GEMM, to cut total cycl
 ## Commands
 
 ```bash
-python3 verify_model.py                                # focused model audit
-python3 simulate.py --m 128 --k 64 --n 64             # single GEMM, default 64x64
+python3 -m scripts.checks.verify_model                                # focused model audit
+python3 -m scripts.cli.simulate --m 128 --k 64 --n 64             # single GEMM, default 64x64
 .venv/bin/python experiments/run_gemm_sweep.py        # prior 64x64 study (don't rerun)
 ```
 
@@ -107,8 +108,8 @@ Run every step from the repo root with `.venv/bin/python`, in this order:
 ## Phase 2 software and RTL commands
 
 ```bash
-python -B analyze_next_steps.py --verify   # 41 unit tests + model audit (~2 s); see results_next_steps/verification.txt
-python -B benchmark_<study>.py             # fabric, scheduler, cnn, learned, generalization, memory, replay,
+python -B -m scripts.analysis.analyze_next_steps --verify   # 41 unit tests + model audit (~2 s); see results_next_steps/verification.txt
+python -B -m scripts.benchmarks.benchmark_<study>             # fabric, scheduler, cnn, learned, generalization, memory, replay,
                                            # partitions, small_models, performance, next_steps
 python3 rtl/run_regression.py              # needs Verilator 5 (--timing) + C++20; rtl/scripts/fetch_tools.sh on Ubuntu
 python3 rtl/study/run_study.py             # RTL port sweep + replay (~1 min); writes rtl/study/results/

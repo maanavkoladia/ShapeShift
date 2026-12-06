@@ -106,10 +106,10 @@ profiles for matched budgets within each size and recomputed each of the
 
 ## Reproduce
 
-    python benchmark_partitions.py
-    python analyze_partitions.py
-    python -m unittest -v verify_partitions verify_replay verify_memory verify_performance verify_generalization verify_cnn_mapping verify_scheduler verify_fabric
-    python verify_model.py
+    python -m scripts.benchmarks.benchmark_partitions
+    python -m scripts.analysis.analyze_partitions
+    python -m unittest -v scripts.checks.verify_partitions scripts.checks.verify_replay scripts.checks.verify_memory scripts.checks.verify_performance scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
+    python -m scripts.checks.verify_model
 
 - [Fine-grid comparison](../results_partitions/fine_comparison.csv) includes
   wave tuning, mode choices, profile counts, and planning medians.

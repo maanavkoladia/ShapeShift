@@ -6,7 +6,8 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from benchmark_scheduler import write_csv
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic.cnn import resnet50_layers
 from systolic.fabric import Fabric, FabricConfig
 from systolic.scheduler import POLICIES, SequenceScheduler
@@ -63,9 +64,9 @@ def benchmark(output):
                     profiles=len(profiles), comparisons=len(comparisons), traces=len(traces),
                     profiling=profiling,
                     runtime_seconds=round(perf_counter() - started, 2),
-                    source_sha256={name: sha256((Path(__file__).resolve().parent / name).read_text(
+                    source_sha256={name: sha256((REPO_ROOT / name).read_text(
                         encoding="utf-8").encode()).hexdigest()
-                        for name in ("benchmark_cnn.py", "systolic/cnn.py", "systolic/model.py",
+                        for name in ("scripts/benchmarks/benchmark_cnn.py", "systolic/cnn.py", "systolic/model.py",
                                      "systolic/fabric.py", "systolic/scheduler.py")})
     (output / "cnn_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {len(profiles)} profiles and {len(comparisons)} comparisons in "

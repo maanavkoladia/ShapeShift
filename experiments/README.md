@@ -29,7 +29,7 @@ is applied to the summed original MAC and cycle counters.
 
 Before each run, seven uncached full GEMMs validate equivalence of all counters,
 both utilization definitions, and all 4096 PE counts. The numeric audit remains
-available separately as `python verify_model.py`. `--direct` bypasses memoization
+available separately as `python -m scripts.checks.verify_model`. `--direct` bypasses memoization
 and runs all full GEMMs through the original model (much slower).
 
 The adapter is valid only for this model's independent, serial, shape-only waves.

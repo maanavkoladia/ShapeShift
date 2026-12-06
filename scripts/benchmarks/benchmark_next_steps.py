@@ -15,15 +15,16 @@ from random import Random
 from statistics import median
 from time import perf_counter, perf_counter_ns
 
-from benchmark_generalization import decoder_layers, heuristic_score, vgg16_layers
-from benchmark_learned import execution_cost
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_generalization import decoder_layers, heuristic_score, vgg16_layers
+from scripts.benchmarks.benchmark_learned import execution_cost
 from systolic.budget_planner import BudgetPlanner, PreparedRequest, path_cycles, quick_path
 from systolic.fabric import Fabric, FabricConfig, measured_wave
 from systolic.fast_scheduler import optimal_plans_fast
 from systolic.learned_cost import CyclePredictor
 from systolic.rtl_cost import GEOMETRIES, Options, estimate, rounds
 
-ROOT = Path(__file__).resolve().parent
+ROOT = REPO_ROOT
 MODES = dict(combined="combined", row="split_rows", col="split_cols", four="split_four", fixed="combined")
 SEQUENCES = {
     "mixed": [(16,8,8),(16,8,2),(16,2,8),(13,5,7),(8,4,8)],
@@ -285,9 +286,9 @@ def main():
     print("Testing matched accumulation and prefetch designs",flush=True)
     hardware=hardware_experiments(args.output)
     planning=None if args.skip_planning else planning_experiments(args.output)
-    sources=("benchmark_next_steps.py","systolic/rtl_cost.py","systolic/budget_planner.py",
+    sources=("scripts/benchmarks/benchmark_next_steps.py","systolic/rtl_cost.py","systolic/budget_planner.py",
              "systolic/model.py","systolic/fabric.py","systolic/fast_scheduler.py",
-             "systolic/learned_cost.py","benchmark_generalization.py","benchmark_learned.py")
+             "systolic/learned_cost.py","scripts/benchmarks/benchmark_generalization.py","scripts/benchmarks/benchmark_learned.py")
     manifest=dict(inputs=inputs,validation=validation,hardware=hardware,planning=planning,
                   runtime_seconds=perf_counter()-started,
                   sources={s:sha256((ROOT/s).read_text(encoding="utf-8").encode()).hexdigest() for s in sources})

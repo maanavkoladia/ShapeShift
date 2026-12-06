@@ -98,9 +98,9 @@ Its frequency and area should be reported at the prototype's array size.
 
 ## Reproduce
 
-    python benchmark_replay.py
-    python -m unittest -v verify_replay verify_memory verify_performance verify_generalization verify_cnn_mapping verify_scheduler verify_fabric
-    python verify_model.py
+    python -m scripts.benchmarks.benchmark_replay
+    python -m unittest -v scripts.checks.verify_replay scripts.checks.verify_memory scripts.checks.verify_performance scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
+    python -m scripts.checks.verify_model
 
 [Comparison](../results_replay/comparison.csv) reports cycle and planning
 totals for each replay. [Request trace](../results_replay/requests.csv) records

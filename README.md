@@ -114,13 +114,13 @@ The loop order is **N tile → M wave → K tile**, and execution is strictly se
 Weights are reloaded for every wave. There is no shadow weight bank, no overlap between waves, and no
 early exit for short K tiles. For reference, the architecture document derives the wave duration
 independently as `m + 2R + n − 2` clocks. The simulator does not use this formula, and
-`verify_model.py` checks the simulator against it.
+`scripts/checks/verify_model.py` checks the simulator against it.
 
 ### Running a single GEMM
 
 ```bash
-python3 simulate.py --m 128 --k 64 --n 64 --output results/example.json
-python3 simulate.py --m 3 --k 5 --n 3 --rows 2 --cols 2 --wave-rows 2 \
+python3 -m scripts.cli.simulate --m 128 --k 64 --n 64 --output results/example.json
+python3 -m scripts.cli.simulate --m 3 --k 5 --n 3 --rows 2 --cols 2 --wave-rows 2 \
     --trace results/cycles.jsonl --detailed-trace --output results/small.json
 ```
 
@@ -144,11 +144,11 @@ print(result["summary"])
 
 With matrices, the model computes exact integer results. Without them, it runs **shape-only** mode:
 identical token movement and timing with dummy payloads. Both modes produce the same timing, which
-`verify_model.py` checks.
+`scripts/checks/verify_model.py` checks.
 
 ### Audit
 
-`python3 verify_model.py` runs a focused correctness audit: exact numeric outputs, an independent
+`python3 -m scripts.checks.verify_model` runs a focused correctness audit: exact numeric outputs, an independent
 timing derivation, per-cycle legal MAC locations, per-PE counts, and token invariants on degenerate
 and rectangular arrays. The captured result is in `docs/verification.txt`.
 
@@ -319,7 +319,7 @@ Unused rows map to K, unused columns to N, and preload plus fill/drain to M (str
 | Direct traces | 7 traced cases: direct counters and per-PE maps vs. cached; trace length = cycles | 7/7 pass |
 | Prior 64×64 cross-check (read-only) | 28 shapes shared with `results/gemm_utilization_64x64.csv`; all 9 integer counters | 0 mismatches |
 | Hashes | simulator SHA-256 and every CSV SHA-256 match `manifest.json` | pass |
-| Model audit | `verify_model.py` (numeric outputs, timing, MAC locations) | pass |
+| Model audit | `scripts/checks/verify_model.py` (numeric outputs, timing, MAC locations) | pass |
 
 ### 3.6 Results
 
@@ -547,37 +547,20 @@ curl -sSfL https://bootstrap.pypa.io/get-pip.py | .venv/bin/python
 | [presentation/archive/](presentation/archive/) | Earlier deck exports and standalone diagram drafts |
 | [docs/course/](docs/course/) | Original proposal, phase-one update, and course report template |
 | [systolic/](systolic/) | Reference simulator, partitionable fabric model, scheduler, and cost models |
+| [scripts/](scripts/) | CLI, benchmark, analysis, and verification entry points |
 | [rtl/](rtl/) | SystemVerilog prototype, model-checked testbench, and RTL experiments |
 | [experiments/](experiments/), `results/`, and `results_*/` | Study code, saved measurements, and manifests |
 
-The root-level simulation, benchmark, analysis, and verification commands keep their existing paths because the study scripts and saved manifests reference them.
+Run Python tools as modules from the repository root:
 
+```bash
+python -m scripts.cli.simulate --m 128 --k 64 --n 64
+python -m scripts.cli.schedule_model --phase decode --context 128 --policy optimal
+python -m unittest discover -s scripts/checks -p "verify_*.py"
+python -m scripts.checks.verify_model
 ```
-systolic/model.py            simulator (source of truth; do not modify)
-simulate.py                  single-GEMM CLI with streaming traces
-verify_model.py              focused model audit
-docs/architecture.md         hardware contract, timing derivation, limits, sources
-docs/verification.txt        captured audit output
-experiments/*.py             Phase 1 64x64 harness (frozen)
-results/                     Phase 1 64x64 results (frozen)
-experiments/study128/        128x128 study: configs, workloads, waves, run_study, traces,
-                             validate, analyze, plots
-results_study128/            128x128 study outputs
-systolic/fabric.py           Phase 2 scheduling, parallel timing, and numeric output assembly
-systolic/mapper.py           calibration-based mode selection
-simulate_fabric.py           inspect or select a single GEMM plan
-verify_fabric.py             Phase 2 correctness and timing checks
-benchmark_fabric.py          matched-resource benchmark and held-out evaluation
-results_fabric/              per-plan measurements and comparison results
-docs/fabric.md               Phase 2 design and work log
-systolic/scheduler.py        offline sequence scheduling with persistent partition state
-schedule_model.py           schedule an ordered GEMM list or illustrative Transformer
-verify_scheduler.py         exhaustive-search and schedule-accounting checks
-benchmark_scheduler.py      prefill and decode sensitivity sweep
-results_scheduler/          schedule comparisons, profiles, and reference traces
-docs/scheduler.md           scheduler design, evaluation, and work log
-CLAUDE.md                    rules and commands for agents and contributors
-```
+
+See [the script index](scripts/README.md) for benchmark and analysis commands. The published datasets and their manifests retain the paths and source hashes recorded at measurement time.
 
 ### Sources
 

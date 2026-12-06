@@ -2,7 +2,7 @@
 from random import Random
 import unittest
 
-from benchmark_replay import Catalog, Request, replay, request_layers, run_suite
+from scripts.benchmarks.benchmark_replay import Catalog, Request, replay, request_layers, run_suite
 from systolic import Gemm
 from systolic.fabric import FabricConfig
 from systolic.memory import MemoryConfig, MemoryFabric

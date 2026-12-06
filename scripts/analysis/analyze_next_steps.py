@@ -11,7 +11,32 @@ from statistics import median
 import subprocess
 import sys
 
-ROOT=Path(__file__).resolve().parent
+from scripts import REPO_ROOT
+
+ROOT=REPO_ROOT
+HISTORICAL_REVISION = "a97f200bae6fdb691a3d17d68a03d33769d8284d"
+HISTORICAL_BENCHMARKS = {
+    "benchmark_next_steps.py",
+    "benchmark_generalization.py",
+    "benchmark_learned.py",
+}
+
+
+def source_digest(name):
+    """Hash a current source or the original file named by the saved study."""
+    if name in HISTORICAL_BENCHMARKS:
+        result = subprocess.run(
+            ["git", "show", f"{HISTORICAL_REVISION}:{name}"],
+            cwd=ROOT,
+            capture_output=True,
+        )
+        if result.returncode:
+            raise RuntimeError(
+                f"Historical benchmark {name} requires Git revision "
+                f"{HISTORICAL_REVISION}. Use a checkout with the project history."
+            )
+        return sha256(result.stdout.replace(b"\r\n", b"\n")).hexdigest()
+    return sha256((ROOT / name).read_text(encoding="utf-8").encode()).hexdigest()
 
 
 def read(path):
@@ -28,7 +53,7 @@ def analyze(out,verify):
     for name,record in manifest['inputs'].items():
         assert sha256((out/'inputs'/name).read_bytes()).hexdigest()==record['sha256'],name
     for name,digest in manifest['sources'].items():
-        assert sha256((ROOT/name).read_text(encoding='utf-8').encode()).hexdigest()==digest,name
+        assert source_digest(name) == digest, name
     assert manifest['sources']['systolic/model.py']=='3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373'
     validation=read(out/'rtl_validation.csv')
     assert len(validation)==1632 and all(int(r['error'])==0 for r in validation)
@@ -84,9 +109,10 @@ def analyze(out,verify):
                  profiling_crosscheck=len(profiles))
     tests=None
     if verify:
-        commands=[['-m','unittest','-v','verify_next_steps','verify_partitions','verify_replay','verify_memory',
-                   'verify_performance','verify_generalization','verify_cnn_mapping','verify_scheduler','verify_fabric'],
-                  ['verify_model.py']]
+        commands = [
+            ["-m", "unittest", "discover", "-s", "scripts/checks", "-p", "verify_*.py", "-v"],
+            ["-m", "scripts.checks.verify_model"],
+        ]
         logs=[]
         for command in commands:
             result=subprocess.run([sys.executable,'-B',*command],cwd=ROOT,capture_output=True,text=True)
@@ -99,7 +125,7 @@ def analyze(out,verify):
                                       executable=sys.executable,platform=platform.platform(),processor=platform.processor())
     summary['artifact_sha256']={p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(out.glob('*.csv'))}
     summary['audit_sources']={name:sha256((ROOT/name).read_text(encoding='utf-8').encode()).hexdigest()
-                              for name in ('analyze_next_steps.py','schedule_prototype.py','verify_next_steps.py')}
+                              for name in ('scripts/analysis/analyze_next_steps.py','scripts/cli/schedule_prototype.py','scripts/checks/verify_next_steps.py')}
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
     lines=['# Follow-up results','',
            'All extension results are analytical 64-PE estimates. Planning uses the separate 128x128 frozen-predictor contract.',
@@ -119,7 +145,7 @@ def analyze(out,verify):
               'Full profiling is measured once from an empty wave cache for each workload; scenario totals replay that measured setup cost.',
               'Cache hits reuse an immutable prepared shape signature. Rebuilding a signature or changing dimensions requires new setup.',
               'The budget gate uses a fixed 60-second profiling allowance and a 5% heuristic uncertainty allowance; neither guarantees a profitable decision.','',
-              tests or 'Run analyze_next_steps.py --verify to record regression evidence.','']
+              tests or 'Run python -m scripts.analysis.analyze_next_steps --verify to record regression evidence.','']
     (out/'analysis.md').write_text('\n'.join(lines),encoding='utf-8')
     print(json.dumps({k:v for k,v in summary.items() if k not in ('planning_one_use_1GHz','audit_sources')},indent=2))
 

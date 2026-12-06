@@ -2,9 +2,9 @@
 import argparse
 from pathlib import Path
 
-from benchmark_learned import dimensions, execution_cost, read_csv
-from benchmark_partitions import MEMORY_CASES, candidates, fine_workloads
-from benchmark_scheduler import write_csv
+from scripts.benchmarks.benchmark_learned import dimensions, execution_cost, read_csv
+from scripts.benchmarks.benchmark_partitions import MEMORY_CASES, candidates, fine_workloads
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic.fast_scheduler import optimal_plans_fast
 from systolic.scheduler import geometry
 

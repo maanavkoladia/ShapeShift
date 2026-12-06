@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 
+from scripts import REPO_ROOT
 from systolic.fabric import Fabric, FabricConfig
 from systolic.scheduler import POLICIES, SequenceScheduler, transformer_layers
 
@@ -66,9 +67,9 @@ def main():
     write_csv(args.output / "comparison.csv", comparisons)
     write_csv(args.output / "reference_schedules.csv", reference_steps)
     write_csv(args.output / "profiles.csv", profiles)
-    root = Path(__file__).resolve().parent
+    root = REPO_ROOT
     sources = ("systolic/model.py", "systolic/fabric.py", "systolic/scheduler.py",
-               "benchmark_scheduler.py")
+               "scripts/benchmarks/benchmark_scheduler.py")
     manifest = dict(model=MODEL, fabric=asdict(FabricConfig()), io_rates=IO_RATES,
                     switch_cycles=SWITCH_CYCLES, comparisons=len(comparisons),
                     reference_steps=len(reference_steps), profiles=len(profiles),

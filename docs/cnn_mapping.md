@@ -78,10 +78,10 @@ tests, and seven fixed-model audit cases passed.
 
 ## Reproduce and inspect
 
-    python benchmark_cnn.py
-    python benchmark_learned.py
-    python -m unittest -v verify_cnn_mapping verify_scheduler verify_fabric
-    python verify_model.py
+    python -m scripts.benchmarks.benchmark_cnn
+    python -m scripts.benchmarks.benchmark_learned
+    python -m unittest -v scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
+    python -m scripts.checks.verify_model
 
 - [CNN comparisons](../results_cnn_mapping/cnn_comparison.csv) and
   [reference schedules](../results_cnn_mapping/cnn_schedules.csv) contain

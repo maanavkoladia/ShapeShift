@@ -8,8 +8,9 @@ from pathlib import Path
 from statistics import fmean
 from time import perf_counter
 
-from benchmark_cnn import BATCHES, IO_RATES, SWITCH_COSTS
-from benchmark_scheduler import write_csv
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_cnn import BATCHES, IO_RATES, SWITCH_COSTS
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic import Gemm
 from systolic.cnn import resnet50_layers
 from systolic.fabric import Fabric, FabricConfig, measured_wave
@@ -92,7 +93,7 @@ def profile_shortlist(workloads, model, profiled):
 
 
 def benchmark(cnn_output, output):
-    root = Path(__file__).resolve().parent
+    root = REPO_ROOT
     workloads = {batch: tuple(resnet50_layers(batch)) for batch in BATCHES}
     excluded_shapes = {layer.shape for layers in workloads.values() for layer in layers}
     training, source_paths = training_data(root, excluded_shapes)
@@ -159,7 +160,7 @@ def benchmark(cnn_output, output):
                     shortlist_timing=timing,
                     source_sha256_normalized_lf={name: sha256((root / name).read_text(
                         encoding="utf-8").encode()).hexdigest()
-                        for name in ("benchmark_learned.py", "systolic/learned_cost.py",
+                        for name in ("scripts/benchmarks/benchmark_learned.py", "systolic/learned_cost.py",
                                      "systolic/scheduler.py", "systolic/mapper.py")},
                     input_sha256={str(path.relative_to(root)) if path.is_relative_to(root) else str(path):
                                   sha256(path.read_bytes()).hexdigest()

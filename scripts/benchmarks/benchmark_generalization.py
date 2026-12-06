@@ -6,9 +6,10 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from benchmark_cnn import IO_RATES, SWITCH_COSTS
-from benchmark_learned import execution_cost, shortlist, training_data
-from benchmark_scheduler import write_csv
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_cnn import IO_RATES, SWITCH_COSTS
+from scripts.benchmarks.benchmark_learned import execution_cost, shortlist, training_data
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic import Gemm
 from systolic.cnn import resnet50_layers
 from systolic.fabric import Fabric, FabricConfig, ceildiv, measured_wave
@@ -75,7 +76,7 @@ def timed_profiles(layers, candidate_plans, bandwidth):
 
 
 def benchmark(model_file, output):
-    root = Path(__file__).resolve().parent
+    root = REPO_ROOT
     frozen_bytes = model_file.read_bytes()
     model = CyclePredictor(**json.loads(frozen_bytes))
     workloads = {
@@ -158,7 +159,7 @@ def benchmark(model_file, output):
                     rows=dict(comparison=len(comparisons), timings=len(timings), profiles=len(profiles)),
                     source_sha256_normalized_lf={name: sha256((root / name).read_text(
                         encoding="utf-8").encode()).hexdigest()
-                        for name in ("benchmark_generalization.py", "benchmark_learned.py",
+                        for name in ("scripts/benchmarks/benchmark_generalization.py", "scripts/benchmarks/benchmark_learned.py",
                                      "systolic/learned_cost.py", "systolic/model.py",
                                      "systolic/fabric.py", "systolic/scheduler.py")})
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

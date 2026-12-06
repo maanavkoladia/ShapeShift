@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 
+from scripts import REPO_ROOT
 from systolic import Config, Gemm, Simulator
 from systolic.fabric import Fabric, FabricConfig
 from systolic.mapper import ModeMapper
@@ -132,8 +133,8 @@ def benchmark():
         comparisons.extend(rows)
         summaries[scenario] = {"config": asdict(config), **summarize(rows)}
 
-    root = Path(__file__).resolve().parent
-    sources = ("systolic/model.py", "systolic/fabric.py", "systolic/mapper.py", "benchmark_fabric.py")
+    root = REPO_ROOT
+    sources = ("systolic/model.py", "systolic/fabric.py", "systolic/mapper.py", "scripts/benchmarks/benchmark_fabric.py")
     report = {
         "numeric_validation": checked,
         "calibration_cases": len(CALIBRATION),

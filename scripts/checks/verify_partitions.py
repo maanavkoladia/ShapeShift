@@ -2,8 +2,8 @@
 from random import Random
 import unittest
 
-from benchmark_learned import execution_cost
-from benchmark_partitions import candidates
+from scripts.benchmarks.benchmark_learned import execution_cost
+from scripts.benchmarks.benchmark_partitions import candidates
 from systolic import Gemm
 from systolic.fabric import Fabric, FabricConfig
 from systolic.fast_scheduler import optimal_plans_fast

@@ -44,9 +44,9 @@ That directory is ignored by git.
 
 The runner does the following, and exits non-zero on any mismatch:
 
-1. Run `verify_model.py`.
+1. Run `scripts/checks/verify_model.py`.
 2. Run the handoff reference command
-   `simulate.py --m 3 --k 2 --n 5 --rows 8 --cols 8 --wave-rows 8 --detailed-trace --trace rtl/build/tail.jsonl`.
+   `python -m scripts.cli.simulate --m 3 --k 2 --n 5 --rows 8 --cols 8 --wave-rows 8 --detailed-trace --trace rtl/build/tail.jsonl`.
 3. For each design, generate vectors, build with Verilator, simulate, and run
    `check.py`.
 
@@ -261,7 +261,7 @@ the model:
   C element is final exactly once.
 - **Fixtures.** The handoff values (30/18/26/14, 22, 44/30/15, 256 MACs, 64
   finals) are asserted.
-- **Tail trace.** The combined tail trace also matches the `simulate.py`
+- **Tail trace.** The combined tail trace also matches the `scripts/cli/simulate.py`
   JSONL file.
 
 Stimulus opcodes (`tb/gen_vectors.py`, `OPCODES`) are:

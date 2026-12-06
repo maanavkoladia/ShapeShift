@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from benchmark_partitions import MEMORY_POLICIES, collect, compare, raw_rows
-from benchmark_scheduler import write_csv
+from scripts.benchmarks.benchmark_partitions import MEMORY_POLICIES, collect, compare, raw_rows
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic import Gemm
 from systolic.scheduler import Layer
 

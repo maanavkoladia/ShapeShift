@@ -3,10 +3,10 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-from benchmark_generalization import decoder_layers, vgg16_layers
-from benchmark_learned import dimensions, execution_cost, read_csv
-from benchmark_memory import SCENARIOS, SWITCH
-from benchmark_scheduler import write_csv
+from scripts.benchmarks.benchmark_generalization import decoder_layers, vgg16_layers
+from scripts.benchmarks.benchmark_learned import dimensions, execution_cost, read_csv
+from scripts.benchmarks.benchmark_memory import SCENARIOS, SWITCH
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic.cnn import resnet50_layers
 from systolic.fast_scheduler import optimal_plans_fast
 from systolic.scheduler import geometry

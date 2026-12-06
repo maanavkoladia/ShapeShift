@@ -1,9 +1,9 @@
 """Validate independent workload shapes and equal-budget profiling."""
 import json
-from pathlib import Path
 import unittest
 
-from benchmark_generalization import candidates, decoder_layers, timed_profiles, vgg16_layers
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_generalization import candidates, decoder_layers, timed_profiles, vgg16_layers
 from systolic import Gemm
 from systolic.fabric import Fabric, FabricConfig
 from systolic.learned_cost import CyclePredictor
@@ -29,7 +29,7 @@ class GeneralizationTests(unittest.TestCase):
         self.assertEqual(decode[1].shape, Gemm(1, 64, 256))
 
     def test_matched_shortlists_and_exact_profile(self):
-        root = Path(__file__).resolve().parent
+        root = REPO_ROOT
         model = CyclePredictor(**json.loads((root / "results_cnn_mapping/cycle_predictor.json").read_text()))
         shape = Gemm(3, 2, 2)
         layers = (Layer("test", shape),)

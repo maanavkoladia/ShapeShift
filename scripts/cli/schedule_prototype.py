@@ -2,7 +2,7 @@
 import argparse
 import json
 
-from benchmark_learned import execution_cost
+from scripts.benchmarks.benchmark_learned import execution_cost
 from systolic.fast_scheduler import optimal_plans_fast
 from systolic.rtl_cost import GEOMETRIES, Options, estimate
 

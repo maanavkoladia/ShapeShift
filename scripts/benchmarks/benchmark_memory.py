@@ -6,9 +6,10 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from benchmark_generalization import decoder_layers, vgg16_layers
-from benchmark_learned import execution_cost
-from benchmark_scheduler import write_csv
+from scripts import REPO_ROOT
+from scripts.benchmarks.benchmark_generalization import decoder_layers, vgg16_layers
+from scripts.benchmarks.benchmark_learned import execution_cost
+from scripts.benchmarks.benchmark_scheduler import write_csv
 from systolic.cnn import resnet50_layers
 from systolic.fast_scheduler import optimal_plans_fast
 from systolic.memory import MemoryConfig, MemoryFabric
@@ -108,9 +109,9 @@ def main():
             profiles.extend(measured)
     write_csv(args.output / "comparison.csv", comparisons)
     write_csv(args.output / "profiles.csv", profiles)
-    root = Path(__file__).resolve().parent
-    sources = ("benchmark_memory.py", "systolic/memory.py", "systolic/model.py",
-               "systolic/fabric.py", "systolic/fast_scheduler.py", "benchmark_generalization.py",
+    root = REPO_ROOT
+    sources = ("scripts/benchmarks/benchmark_memory.py", "systolic/memory.py", "systolic/model.py",
+               "systolic/fabric.py", "systolic/fast_scheduler.py", "scripts/benchmarks/benchmark_generalization.py",
                "systolic/cnn.py", "systolic/scheduler.py")
     manifest = dict(workloads={name: len(layers) for name, layers in workloads.items()},
                     switch_cycles=SWITCH, configs=configs,

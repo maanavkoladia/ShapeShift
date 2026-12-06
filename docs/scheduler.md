@@ -7,11 +7,11 @@ the [single-GEMM evaluation](fabric.md).
 
 ## Run the scheduler
 
-    python verify_scheduler.py -v
-    python benchmark_scheduler.py
-    python schedule_model.py --phase prefill --context 128 --io-words-per-cycle 128
-    python schedule_model.py --phase decode --context 128 --io-words-per-cycle 128 --policy optimal --steps
-    python schedule_model.py --workload layers.json --io-words-per-cycle 128 --switch-cycles 16
+    python -m scripts.checks.verify_scheduler -v
+    python -m scripts.benchmarks.benchmark_scheduler
+    python -m scripts.cli.schedule_model --phase prefill --context 128 --io-words-per-cycle 128
+    python -m scripts.cli.schedule_model --phase decode --context 128 --io-words-per-cycle 128 --policy optimal --steps
+    python -m scripts.cli.schedule_model --workload layers.json --io-words-per-cycle 128 --switch-cycles 16
 
 For a known model, supply a JSON array with the actual execution order and GEMM
 dimensions. Repeating an entry schedules another GEMM and reuses its profile.
@@ -74,7 +74,7 @@ fixed-array speed for these GEMMs.
 
 ## Verification and artifacts
 
-- [Scheduler tests](../verify_scheduler.py) compare with exhaustive search on
+- [Scheduler tests](../scripts/checks/verify_scheduler.py) compare with exhaustive search on
   80 short sequences and cover lookahead, changing K plans without switching
   geometry, profile reuse, cycle accounting, and workload dimensions.
 - [Comparison](../results_scheduler/comparison.csv) covers four policies,

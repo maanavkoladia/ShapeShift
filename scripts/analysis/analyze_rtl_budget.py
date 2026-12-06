@@ -5,9 +5,9 @@ from math import isfinite
 from pathlib import Path
 import sys
 
-from analyze_memory import model_workloads
-from benchmark_learned import dimensions, execution_cost, read_csv
-from benchmark_memory import POLICIES, SCENARIOS
+from scripts.analysis.analyze_memory import model_workloads
+from scripts.benchmarks.benchmark_learned import dimensions, execution_cost, read_csv
+from scripts.benchmarks.benchmark_memory import POLICIES, SCENARIOS
 from systolic.fast_scheduler import optimal_plans_fast
 from systolic.scheduler import geometry
 

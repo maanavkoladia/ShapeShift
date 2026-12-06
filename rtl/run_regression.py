@@ -96,8 +96,8 @@ def main():
     py = sys.executable
     BUILD.mkdir(exist_ok=True)
     if not args.skip_audit:
-        run([py, "verify_model.py"], cwd=ROOT)
-        run([py, "simulate.py", "--m", "3", "--k", "2", "--n", "5", "--rows", "8", "--cols", "8",
+        run([py, "-m", "scripts.checks.verify_model"], cwd=ROOT)
+        run([py, "-m", "scripts.cli.simulate", "--m", "3", "--k", "2", "--n", "5", "--rows", "8", "--cols", "8",
              "--wave-rows", "8", "--detailed-trace", "--trace", "rtl/build/tail.jsonl"],
             cwd=ROOT, stdout=subprocess.DEVNULL)
     exe, env = find_verilator()

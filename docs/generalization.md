@@ -67,10 +67,10 @@ budgets, exhaustive ordering, and frozen model and source hashes.
 
 ## Reproduce
 
-    python benchmark_generalization.py
-    powershell -File plot_generalization.ps1
-    python -m unittest -v verify_generalization verify_cnn_mapping verify_scheduler verify_fabric
-    python verify_model.py
+    python -m scripts.benchmarks.benchmark_generalization
+    powershell -File scripts/analysis/plot_generalization.ps1
+    python -m unittest -v scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
+    python -m scripts.checks.verify_model
 
 [Comparison CSV](../results_generalization/comparison.csv) contains the
 bandwidth and switching-cost sweep. The [cold timings](../results_generalization/timings.csv),

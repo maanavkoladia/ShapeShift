@@ -59,7 +59,7 @@ workloads and memory models, so report each relative to its own baseline.
 
 ## Reproduce
 
-    python benchmark_small_models.py
+    python -m scripts.benchmarks.benchmark_small_models
 
 [Comparison](../results_small_models/comparison.csv),
 [derived GEMM shapes](../results_small_models/workloads.csv), and

@@ -83,10 +83,10 @@ conservation, service-cycle accounting, and the tuned-policy bounds.
 
 ## Reproduce and inspect
 
-    python benchmark_memory.py
-    python analyze_memory.py
-    python -m unittest -v verify_memory verify_performance verify_generalization verify_cnn_mapping verify_scheduler verify_fabric
-    python verify_model.py
+    python -m scripts.benchmarks.benchmark_memory
+    python -m scripts.analysis.analyze_memory
+    python -m unittest -v scripts.checks.verify_memory scripts.checks.verify_performance scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
+    python -m scripts.checks.verify_model
 
 - [Matched comparisons](../results_memory/comparison.csv) report cycles,
   compute, waits, output service, backing and on-chip words, reuse, and overlap.
