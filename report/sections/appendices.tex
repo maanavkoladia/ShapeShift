@@ -4,41 +4,16 @@
 
 \textbf{Utilization.} \(U=MKN/(RCT)\) counts all physical PEs and modeled cycles, including preload. The aggregate is total MACs divided by total PE-cycles. The operand counters record transfers at the array boundary. The separate memory model accounts for backing traffic.
 
-\textbf{Buffers and tiling.} A geometry with \(g\) cores of \(r\times c\) and aggregate A/output budgets \(A_b,O_b\) has wave cap \(w=\min(\lfloor A_b/(gr)\rfloor,\lfloor O_b/(gc)\rfloor)\). With 16,384 words each, that is 128 rows combined and 64 for the split modes. A plan with \(s\) \(K\) shards runs \(g/s\) output tiles at once and charges \((s-1)mn\) cross-core adds per \(m\times n\) tile, at 128 adds per cycle by default. The memory model adds a backing link, an on-chip link, a per-batch latency \(L\) (service \(L+\lceil x/B\rceil\) for \(x\) words), a word-bounded LRU cache for B, optional double buffering, and multicast. It omits SRAM bank conflicts and burst coalescing (\file{systolic/memory.py}).
+\textbf{Buffers and tiling.} A geometry with \(g\) cores of \(r\times c\) and aggregate A/output budgets \(A_b,O_b\) has wave cap \(w=\min(\lfloor A_b/(gr)\rfloor,\lfloor O_b/(gc)\rfloor)\). With 16,384 words each, that is 128 rows combined and 64 for the split modes. A plan with \(s\) \(K\) shards runs \(g/s\) output tiles at once and charges \((s-1)mn\) cross-core adds per \(m\times n\) tile, at 128 adds per cycle by default. The memory model adds a backing link, an on-chip link, a per-batch latency \(L\) (service \(L+\lceil x/B\rceil\) for \(x\) words), a word-bounded LRU cache for B, optional double buffering, and multicast. It omits SRAM bank conflicts and burst coalescing.
 
 \textbf{Scheduling.} With plan cost \(c_i(p)\), geometry \(g(p)\) and switch cost \(S\),
 \[D_i(p)=c_i(p)+\min_q\bigl(D_{i-1}(q)+S\,[g(q)\ne g(p)]\bigr),\]
-starting from combined mode. Ties go to the path with fewer switches. Keeping only the cheapest plan per geometry at each step preserves optimality, because switch cost depends only on geometry. The result is optimal for the given cost table and order; it does not consider reordering GEMMs. The MLP has 16 ReLU units and is trained on 584 plan profiles with ResNet shapes held out (11 features, seed 42, 90 epochs). The shortlist profiles combined mode plus the two top-ranked plans (\file{systolic/scheduler.py}, \file{fast_scheduler.py}, \file{learned_cost.py}).
+starting from combined mode. Ties go to the path with fewer switches. Keeping only the cheapest plan per geometry at each step preserves optimality, because switch cost depends only on geometry. The result is optimal for the given cost table and order; it does not consider reordering GEMMs. The MLP has 16 ReLU units and is trained on 584 plan profiles with ResNet shapes held out (11 features, seed 42, 90 epochs). The shortlist profiles combined mode plus the two top-ranked plans.
 
-\textbf{RTL contract.} \file{rtl/src/ss_fabric.sv} joins four \(4\times4\) blocks. Mode muxes select, at each cut, between neighbor data and fresh injection. Storage is 128\,B for A and 64\,B for B in both designs. A 187-bit command carries per-core tile extents, offsets and a last-\(K\) bit. An idle mode switch takes 1 cycle; a busy one waits for the old job's outputs to drain. The result port carries 16 lanes per beat, and the test sink accepts a beat only when its 16-word token bucket covers every valid lane. Full interface: \file{rtl/README.md}.
+\textbf{RTL contract.} The RTL fabric joins four \(4\times4\) blocks. Mode muxes select, at each cut, between neighbor data and fresh injection. Storage is 128\,B for A and 64\,B for B in both designs. A 187-bit command carries per-core tile extents, offsets and a last-\(K\) bit. An idle mode switch takes 1 cycle; a busy one waits for the old job's outputs to drain. The result port carries 16 lanes per beat, and the test sink accepts a beat only when its 16-word token bucket covers every valid lane.
 
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    >=latex, every node/.style={font=\small},
-    logic/.style={draw=black!65,align=center,text width=27mm,minimum height=8mm,inner sep=2pt},
-    mux/.style={logic,draw=ReportOrange,fill=ReportOrange!12,text width=22mm}
-]
-\node[logic] (west) at (0,0) {Left block output};
-\node[logic] (a) at (3.4,0) {Local activation};
-\node[mux] (col) at (1.7,-1.02) {Column mux};
-\node[logic] (right) at (1.7,-2.10) {Right block input};
-\draw[->] (west.south) -- (col.north west);
-\draw[->] (a.south) -- (col.north east);
-\draw[->] (col) -- (right);
-\node[logic] (north) at (7.0,0) {Upper block output};
-\node[logic] (b) at (10.4,0) {Local weight and zero sum};
-\node[mux] (row) at (8.7,-1.02) {Row mux};
-\node[logic] (lower) at (8.7,-2.10) {Lower block input};
-\draw[->] (north.south) -- (row.north west);
-\draw[->] (b.south) -- (row.north east);
-\draw[->] (row) -- (lower);
-\end{tikzpicture}
-\caption{RTL routing at the two configurable boundaries. Joined blocks forward their neighbor's registered stream. A split selects the local operand path and, at the row boundary, starts a new partial sum. The result port reads row 7 and also row 3 when the rows are split. A pending result can stall the shared step signal. Source: \file{rtl/src/ss_fabric.sv}.}
-\label{fig:rtlboundary}
-\end{figure}
 
-\section{Workloads and Configurations}
+\section{Workloads, Configurations and Environments}
 \label{app:workloads}
 \begin{longtable}{@{}p{.22\linewidth}p{.73\linewidth}@{}}
 \toprule Study & Workload and configuration \\ \midrule
@@ -51,10 +26,20 @@ Decoders & Illustrative 12 blocks: hidden 768, context 128, 336 GEMMs (initial);
 64-PE RTL & Port sweep: \((8,4,8),(16,8,8),(16,8,2),(16,2,8)\) $\times$ 6 operand $\times$ 5 result rates $\times$ 8 variants. Replay: mixed, decode-like, prefill-like and alternating sequences at (2,8), (8,8), (1,2) words/cycle. \\
 \bottomrule
 \end{longtable}
+\textbf{Measurement environments.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}P{.20\linewidth}P{.36\linewidth}Y@{}}
+\toprule Experiment & Environment and sampling & Measurement boundary \\ \midrule
+Fixed and adaptive cycle models & Python; $64\times64$ sweep on Windows (8 workers), $128\times128$ on Linux x86-64 (4 workers). Deterministic, so one run per case. & Model clocks, MACs and words. Later models add I/O, reductions and mode switches. \\
+RTL prototype & Verilator 5.020, g++ 13, Ubuntu 24.04. One deterministic simulation per case, each checked against the model. & First operand write through last accepted result: loading, accept, compute, output stalls. \\
+Host planning & Windows, Intel Family 6 Model 186, CPython 3.11.7. Median of 31 interleaved samples after 3 warm-up rounds. & Planning time plus simulated cycles at an assumed 1\,GHz. Fixed has zero planning time. \\
+\bottomrule
+\end{tabularx}
+\end{center}
 Softmax, normalization, optimizer and framework costs are excluded. FlexSA \cite{flexsa} studies a related flexible array for pruned CNN training. Its workloads and baselines differ from ours, so we do not compare ratios directly.
 
 \section{Verification Cases}
 \label{app:checks}
-\textbf{RTL fixtures}, from \file{rtl/RESULTS.md}: $(8,4,8)$ takes 30, 18, 26 and 14 enabled clocks in combined, row, column and four-way modes, and all four produce the same 256 MACs and 64 outputs. The tail case $(3,2,5)$ emits 15 outputs in 22 clocks and matches the model's per-clock trace. Multi-$K$ $(3,9,5)$ emits 30 partials, 15 of them final, in 44 clocks. Mode switches issued with a job in flight drained in 29 and 21 cycles. The ten injected faults were: ready ignored, row-split sums not restarted, LOAD one clock long, mode accepted while busy, reversed weights, column mux removed, \texttt{out\_taken} disabled, wrong coordinate, final flag forced, and multicast skipping bank 2. The checker caught every one and passed the unmodified design.
+\textbf{RTL fixtures.} $(8,4,8)$ takes 30, 18, 26 and 14 enabled clocks in combined, row, column and four-way modes, and all four produce the same 256 MACs and 64 outputs. The tail case $(3,2,5)$ emits 15 outputs in 22 clocks and matches the model's per-clock trace. Multi-$K$ $(3,9,5)$ emits 30 partials, 15 of them final, in 44 clocks. Mode switches issued with a job in flight drained in 29 and 21 cycles. The ten injected faults were: ready ignored, row-split sums not restarted, LOAD one clock long, mode accepted while busy, reversed weights, column mux removed, \texttt{out\_taken} disabled, wrong coordinate, final flag forced, and multicast skipping bank 2. The checker caught every one and passed the unmodified design.
 
-\textbf{Limits.} Cycle results are deterministic, so we report sensitivity to workload and parameters rather than run-to-run variance. Host timings were measured on one Windows machine. The miniature RTL shows functional behavior and cycle accounting; a $128\times128$ implementation could have different critical paths.
+\textbf{Limits.} Cycle results are deterministic, so we report sensitivity to workload and parameters rather than run-to-run variance. Host timings were measured on one Windows machine. The 64-PE RTL demonstrates functional behavior and cycle accounting; the $128\times128$ results come from the software model.

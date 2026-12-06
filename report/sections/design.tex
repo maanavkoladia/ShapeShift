@@ -1,3 +1,36 @@
+\subsection{Weight-Stationary Dataflow}
+For \(C[M,N]=A[M,K]\,B[K,N]\), the array maps \(K\) to physical rows and \(N\) to physical columns. Each PE holds one element of \(B\). Rows of \(A\) stream in from the left in waves of up to \(w\) rows. Activations move right, partial sums move down, and each PE does one multiply-accumulate (MAC) per cycle when it has valid operands.
+
+A wave of \(m\) rows on a core with \(R\) rows and \(n\) active columns takes \(m+2R+n-2\) cycles. That includes \(R\) cycles to preload the weights. We report utilization as \(MKN/(RCT)\): useful MACs divided by every PE in the \(R\times C\) array over all \(T\) cycles, preload included. Appendix~\ref{app:design} derives the timing.
+
+\subsection{Phase 1: Profiling a Fixed Array}
+\label{sec:phase1}
+Before designing anything new, we measured where a fixed array loses time. A register-level Python model simulated every GEMM cycle by cycle and counted, for each PE and each cycle, whether it did useful work. We profiled 50,071 GEMMs on a $64\times64$ array and 66,628 on a $128\times128$ array, including kernels with the layer shapes of ResNet-50, BERT, ViT and LLaMA (labeled illustrative because they come from published layer sizes, not traces).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.92\linewidth]{figures/kernels.png}
+\caption{Where the PE-cycles go on a fixed $128\times128$ array (wave cap 128) for illustrative DNN kernels, labeled $(M,K,N)$. Bars split every PE-cycle into useful MACs, weight preload, rows unused because $K$ is small, columns unused because $N$ is small, and pipeline fill and drain. The right column is the overall utilization.}
+\label{fig:kernels}
+\end{figure}
+
+Three findings shaped the rest of the project:
+\begin{itemize}
+\item \textbf{Utilization is low even for well-shaped kernels.} Over the whole $64\times64$ sweep, mean utilization was 16.08\% and the best case was 40.25\%. On $128\times128$, a perfectly aligned $(128,128,128)$ GEMM reaches only 25.10\%: its 510 cycles are 128 of weight preload plus 382 of execution (Figure~\ref{fig:kernels}). The 18 illustrative DNN kernels averaged 16.48\%.
+\item \textbf{Small $K$ or $N$ leaves whole rows or columns idle.} BERT attention scores have $K=64$, so half the rows never multiply. The ResNet-50 stem wastes both rows and columns. Single-token kernels such as a LLaMA-7B projection reach 0.26\%, because one row of $A$ cannot amortize the weight preload.
+\item \textbf{One extra row, column or reduction step can cost a whole wave.} On $128\times128$, raising $M$ from 128 to 129 increases latency from 510 to 893 cycles and drops utilization from 25.10\% to 14.45\%. Raising $K$ from 128 to 129 doubles latency to 1,020 cycles (Figure~\ref{fig:grid}). On $64\times64$, going from $N=64$ to 65 at $M=128$, $K=64$ drops utilization from 40.25\% to 22.69\%.
+\end{itemize}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.8\linewidth]{figures/baseline.png}
+\caption{Fixed $128\times128$ model at $K=128$, wave cap 128, for every $M,N$ from 1 to 256. Utilization (left) and cycles (right) jump at each tile boundary.}
+\label{fig:grid}
+\end{figure}
+
+These losses depend on the shape of each GEMM, so no single array shape avoids them. Smaller cores fit small $K$ and $N$ better and can run tail tiles in parallel. That is the idea behind ShapeShift.
+
+\subsection{Partitionable Fabric}
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[>=latex,every node/.style={font=\small},box/.style={draw,align=center,minimum height=11mm,text width=31mm,inner sep=3pt}]
@@ -12,33 +45,94 @@
 \draw[->] (plan)--(ports); \draw[->] (ports)--(pes); \draw[->] (pes)--(sink);
 \draw[->] (plan.south west)--(pes.north east);
 \end{tikzpicture}
-\caption{Host scheduling and fabric execution. The host compiles mode and tile descriptors. The fabric consumes staged operands and emits result beats.}
+\caption{System overview. The host compiles a mode and tile descriptors for each GEMM. The fabric consumes staged operands and emits result beats.}
 \label{fig:architecture}
 \end{figure}
 
-\subsection{Weight-Stationary Dataflow}
-For \(C[M,N]=A[M,K]\,B[K,N]\), the array maps \(K\) to physical rows and \(N\) to physical columns. Rows of \(A\) enter in waves of up to \(w\) rows. Each PE holds one element of \(B\), forwards activations to the right and partial sums down, and performs one multiply-accumulate (MAC) per enabled cycle with valid operands. A wave with \(m\) input rows and \(n\) active columns takes \(m+2R+n-2\) cycles on a core with \(R\) physical rows, including \(R\) cycles to preload weights. Utilization is \(MKN/(RCT)\) for the full \(R\)-by-\(C\) array over \(T\) cycles. Appendix~\ref{app:design} derives the timing used to check the register-level model.
+The array is built from four blocks that can run as one \(128\times128\) array, two \(64\times128\) cores (row split), two \(128\times64\) cores (column split), or four \(64\times64\) cores. Every mode uses the same PEs and the same buffer budget. Cores work on separate output tiles, and a round ends when the slowest core finishes. One tile's \(K\) range can also be split across cores, with an explicit cost for adding the partial results. The 64-PE SystemVerilog prototype implements the same four modes with $4\times4$ blocks.
 
-\textbf{Partitionable fabric.} Four \(64\times64\) blocks run as one \(128\times128\), two \(64\times128\) (row split), two \(128\times64\) (column split), or four \(64\times64\) cores. The PE count and buffer budget stay the same in every mode. The software model assigns disjoint output tiles to cores in a round and waits for the slowest core before advancing. It also supports splitting one tile's \(K\) range across cores, with an explicit cross-core reduction cost. The smaller $8\times8$ RTL prototype validates the four geometries with $4\times4$ blocks. For multi-$K$ work, its testbench accumulates the partial results.
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[b]{.48\linewidth}\centering
+\begin{tikzpicture}[>=latex,font=\footnotesize,
+  reg/.style={draw=ReportInk,fill=gray!15,minimum width=12mm,minimum height=6mm,align=center,inner sep=1pt},
+  op/.style={circle,draw=ReportInk,fill=ReportOrange!35,inner sep=0pt,minimum size=6mm,font=\normalsize},
+  mx/.style={draw=ReportInk,fill=ReportInk,text=white,minimum width=17mm,minimum height=5mm,inner sep=1pt}]
+\draw[gray!60,rounded corners] (-.35,-4.05) rectangle (5.45,.5);
+\node[gray] at (5.0,-3.8) {PE};
+\node[reg] (w) at (1,0) {$w_q$, 8-bit};
+\node[op] (mul) at (1,-1.9) {$\times$};
+\node[op] (add) at (3.1,-1.9) {$+$};
+\node[mx] (mux) at (3.1,-2.85) {row $<K$ ?};
+\node[reg] (p) at (3.1,-3.6) {$p_q$, 32-bit};
+\node[reg] (aq) at (4.75,-1.1) {$a_q$, 8-bit};
+\draw[->] (1,.95) node[above] {$w$ in (preload)} -- (w);
+\draw[->] (w) -- (mul);
+\draw[->,densely dashed,gray] (w.west) -| (0,-4.5) node[below] {$w$ to PE below};
+\draw[->] (-.65,-1.1) node[above,xshift=4pt] {$a$ in} -- (aq);
+\fill (.55,-1.1) circle (1.3pt);
+\draw[->] (.55,-1.1) |- (mul.west);
+\draw[->] (aq) -- (5.95,-1.1) node[above,xshift=-5pt] {$a$ out};
+\draw[->] (3.1,.95) node[above] {$p$ in} -- (add);
+\fill (3.1,-.45) circle (1.3pt);
+\draw[->] (3.1,-.45) -| (4.15,-2.6);
+\node[right,align=left,font=\scriptsize] at (4.15,-2.05) {bypass\\row $\ge K$};
+\draw[->] (mul) -- (add);
+\draw[->] (add) -- (mux);
+\draw[->] (mux) -- (p);
+\draw[->] (p) -- (3.1,-4.5) node[below] {$p$ out};
+\end{tikzpicture}\\[2pt]
+{\small (a) One processing element}
+\end{minipage}\hfill
+\begin{minipage}[b]{.5\linewidth}\centering
+\begin{tikzpicture}[>=latex,font=\footnotesize,
+  blk/.style={draw=ReportInk,fill=ReportOrange!35,minimum size=14mm,align=center},
+  bank/.style={draw=gray!70,fill=gray!12,align=center,inner sep=2pt},
+  mx/.style={draw=ReportInk,fill=ReportInk,text=white,minimum width=7mm,minimum height=4.5mm,inner sep=1pt}]
+\node[blk] (tl) at (1.6,2.6) {Block 1};
+\node[blk] (tr) at (4.2,2.6) {Block 2};
+\node[blk] (bl) at (1.6,0) {Block 3};
+\node[blk] (br) at (4.2,0) {Block 4};
+\node[bank,minimum width=6.0cm,minimum height=5mm] (w0) at (2.9,4.05) {W bank 0 (top edge)};
+\node[bank,minimum width=4cm,minimum height=5mm,rotate=90] (a0) at (-.3,1.3) {A bank 0};
+\foreach \b in {tl,tr} \draw[->] (w0.south -| \b) -- (\b);
+\foreach \b in {tl,bl} \draw[->] (-.05,0 |- \b) -- (\b);
+% column cut: activation muxes
+\node[mx] (cm1) at (2.9,2.6) {mux};
+\node[mx] (cm2) at (2.9,0) {mux};
+\draw[->] (tl) -- (cm1); \draw[->] (cm1) -- (tr);
+\draw[->] (bl) -- (cm2); \draw[->] (cm2) -- (br);
+% row cut: weight and partial-sum muxes
+\node[mx] (rm1) at (1.6,1.3) {mux};
+\node[mx] (rm2) at (4.2,1.3) {mux};
+\draw[->] (tl) -- (rm1); \draw[->] (rm1) -- (bl);
+\draw[->] (tr) -- (rm2); \draw[->] (rm2) -- (br);
+\node[bank] (w1) at (6.15,1.3) {W bank 1\\+ zero sums};
+\draw[->] (w1) -- (rm2);
+\draw[->] (.05,1.3) node[above right,font=\tiny,inner sep=1pt] {W bank 1} -- (rm1);
+\node[bank] (a1) at (2.9,-1.35) {A bank 1};
+\draw[->,preaction={draw=white,line width=3pt}] (a1) -- (cm2);
+\draw[->,preaction={draw=white,line width=3pt}] (cm2) ++(0,.3) -- (cm1);
+\draw[->] (bl.south) -- ++(0,-.45) node[below] {results};
+\draw[->] (br.south) -- ++(0,-.45) node[below] {results};
+\end{tikzpicture}\\[2pt]
+{\small (b) Boundary muxes in the 64-PE fabric}
+\end{minipage}
+\caption{Microarchitecture of the RTL prototype. (a) A PE keeps its weight in $w_q$ for a whole wave. Each step it multiplies the incoming activation by that weight and adds the partial sum from above. Rows at or beyond $K$ pass the sum through unchanged. Every register shares one step enable, so a stall freezes the whole array. (b) Splitting changes only the inputs at the block boundaries. In a column split, the right blocks take activations from a second A bank instead of their left neighbor. In a row split, the lower blocks take weights from a second W bank and start new partial sums at zero. Results leave the bottom row, and also the middle row when the rows are split.}
+\label{fig:rtlboundary}
+\end{figure}
 
-\textbf{Scheduler.} For each GEMM, the host lists the legal mode and tiling plans and attaches a cost from simulation, a heuristic, or a 16-unit MLP. Dynamic programming over the ordered sequence then minimizes total cycles plus a charge per geometry change. A cache keyed by the workload and the incoming mode reuses compiled paths.
+\subsection{Scheduler}
+For each GEMM, the host lists the legal mode and tiling plans and gives each a cost. The cost comes from simulation, a simple heuristic, or a small neural network (an MLP with 16 hidden units) that predicts cycles from the shape, tile and transfer features. Dynamic programming over the ordered sequence then picks the path with the fewest total cycles, charging for each change of mode. If switching helps one GEMM by less than it costs to switch back for the next, the scheduler keeps the current mode. A cache keyed by the workload and the starting mode stores the compiled path, so a repeated workload skips planning entirely. Appendix~\ref{app:design} gives the recurrence and training setup.
 
-\subsection{Schedule Compilation and Execution}
-Each candidate fixes a block geometry, a tiling, and, in the larger models, a policy for serving inputs and results. Two candidates can perform the same useful MACs but require different numbers of padded waves, shared writes, or partial-result transfers. The scheduler evaluates those costs along with computation. If changing geometry helps one GEMM by less than it costs to change back for the next, the sequence optimizer can keep the current mode.
-
-The compiled path holds a plan for each GEMM. In the RTL replay, the testbench translates this path into mode requests and tile commands, stages the operands, and accepts tagged result beats. The internal column cut can take activations from its neighbor or from a local bank. The row cut can take the neighbor's weights and sums or use local weights and start a new sum at zero. Figure~\ref{fig:rtlboundary} shows these choices.
-
-The MLP predicts a scalar cycle cost for a legal candidate from the shape, tile and transfer features. The scheduler can use those costs directly or use their ranking to decide which candidates to profile. A heuristic uses simpler estimates from the same dimensions. A cache hit reuses the compiled path and skips either predictor. Appendix~\ref{app:design} gives the recurrence and training configuration.
-
-Planning runs on one host thread. During characterization, independent worker processes simulate separate waves. The host writes operands only while the fabric is idle. The RTL holds pending result data until the sink accepts it, and the controller applies a mode change after the previous job's outputs have drained.
+Two plans can do the same useful MACs but need different numbers of padded waves, duplicated writes or partial-result transfers. The scheduler counts all of these, not just computation. In the RTL replay, the testbench turns the compiled path into mode requests and tile commands, stages the operands, and accepts tagged result beats. The host writes operands only while the fabric is idle. The RTL holds a pending result until the sink accepts it, and applies a mode change only after the previous job's outputs have drained.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}P{.24\linewidth}P{.24\linewidth}Y@{}}
 \toprule Design decision & Alternative evaluated & Experimental evidence \\ \midrule
-Minimize completion cycles & Always split four ways & Four-way unicast beat fixed in only 1/12 RTL replays, showing why mode selection must include data movement. \\
+Minimize completion cycles & Always split four ways & Four-way unicast beat fixed in only 1/12 RTL replays, so mode selection must include data movement. \\
 Multicast operand writes & Duplicate writes per core & 81 $\to$ 49 cycles on the fixture (\S\ref{sec:opt}). \\
 Plan offline, reuse from cache & Profile on the request path & Profiling took 8.16--42.18 s; a cache hit takes 5.2--6.6\,\textmu s. \\
 \bottomrule
 \end{tabularx}
 \end{center}
-Section~\ref{sec:scope} discusses how these decisions changed the scope of the original proposal.

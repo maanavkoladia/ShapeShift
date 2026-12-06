@@ -1,4 +1,4 @@
-The numerical reference is direct integer matrix multiplication. The register-level simulator (\file{systolic/model.py}, SHA-256 prefix \texttt{3ab1900c}) supplies per-cycle expectations. Python uses unbounded integers. The RTL tests use signed INT8 operands and INT32 accumulation with bounded reduction lengths. Verification requires exact equality.
+Every result is checked for exact equality against direct integer matrix multiplication. The register-level simulator also supplies the expected behavior on every clock, such as which PEs perform a MAC. The RTL uses signed INT8 operands and INT32 accumulation, with reduction lengths short enough that the sums cannot overflow.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}P{.25\linewidth}Yr@{}}
@@ -13,12 +13,17 @@ Cycle estimator & Python prototype estimator vs saved RTL measurements & 1,632/1
 \bottomrule
 \end{tabularx}
 \end{center}
-\source{\file{results_next_steps/verification.txt}, \file{results_next_steps/summary.json}, \file{results_study128/validation/validation_report.json}, and \file{rtl/RESULTS.md}. The saved software audit ran on Windows with Python 3.11.7, recorded December~4, 2026 (UTC). The recorded RTL regressions used Verilator 5.020.}
 
-The RTL testbench randomizes backpressure and input stalls. Its pending-result assertion checks that valid, the lane mask, data and $M/N$ coordinates remain stable until acceptance. Core IDs and final flags are checked when the result transfers. The testbench also requests mode switches with a job in flight. Appendix~\ref{app:checks} lists the fixtures.
+Each RTL check targets a specific failure:
+\begin{itemize}
+\item \textbf{Matrix comparison} catches misplaced tiles and wrong accumulation across $K$.
+\item \textbf{Per-cycle MAC map} catches missing or extra operations.
+\item \textbf{Output checker} confirms every result arrives exactly once, in the right lane, with the right final flag.
+\item \textbf{Random stalls and backpressure} confirm that a pending result stays stable until the sink accepts it.
+\item \textbf{Mode switches with a job in flight} confirm that a new mode waits for the old job to drain.
+\end{itemize}
+Appendix~\ref{app:checks} lists the fixtures and the injected faults.
 
-The matrix comparison verifies tile placement and accumulation across $K$. The per-cycle MAC mask detects missing or unexpected operations. The output checker verifies lane assignment, final flags and exactly-once delivery. The stall tests verify output stability under backpressure. The mode-switch tests verify that commands targeting a new geometry wait for the active job to drain.
+The rebuilt cycle estimator reproduced all 1,632 saved RTL measurements exactly. Plans it chose from estimated costs also matched the cost of the best plans chosen from measured RTL costs in every tested setting.
 
-The estimator matched the saved RTL port sweep and per-GEMM profiles exactly under the tested interface. The estimator selected plans from estimated costs. Their composed cost was then checked against the oracle using measured per-GEMM costs and a one-cycle switch charge. The check establishes an equal objective value for the tested settings. The direct RTL replay is a separate experiment.
-
-\textbf{Verification scope.} Multi-$K$ accumulation occurs in the testbench. The host protocol requires operand writes while the fabric is idle and descriptors with legal extents. Hardware write enables are ungated by the busy signal. Verification covers the integer design in simulation. Floating-point and post-synthesis behavior remain outside its scope.
+\textbf{Verification scope.} Multi-$K$ accumulation occurs in the testbench. The host protocol requires operand writes while the fabric is idle and descriptors with legal extents. Hardware write enables are ungated by the busy signal. Verification covers the integer design in simulation; floating point is outside its scope.

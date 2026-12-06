@@ -1,6 +1,6 @@
-\textbf{Success criterion.} \textquotedblleft Improve useful PE work without increasing the total compute resources\textquotedblright{} \cite{proposal}. The phase-one update made this concrete by requiring fewer total cycles after the costs of cooperation \cite{update}. The criterion was met for the RTL-profile scheduler on the reported replays and for the scheduled software-model comparisons in Tables~\ref{tab:replay} and~\ref{tab:memory}. It failed for many always-split cases and for cold MLP planning in the one-shot decode test. Routed timing is still needed to establish device latency.
+\textbf{Success criterion.} Our proposal set the goal to \textquotedblleft improve useful PE work without increasing the total compute resources.\textquotedblright{} After Phase 1, we made this concrete: the adaptive design must finish in fewer total cycles once the costs of cooperation are counted. The criterion was met by the RTL-profile scheduler on every replay (Figure~\ref{fig:replay}) and by the scheduled software model on every workload (Figure~\ref{fig:memory}). It was not met when the array always split, or when cold MLP planning ran on a single decode request.
 
-The table distinguishes design risks anticipated in the proposal from issues observed during implementation.
+The table lists the risks we anticipated in the proposal and what we observed.
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}P{.30\linewidth}P{.10\linewidth}Y@{}}
 \toprule Design risk & Status & Observation and design response \\ \midrule
@@ -9,11 +9,10 @@ Smaller cores do not cut total time & Partly & Always-four-way lost 11/12 unicas
 Shared operands inflate traffic & Yes & 128 vs 64 source words on the fixture. We added multicast writes. \\
 Planning cost erases savings & Yes & Profiling took seconds and the cold MLP lost. We moved planning offline and added a cache. \\
 Cost model misses output backpressure & Yes & The Python scheduler lost 3/24 RTL settings. We rebuilt the estimator to count every output beat. \\
-Routed clock penalty & Open & The Vivado flow is scripted but has not been run; only Vivado Lab, which cannot synthesize, was available. \\
 \bottomrule
 \end{tabularx}
 \end{center}
 \label{sec:scope}
-The delivered scope includes sequence scheduling, memory-policy experiments, cached planning, a 64-PE RTL prototype and an RTL cost estimator. The workload-scale fabric is a software model. The reported CNN and decoder results use GEMM dimensions derived from layer configurations. Device area, frequency and end-to-end model latency remain unmeasured.
+The delivered scope includes fixed-array profiling, sequence scheduling, memory-policy experiments, cached planning, a 64-PE RTL prototype and an RTL cost estimator. The workload-scale fabric is a software model. The CNN and decoder results use GEMM shapes derived from published layer sizes and cover the GEMMs only, not full end-to-end inference.
 
-The project initially used utilization to identify idle rows, idle columns and repeated waves. The unicast result showed that higher utilization can coincide with higher job latency when operand traffic increases. The final scheduler minimizes completion cycles and the evaluation accounts separately for the host time needed to obtain a plan.
+\textbf{What changed along the way.} Phase 1 used utilization to find idle rows, idle columns and repeated waves. The unicast result then showed that higher utilization can come with higher latency when operand traffic grows. So the final scheduler minimizes completion cycles, and the evaluation separately counts the host time needed to produce a plan.

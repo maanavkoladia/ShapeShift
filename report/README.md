@@ -15,3 +15,5 @@ The performance discussion and appendix point to the repository's benchmark data
 `old/` holds the 19-page pre-revision version (2026-12-05) for diffing. Build it with `cd old && latexmk -pdf main.tex`.
 
 Add each member's EID to the author block in `main.tex` if required for submission.
+
+Regenerate the data figures from the results CSVs with `.venv/bin/python report/figures/make_figures.py` (run from the repository root), then `make` here. `make clean` removes the build files.

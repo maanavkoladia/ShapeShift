@@ -1,7 +1,7 @@
 ﻿\documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,booktabs,tabularx,longtable,graphicx,tikz,fancyhdr,xurl,titlesec,enumitem,float}
+\usepackage{amsmath,booktabs,tabularx,longtable,graphicx,tikz,fancyhdr,xurl,titlesec,enumitem,float,needspace}
 \definecolor{ReportOrange}{HTML}{F7921D}
 \definecolor{ReportGray}{HTML}{565B60}
 \definecolor{ReportInk}{HTML}{27323A}
@@ -28,8 +28,6 @@
 \setlist[itemize]{leftmargin=1.3em,itemsep=3pt,topsep=4pt,parsep=0pt}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\newcommand{\file}[1]{\nolinkurl{#1}}
-\newcommand{\source}[1]{\par{\small\emph{Source:} #1}\par}
 \begin{document}
 {\small\bfseries\color{ReportOrange} ECE 382N FINAL PROJECT REPORT}\par
 \vspace{3pt}
@@ -41,11 +39,15 @@ Ibraheem Moin \quad Maanav Koladia \quad Mazen Hassouna\par
 {\color{ReportOrange}\rule{\linewidth}{.7pt}}\par
 
 \section{Project Overview}
-ShapeShift schedules matrix multiplications (GEMMs) on a systolic array that can operate as a single array or as two or four smaller cores. Each mode uses the same pool of processing elements (PEs). The scheduler selects a mode and tiling for each GEMM in an ordered workload to reduce total completion cycles.
+Matrix multiplications (GEMMs) dominate deep-learning workloads. Systolic arrays such as Google's TPU run them on a grid of processing elements (PEs) that pass operands directly to their neighbors \cite{kung,tpu}. A fixed array has only one shape, though. When a GEMM does not match it, many PEs sit idle. FlexSA showed that splitting an array into smaller cooperating subarrays helps irregular GEMMs in pruned CNN training \cite{flexsa}.
 
-A register-level Python model supplies candidate costs to the sequence optimizer. Compiled schedules can be cached and reused. A 64-PE SystemVerilog prototype implements the four modes alongside a fixed baseline built from the same source. The workload-scale experiments use a separate 16,384-PE software model.
-
-The proposal set a fixed compute budget and defined success as fewer cycles after accounting for cooperation costs \cite{proposal,update}. The results below summarize performance in cycle simulation. Post-route frequency and area remain unmeasured.
+ShapeShift asks whether the same pool of PEs can run as one large array or as two or four smaller cores, chosen per GEMM, to finish a whole workload in fewer cycles. The project had three parts:
+\begin{itemize}
+\item \textbf{Profile a fixed array (Phase 1).} A cycle-accurate model measured where PE time goes for 50,071 GEMMs on a $64\times64$ array and 66,628 on a $128\times128$ array (\S\ref{sec:phase1}).
+\item \textbf{Build a partitionable array.} A 64-PE SystemVerilog prototype runs in four modes, next to a fixed baseline built from the same source. A $128\times128$ software model scales the idea to workload size.
+\item \textbf{Schedule it.} A host scheduler picks a mode and tiling for each GEMM in an ordered workload. It counts the cost of switching modes and moving data, and caches compiled schedules for reuse.
+\end{itemize}
+Success meant fewer total cycles with the same PEs and buffers, after counting every cost of cooperation. The table summarizes the main results.
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}Yrrr@{}}
 \toprule
@@ -59,12 +61,13 @@ Model ($128\times128$), one decode step, cached exact$^b$ & 5.04 ms & 3.09 ms & 
 \parbox{\linewidth}{\raggedright\footnotesize $^a$Verilator with multicast. The fixture uses 2 operand / 8 result words per cycle. The original Python scheduler achieved $1.081\times$ across the same replays. \enspace $^b$Measured host overhead plus modeled GEMM time at an assumed 1\,GHz. The cache hit excludes offline profiling.}
 \end{center}
 
-The RTL fixture illustrates the tradeoff. Four-way splitting shortens computation, but unicast duplicates the operand writes and raises job latency to 81 cycles. Multicast restores the original source traffic and brings the total down to 49 cycles. Some deep reductions still favor the combined mode because smaller cores can require additional partial-result transfers.
+The RTL fixture shows the central tradeoff. Splitting four ways shortens computation, but sending each shared operand to every core separately (unicast) doubles the operand writes and raises latency to 81 cycles. Writing each operand once to all cores that need it (multicast) brings the total down to 49 cycles. Splitting is not always better: some GEMMs with deep reductions still favor the combined mode, because smaller cores must transfer extra partial results.
 
 \section{System Architecture and Implementation}
 \input{sections/design}
 \section{Functional Verification}
 \input{sections/correctness}
+\Needspace{10\baselineskip}
 \section{Performance Evaluation}
 \input{sections/performance}
 \section{Project Objectives and Outcomes}

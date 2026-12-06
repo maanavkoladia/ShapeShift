@@ -1,7 +1,7 @@
 \section{Supplementary Performance Results}
 \label{app:results}
 \subsection{Fixed array}
-The $64\times64$ sweep has 16.08\% mean and 19.80\% capacity-weighted utilization (\file{results/summary.json}). On the $128\times128$ 107-shape set, raising the wave cap from 128 to 1,024 lifts weighted utilization from 23.44\% to 54.79\% (geomean cycles $0.644\times$), but A and output buffers grow from 16,384 to 131,072 words each. With 16,384-word buffers, $256\times256$ takes 85.85\,M total cycles against 108.26\,M on $128\times128$, despite lower utilization (7.39\% vs 23.44\%). So utilization alone does not rank designs with different PE counts (\file{results_study128/summary.json}).
+The $64\times64$ sweep has 16.08\% mean and 19.80\% capacity-weighted utilization. On the $128\times128$ 107-shape set, raising the wave cap from 128 to 1,024 lifts weighted utilization from 23.44\% to 54.79\% (geomean cycles $0.644\times$), but A and output buffers grow from 16,384 to 131,072 words each. With 16,384-word buffers, $256\times256$ takes 85.85\,M total cycles against 108.26\,M on $128\times128$, despite lower utilization (7.39\% vs 23.44\%). So utilization alone does not rank designs with different PE counts.
 
 \subsection{\texorpdfstring{Fabric and sequence scheduling ($128\times128$, 128 words/cycle, 16-cycle switch)}{Fabric and sequence scheduling}}
 \begin{center}\small
@@ -15,7 +15,7 @@ The $64\times64$ sweep has 16.08\% mean and 19.80\% capacity-weighted utilizatio
 \bottomrule
 \end{tabular}
 \end{center}
-Over all 15 shapes, the mapper and oracle reach $1.015\times$ and always-split $0.769\times$; at 32 words/cycle, always-split falls to $0.614\times$. For the initial 336-GEMM decoder, the exact schedule takes prefill from 4,265,280 to 4,238,016 cycles and decode from 2,774,952 to 1,738,888 (\file{results_fabric/}, \file{results_scheduler/comparison.csv}).
+Over all 15 shapes, the mapper and oracle reach $1.015\times$ and always-split $0.769\times$; at 32 words/cycle, always-split falls to $0.614\times$. For the initial 336-GEMM decoder, the exact schedule takes prefill from 4,265,280 to 4,238,016 cycles and decode from 2,774,952 to 1,738,888.
 
 \subsection{CNNs and learned costs}
 \begin{center}\small
@@ -35,7 +35,7 @@ Decode & 48 / 18 & 8.9 & 5.1 & 5.3 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Left: 16-cycle switch (\file{results_cnn_mapping/cnn_comparison.csv}). Right: single cold runs, with profiles listed as exact / shortlist. Both shortlists stayed within 0.025\% of the exact schedule, and prediction alone stayed within 0.461\%. VGG-16 shares one GEMM shape, $(1,4096,4096)$, with the MLP training set. Neither decoder trace shares a training shape (\file{results_generalization/manifest.json}). Profile counts drop more than wall time does because candidate plans share measured waves.
+Top: 16-cycle switch. Bottom: single cold runs, with profiles listed as exact / shortlist. Both shortlists stayed within 0.025\% of the exact schedule, and prediction alone stayed within 0.461\%. VGG-16 shares one GEMM shape, $(1,4096,4096)$, with the MLP training set. Neither decoder trace shares a training shape. Profile counts drop more than wall time does because candidate plans share measured waves.
 
 \subsection{Serving replay, finer partitions, small models}
 \begin{center}\small
@@ -50,9 +50,9 @@ Left: 16-cycle switch (\file{results_cnn_mapping/cnn_comparison.csv}). Right: si
 \bottomrule
 \end{tabular}
 \end{center}
-Planning plus execution at 1\,GHz, with a 64-token cache bucket. The warm cache reaches the oracle's execution cycles in all six cases, while an empty cache loses on mixed traffic (\file{results_replay/comparison.csv}).
+Planning plus execution at 1\,GHz, with a 64-token cache bucket. The warm cache reaches the oracle's execution cycles in all six cases, while an empty cache loses on mixed traffic.
 
-A finer $4\times4$ partition grid saves a further 2.64\% (VGG-16), 0.27\% (prefill) and 6.52\% (mixed decode) over the four-mode design, but raises the mixed-decode solve time from 5.20 to 12.62\,ms. On a $256\times256$ array, adaptive mode cuts cycles by 27.48\% for $(8,128,512)$, 22.16\% for $(1,1024,64)$ and 2.01\% for $(256,256,256)$ (\file{results_partitions/}). Small models, $128\times128$, 32/128 words/cycle: SmolLM2-135M prefill 15.29\%, decode 13.32\%; synthetic bottleneck forward and backward 15.29\% (dense) and 15.85\% (reduced) (\file{results_small_models/comparison.csv}).
+A finer $4\times4$ partition grid saves a further 2.64\% (VGG-16), 0.27\% (prefill) and 6.52\% (mixed decode) over the four-mode design, but raises the mixed-decode solve time from 5.20 to 12.62\,ms. On a $256\times256$ array, adaptive mode cuts cycles by 27.48\% for $(8,128,512)$, 22.16\% for $(1,1024,64)$ and 2.01\% for $(256,256,256)$. Small models, $128\times128$, 32/128 words/cycle: SmolLM2-135M prefill 15.29\%, decode 13.32\%; synthetic bottleneck forward and backward 15.29\% (dense) and 15.85\% (reduced).
 
 \subsection{RTL replay detail and analytical extensions (64 PEs)}
 \begin{center}\small
@@ -76,9 +76,9 @@ Forward + dbl.\ buf. & 1.138 & 1.220 & 57/13 \\
 \bottomrule
 \end{tabular}
 \end{center}
-The first table reports direct RTL replays (\file{rtl/study/results/replay.csv}). In a separate experiment, the estimator selected plans using estimated costs. We scored those plans using composed measured per-GEMM RTL costs plus a one-cycle switch charge. They tied the oracle's cycle cost in all 24 settings and reached $1.059\times$ (unicast) and $1.109\times$ (multicast) over fixed with its mapping tuned (\file{results_next_steps/rtl_scheduling.csv}). In the direct replay, mode switches overlapped operand loading.
+The first table reports direct RTL replays. In a separate experiment, the estimator selected plans using estimated costs. We scored those plans using composed measured per-GEMM RTL costs plus a one-cycle switch charge. They tied the oracle's cycle cost in all 24 settings and reached $1.059\times$ (unicast) and $1.109\times$ (multicast) over fixed with its mapping tuned. In the direct replay, mode switches overlapped operand loading.
 
-The second table reports geometric means over 70 analytical cases. Wins and losses are relative to the streaming adaptive baseline. The accumulator throughput and extra latency were varied together at $(16,0)$, $(4,1)$, and $(1,4)$ in units of words per cycle and cycles per tile. Final-sum forwarding with double buffering achieved $1.138\times$, $1.013\times$, and $0.717\times$ against that baseline, respectively (\file{results_next_steps/hardware.csv}, \file{results_next_steps/accumulator_sensitivity.csv}).
+The second table reports geometric means over 70 analytical cases. Wins and losses are relative to the streaming adaptive baseline. The accumulator throughput and extra latency were varied together at $(16,0)$, $(4,1)$, and $(1,4)$ in units of words per cycle and cycles per tile. Final-sum forwarding with double buffering achieved $1.138\times$, $1.013\times$, and $0.717\times$ against that baseline, respectively.
 
 \subsection{\texorpdfstring{Planning totals (ms, one use, 1\,GHz)}{Planning totals}}
 \begin{center}\small
@@ -90,4 +90,4 @@ Decode & 5.040 & 4.465 & 9.009 & 4.496 & 3.090 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Cached exact excludes offline profiling (42.18, 16.84 and 8.16\,s). For the decoder traces, a cache hit with a prepared signature takes 5.2--6.6\,\textmu s, against 476--491\,\textmu s when the signature is rebuilt from raw shapes. Profiling pays off over \(n\) uses only if \(n(F-A-H)>P\), where \(F\) and \(A\) are fixed and adaptive execution time, \(H\) is per-use host overhead, and \(P\) is upfront profiling time (\file{results_next_steps/planning.csv}, \file{results_next_steps/planning_latency.csv}).
+Cached exact excludes offline profiling (42.18, 16.84 and 8.16\,s). For the decoder traces, a cache hit with a prepared signature takes 5.2--6.6\,\textmu s, against 476--491\,\textmu s when the signature is rebuilt from raw shapes. Profiling pays off over \(n\) uses only if \(n(F-A-H)>P\), where \(F\) and \(A\) are fixed and adaptive execution time, \(H\) is per-use host overhead, and \(P\) is upfront profiling time.

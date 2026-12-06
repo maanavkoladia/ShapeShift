@@ -128,13 +128,19 @@ python3 presentation/count_words.py # per-speaker word count / timing for script
 ```
 
 - The report follows the 7 required headings of `ProjectReport-379K.pdf`, with a
-  10-page body limit excluding appendices. The current version is 12 pages: an
-  8-page body (references included) plus 4 pages of appendices. The pre-revision
+  10-page body limit excluding appendices. The current version is 14 pages: a
+  9-page body (references included) plus appendices. Section 2.2 covers the
+  Phase 1 fixed-array kernel profiling. The pre-revision
   19-page version is in `report/old/` (self-contained; build it inside that folder).
 - **Every number in the report, slides and script must trace to a file in
-  `results*/`, `rtl/study/results/`, or `rtl/RESULTS.md`.** Cite the file next to
-  the number. Don't round values beyond what the source shows: write
-  "21.2–29.5%", not "21–30%".
+  `results*/`, `rtl/study/results/`, or `rtl/RESULTS.md`.** Don't round values
+  beyond what the source shows: write "21.2–29.5%", not "21–30%".
+- **The report prints no file paths, "Source:" lines, or repo/GitHub links**, and
+  cites only outside literature (no team proposal/update decks). Keep traceability
+  in the generator scripts instead. Don't mention synthesis, routing, Vivado, or a
+  clock/area penalty in the report.
+- Report data figures (`kernels.png`, `replay.png`, `memory.png`) come only from
+  `.venv/bin/python report/figures/make_figures.py`, which reads the CSVs.
 - Slide plots are generated only by `presentation/figures/make_plots.py`, which reads
   the CSVs directly. Never type plot values in by hand.
 - Headline numbers that appear in the report, slides and script all at once:
