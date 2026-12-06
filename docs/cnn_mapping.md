@@ -83,12 +83,12 @@ tests, and seven fixed-model audit cases passed.
     python -m unittest -v scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
     python -m scripts.checks.verify_model
 
-- [CNN comparisons](../results_cnn_mapping/cnn_comparison.csv) and
-  [reference schedules](../results_cnn_mapping/cnn_schedules.csv) contain
+- [CNN comparisons](../results/cnn_mapping/cnn_comparison.csv) and
+  [reference schedules](../results/cnn_mapping/cnn_schedules.csv) contain
   four policies across the batch, I/O, and switch settings.
-- [Learned comparisons](../results_cnn_mapping/learned_comparison.csv) and
-  [prediction accuracy](../results_cnn_mapping/learned_accuracy.csv) report
+- [Learned comparisons](../results/cnn_mapping/learned_comparison.csv) and
+  [prediction accuracy](../results/cnn_mapping/learned_accuracy.csv) report
   cycle regret and profiling coverage.
-- [CNN manifest](../results_cnn_mapping/cnn_manifest.json) and
-  [learned manifest](../results_cnn_mapping/learned_manifest.json) record
+- [CNN manifest](../results/cnn_mapping/cnn_manifest.json) and
+  [learned manifest](../results/cnn_mapping/learned_manifest.json) record
   counts, timing, configuration, and source provenance.

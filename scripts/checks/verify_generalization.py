@@ -30,7 +30,7 @@ class GeneralizationTests(unittest.TestCase):
 
     def test_matched_shortlists_and_exact_profile(self):
         root = REPO_ROOT
-        model = CyclePredictor(**json.loads((root / "results_cnn_mapping/cycle_predictor.json").read_text()))
+        model = CyclePredictor(**json.loads((root / "results/cnn_mapping/cycle_predictor.json").read_text()))
         shape = Gemm(3, 2, 2)
         layers = (Layer("test", shape),)
         fabric = Fabric(FabricConfig(io_words_per_cycle=128))

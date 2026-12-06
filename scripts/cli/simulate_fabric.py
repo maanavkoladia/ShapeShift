@@ -33,7 +33,7 @@ def main():
     for axis in ("m", "k", "n"):
         parser.add_argument(f"--{axis}", required=True, type=int)
     parser.add_argument("--plan", default="all", help="Plan to simulate, or all, best, or mapped")
-    parser.add_argument("--calibration", type=Path, default=Path("results_fabric"),
+    parser.add_argument("--calibration", type=Path, default=Path("results/fabric"),
                         help="Benchmark directory for the mapped plan")
     parser.add_argument("--a-buffer-words", type=int, default=16384)
     parser.add_argument("--out-buffer-words", type=int, default=16384)

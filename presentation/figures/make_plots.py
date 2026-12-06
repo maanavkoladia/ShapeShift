@@ -41,7 +41,7 @@ def bar_label(ax, bars, fmt):
 def cliff():
     want = {m for m in range(112, 145)}
     pts = {}
-    for r in rows("results_study128/csv/gemm_128x128_w128.csv"):
+    for r in rows("results/study128/csv/gemm_128x128_w128.csv"):
         if r["K"] == "128" and r["N"] == "128" and int(r["M"]) in want:
             pts[int(r["M"])] = (int(r["cycles"]), float(r["mac_utilization"]))
     ms = sorted(pts)
@@ -62,7 +62,7 @@ def cliff():
 # 2. RTL fixture cycle breakdown.
 def fixture():
     sel = {}
-    for r in rows("rtl/study/results/port_sweep.csv"):
+    for r in rows("results/rtl/port_sweep.csv"):
         if r["shape"].startswith("fixture") and r["P"] == "2" and r["W"] == "8":
             sel[r["variant"]] = r
     order = [("fixed", "Fixed 8×8"), ("four", "4-way, unicast"), ("four+mc", "4-way, multicast")]
@@ -87,7 +87,7 @@ def fixture():
 
 # 3. Replay geomean speedups.
 def replay():
-    data = rows("rtl/study/results/replay.csv")
+    data = rows("results/rtl/replay.csv")
     fixed = {(r["seq"], r["P"], r["W"]): int(r["total"]) for r in data if r["policy"] == "fixed"}
     agg = defaultdict(list)
     for r in data:
@@ -118,7 +118,7 @@ def replay():
 
 # 4. 128x128 matched-memory savings.
 def memory():
-    data = rows("results_memory/layer_tuned_comparison.csv")
+    data = rows("results/memory/layer_tuned_comparison.csv")
     wl = [("resnet50", "ResNet-50"), ("vgg16", "VGG-16"), ("decoder_prefill", "Decoder\nprefill"),
           ("decoder_decode", "Decoder\ndecode")]
     sc = [("backing_limited", "32/128", GRAY), ("onchip_limited", "128/32", AQUA), ("wide", "128/128", BLUE)]
@@ -141,7 +141,7 @@ def memory():
 
 # 5. Planning + execution, decode step.
 def planning():
-    data = [r for r in rows("results_next_steps/planning.csv")
+    data = [r for r in rows("results/next_steps/planning.csv")
             if r["workload"] == "decode" and r["clock_mhz"] == "1000" and r["uses"] == "1"]
     by = {r["policy"]: r for r in data}
     order = [("fixed", "Fixed"), ("heuristic", "Cold heuristic"), ("neural", "Cold MLP"),
@@ -167,7 +167,7 @@ def planning():
 def heatmap():
     import numpy as np
     U = np.full((256, 256), np.nan)
-    for r in rows("results_study128/csv/gemm_128x128_w128.csv"):
+    for r in rows("results/study128/csv/gemm_128x128_w128.csv"):
         m, n = int(r["M"]), int(r["N"])
         if r["K"] == "128" and m <= 256 and n <= 256:
             U[m - 1, n - 1] = 100 * float(r["mac_utilization"])

@@ -75,7 +75,7 @@ def benchmark(output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results_cnn_mapping"))
+    parser.add_argument("--output", type=Path, default=Path("results/cnn_mapping"))
     benchmark(parser.parse_args().output)
 
 

@@ -19,7 +19,7 @@ def direct_check(shape):
 
 
 def main():
-    out = ROOT/"results"
+    out = ROOT/"results/baseline64"
     rows = read_rows(out/"gemm_utilization_64x64.csv")
     lookup = {(r['M'],r['K'],r['N']):r for r in rows}
     expected = {(w.m,w.k,w.n) for w in workloads()}

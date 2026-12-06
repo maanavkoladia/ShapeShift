@@ -118,4 +118,4 @@ def plot(path):
 
 
 if __name__ == '__main__':
-    plot(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'results/gemm_utilization_64x64.csv')
+    plot(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[1]/'results/baseline64/gemm_utilization_64x64.csv')

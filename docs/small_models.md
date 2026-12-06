@@ -61,6 +61,6 @@ workloads and memory models, so report each relative to its own baseline.
 
     python -m scripts.benchmarks.benchmark_small_models
 
-[Comparison](../results_small_models/comparison.csv),
-[derived GEMM shapes](../results_small_models/workloads.csv), and
-[plan profiles](../results_small_models/profiles.csv) record the run.
+[Comparison](../results/small_models/comparison.csv),
+[derived GEMM shapes](../results/small_models/workloads.csv), and
+[plan profiles](../results/small_models/profiles.csv) record the run.

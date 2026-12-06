@@ -3,9 +3,9 @@
 Run from the repository root:  .venv/bin/python report/figures/make_figures.py
 Every plotted value is read from a results CSV; nothing is typed in by hand.
 
-  kernels.png  <- results_study128/csv/gemm_128x128_w128.csv  (Phase 1 kernel profiling)
-  replay.png   <- rtl/study/results/replay.csv                 (RTL sequence replay)
-  memory.png   <- results_memory/layer_tuned_comparison.csv    (128x128 matched memory)
+  kernels.png  <- results/study128/csv/gemm_128x128_w128.csv  (Phase 1 kernel profiling)
+  replay.png   <- results/rtl/replay.csv                 (RTL sequence replay)
+  memory.png   <- results/memory/layer_tuned_comparison.csv    (128x128 matched memory)
 """
 import csv
 import math
@@ -60,7 +60,7 @@ PARTS = [
 
 def kernels():
     by = {}
-    for r in rows("results_study128/csv/gemm_128x128_w128.csv"):
+    for r in rows("results/study128/csv/gemm_128x128_w128.csv"):
         by[(int(r["M"]), int(r["K"]), int(r["N"]))] = r
     fig, ax = plt.subplots(figsize=(6.6, 3.9))
     for i, (shape, label) in enumerate(KERNELS[::-1]):
@@ -89,7 +89,7 @@ def kernels():
 
 # 2. RTL replay: geomean speedup over fixed, with win counts.
 def replay():
-    data = rows("rtl/study/results/replay.csv")
+    data = rows("results/rtl/replay.csv")
     fixed = {(r["seq"], r["P"], r["W"]): int(r["total"]) for r in data if r["policy"] == "fixed"}
     sp = defaultdict(list)
     for r in data:
@@ -122,7 +122,7 @@ def replay():
 
 # 3. 128x128 matched memory: % fewer cycles than layer-tuned fixed.
 def memory():
-    data = rows("results_memory/layer_tuned_comparison.csv")
+    data = rows("results/memory/layer_tuned_comparison.csv")
     wl = [("resnet50", "ResNet-50"), ("vgg16", "VGG-16"), ("decoder_prefill", "Decoder\nprefill"),
           ("decoder_decode", "Decoder\ndecode")]
     sc = [("backing_limited", "32 / 128", BLUE), ("onchip_limited", "128 / 32", ORANGE), ("wide", "128 / 128", AQUA)]

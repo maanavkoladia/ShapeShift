@@ -16,7 +16,7 @@ provides the core wave timing for both phases.
 
 The standard-library scripts require Python 3.10 or newer. Use
 `python -m scripts.benchmarks.benchmark_fabric --output PATH` to save a separate run. The CLI reads mapper
-calibration from `results_fabric` by default. Pass `--calibration PATH` to use a
+calibration from `results/fabric` by default. Pass `--calibration PATH` to use a
 different run with matching fabric settings.
 
 ## Work completed and rationale
@@ -104,12 +104,12 @@ the deep-reduction case. In the ideal-I/O scenario its worst regression was
 - [Model tests](../scripts/checks/verify_fabric.py) check rectangular and small arrays, all legal
   modes, tails and partially filled rounds, exact output assembly, parallel timing,
   resource limits, and mapping behavior.
-- [Summary](../results_fabric/summary.json) records benchmark settings, source
+- [Summary](../results/fabric/summary.json) records benchmark settings, source
   hashes, numeric verification at full fabric size, and aggregate results.
-- [Per-case comparison](../results_fabric/comparison.csv) records fixed,
+- [Per-case comparison](../results/fabric/comparison.csv) records fixed,
   always-split, mapper, and best-plan cycles. Positive split slack is the extra
   cycle budget the fastest split has before tying combined mode.
-- [All measurements](../results_fabric/all_plans.csv) include the calibration
+- [All measurements](../results/fabric/all_plans.csv) include the calibration
   rows and the compute, service, switch, and reduction counters for each plan.
 
 All seven fixed-model audit cases and all five fabric tests passed. The first

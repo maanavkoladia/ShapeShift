@@ -95,7 +95,7 @@ Sources: experiments/study128/configs.py; workloads.py; validation/validation_re
 
 **Connection to the next slide.** Even a near-aligned shape can create a poorly occupied wave or tile at its boundary.
 
-Sources: results_study128/csv/gemm_128x128_w128.csv; docs/architecture.md
+Sources: results/study128/csv/gemm_128x128_w128.csv; docs/architecture.md
 
 ## 6. Crossing a tile boundary creates a costly tail
 **3:40–4:35**
@@ -116,7 +116,7 @@ Sources: results_study128/csv/gemm_128x128_w128.csv; docs/architecture.md
 
 **Connection to the next slide.** Investigate whether increasing the amount of work per wave can reduce the repeated overhead.
 
-Sources: results_study128/csv/gemm_128x128_w128.csv: aligned and three trace_case tails
+Sources: results/study128/csv/gemm_128x128_w128.csv: aligned and three trace_case tails
 
 ## 7. Longer waves help long sequences—not small batches
 **4:35–5:35**
@@ -137,7 +137,7 @@ Sources: results_study128/csv/gemm_128x128_w128.csv: aligned and three trace_cas
 
 **Connection to the next slide.** Another possible response is a smaller array, but it must be assessed using completion time as well as utilization.
 
-Sources: results_study128/csv/gemm_128x128_w{32,64,128,256,512,1024}.csv
+Sources: results/study128/csv/gemm_128x128_w{32,64,128,256,512,1024}.csv
 
 ## 8. Smaller arrays are busier—but take longer to finish
 **5:35–6:35**
@@ -158,7 +158,7 @@ Sources: results_study128/csv/gemm_128x128_w{32,64,128,256,512,1024}.csv
 
 **Connection to the next slide.** To isolate geometry from compute quantity, compare arrays with the same PE count.
 
-Sources: results_study128 CSVs, comparison subset, square sizes with w128
+Sources: results/study128 CSVs, comparison subset, square sizes with w128
 
 ## 9. Equal PE count, different shapes, different winners
 **6:35–7:35**
@@ -181,7 +181,7 @@ Sources: results_study128 CSVs, comparison subset, square sizes with w128
 
 **Connection to the next slide.** Test whether those apparent geometry advantages survive a common storage budget.
 
-Sources: results_study128 CSVs: 64x256_w128, 128x128_w128, 256x64_w128; workloads.py DNN
+Sources: results/study128 CSVs: 64x256_w128, 128x128_w128, 256x64_w128; workloads.py DNN
 
 ## 10. Buffer limits change which shape wins
 **7:35–8:30**
@@ -202,7 +202,7 @@ Sources: results_study128 CSVs: 64x256_w128, 128x128_w128, 256x64_w128; workload
 
 **Connection to the next slide.** Combine these findings into practical requirements for the future mapper.
 
-Sources: results_study128/derived/equal_pe_winners.csv; experiments/study128/configs.py
+Sources: results/study128/derived/equal_pe_winners.csv; experiments/study128/configs.py
 
 ## 11. The data gives us three priorities for the mapper
 **8:30–9:15**
@@ -221,7 +221,7 @@ Sources: results_study128/derived/equal_pe_winners.csv; experiments/study128/con
 
 **Connection to the next slide.** Those priorities define the next experiment: concurrent split execution under matched resources.
 
-Sources: results_study128/analysis.md §§3–7; proposed Phase 2 implications
+Sources: results/study128/analysis.md §§3–7; proposed Phase 2 implications
 
 ## 12. Can four cores beat one under the same budget?
 **9:15–10:00**

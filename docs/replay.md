@@ -102,9 +102,9 @@ Its frequency and area should be reported at the prototype's array size.
     python -m unittest -v scripts.checks.verify_replay scripts.checks.verify_memory scripts.checks.verify_performance scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
     python -m scripts.checks.verify_model
 
-[Comparison](../results_replay/comparison.csv) reports cycle and planning
-totals for each replay. [Request trace](../results_replay/requests.csv) records
+[Comparison](../results/replay/comparison.csv) reports cycle and planning
+totals for each replay. [Request trace](../results/replay/requests.csv) records
 the actual and representative contexts and the physical mode at each
-boundary. [Profiling](../results_replay/profiling.csv) records the measured
-profile corpus, and the [manifest](../results_replay/manifest.json) records
+boundary. [Profiling](../results/replay/profiling.csv) records the measured
+profile corpus, and the [manifest](../results/replay/manifest.json) records
 the configuration and source hashes.

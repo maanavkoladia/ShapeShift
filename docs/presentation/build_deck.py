@@ -84,17 +84,17 @@ def grid(s,x,y,w,h,nr=1,nc=1):
                     cell._element.spPr.append(OxmlElement('a:effectLst'))
 
 def getrows(cfg):
-    with (ROOT/f'results_study128/csv/gemm_{cfg}.csv').open(newline='') as f:return list(csv.DictReader(f))
+    with (ROOT/f'results/study128/csv/gemm_{cfg}.csv').open(newline='') as f:return list(csv.DictReader(f))
 DATA=getrows('128x128_w128')
 D={(int(r['M']),int(r['K']),int(r['N'])):r for r in DATA}
 def comparison(cfg):return [r for r in getrows(cfg) if 'comparison' in r['categories'].split(';')]
 def agg(cfg):
     rr=comparison(cfg); assert len(rr)==107
     return 100*sum(int(r['useful_macs']) for r in rr)/sum(int(r['capacity_pe_cycles']) for r in rr),sum(int(r['cycles']) for r in rr)
-report=json.loads((ROOT/'results_study128/validation/validation_report.json').read_text())
+report=json.loads((ROOT/'results/study128/validation/validation_report.json').read_text())
 assert report['status']=='pass' and len(DATA)==66628
 
-s=slide('ECE 382N • Group 17 • Phase 1 progress','Improving Systolic Array Utilization','Original proposal, slides 5–8; results_study128/analysis.md',
+s=slide('ECE 382N • Group 17 • Phase 1 progress','Improving Systolic Array Utilization','Original proposal, slides 5–8; results/study128/analysis.md',
 'The project goal is to partition a 128 by 128 array into cooperating or independent subarrays while preserving 16,384 total MAC PEs. Current evidence comes only from fixed arrays. The reconfigurable architecture and its mapper are the next phase. Authors retained from the original proposal.')
 text(s,'Same compute resources.\nA better fit for each GEMM.',.8,1.95,6.1,1.5,34,True)
 text(s,'Ibraheem Moin • Maanov Koladia\nMazen Hassouna\n\nFixed-array evidence → shape-adaptive design',.8,3.8,6,1.6,19,color=MUTED)
@@ -119,7 +119,7 @@ card(s,8.79,2.6,3.8,2.45,'M → streamed rows','Short waves spend more time load
 text(s,'Overall utilization = useful MACs ÷ (all physical PEs × total cycles)',.9,5.45,11.6,.5,22,True)
 takeaway(s,'Spatial fit alone is insufficient: time spent loading and draining also reduces utilization.')
 
-s=slide('Completed work','A validated dataset for explaining shape sensitivity','results/analysis.md; results_study128/validation/validation_report.json',
+s=slide('Completed work','A validated dataset for explaining shape sensitivity','results/baseline64/analysis.md; results/study128/validation/validation_report.json',
 'The original 64x64 study covers 50,071 unique GEMMs. The 128x128 baseline contains 66,628 unique GEMMs, including the exhaustive 65,536-point M,N grid at K=128. A 107-shape subset is evaluated on all 18 configurations, producing 68,447 GEMM-configuration rows. Exact measured-wave memoization is checked against direct simulation. Saved validation status is PASS; it has not been rerun for this presentation. DNN and LLM dimensions are illustrative, not traced production kernels.')
 for x,num,label in [( .75,'66,628','Baseline GEMM shapes'),(4.78,'18','Array / wave configurations'),(8.81,'107','Common comparison shapes')]:
     box(s,x,1.95,3.75,1.55); text(s,num,x+.2,2.15,3.35,.6,34,True,BLUE); text(s,label,x+.2,2.9,3.35,.35,16)
@@ -129,12 +129,12 @@ text(s,'Checks and artifacts',7,3.95,5.5,.4,23,True)
 text(s,'• Direct-run checks of cached composition\n• MAC, output and per-PE conservation\n• CSVs, heatmaps, traces and PASS report',7,4.6,5.45,1.35,18)
 takeaway(s,'Why collect this first? Mode choices should target measured failure patterns.')
 
-s=slide('Finding 1 • Shape sensitivity','Utilization drops at wave and tile boundaries','results_study128/plots/heatmap_mn_util_cycles_128x128_K128.png; analysis.md §2',
+s=slide('Finding 1 • Shape sensitivity','Utilization drops at wave and tile boundaries','results/study128/plots/heatmap_mn_util_cycles_128x128_K128.png; analysis.md §2',
 'The heatmap is the existing measured artifact, not an interpolated reconstruction. K=128 fills all physical rows, so this grid cannot establish K-row underutilization. It isolates M stream effects and N column effects. The full baseline has mean utilization 11.490% and capacity-weighted utilization 23.033%. Those depend on the chosen workload mix and are not production estimates.')
-s.shapes.add_picture(str(ROOT/'results_study128/plots/heatmap_mn_util_cycles_128x128_K128.png'),Inches(1.9),Inches(1.72),width=Inches(9.5))
+s.shapes.add_picture(str(ROOT/'results/study128/plots/heatmap_mn_util_cycles_128x128_K128.png'),Inches(1.9),Inches(1.72),width=Inches(9.5))
 takeaway(s,'Small M or N wastes capacity; crossing 128 adds a new wave or tile with substantial overhead.')
 
-s=slide('Finding 2 • Temporal overhead','Even a perfectly aligned GEMM reaches only 25.1%','results_study128/csv/gemm_128x128_w128.csv: M=K=N=128',
+s=slide('Finding 2 • Temporal overhead','Even a perfectly aligned GEMM reaches only 25.1%','results/study128/csv/gemm_128x128_w128.csv: M=K=N=128',
 'For (128,128,128), the measured counters are 510 total cycles, 128 preload cycles, 382 execution cycles and 2,097,152 useful MACs. The capacity components are normalized by 16,384 times 510 PE-cycles. Fill/drain here is idle capacity during execution, not a separate serial block of wall-clock time. There are no unused rows or columns in this example. The 25.1% is conditional on this fixed serial-loading model and w=128, not a universal systolic-array limit.')
 r=D[(128,128,128)]; cap=int(r['capacity_pe_cycles'])
 text(s,'128×128 array  •  M=K=N=128  •  wave_rows=128',.8,1.8,11.7,.45,21,color=MUTED)
@@ -149,7 +149,7 @@ text(s,'510 total cycles',.9,5.3,5,.5,26,True)
 text(s,'0% spatially unused capacity',6.5,5.3,5.9,.5,24,True,GREEN)
 takeaway(s,'Design implication: splitting must address pipeline overhead as well as empty rows and columns.')
 
-s=slide('Finding 3 • Tail penalties','One extra element can trigger a nearly empty tile','results_study128/csv/gemm_128x128_w128.csv; analysis.md §3',
+s=slide('Finding 3 • Tail penalties','One extra element can trigger a nearly empty tile','results/study128/csv/gemm_128x128_w128.csv; analysis.md §3',
 'Each row changes one dimension from 128 to 129 while the other two remain at 128. M adds a one-row wave; K adds a one-deep K tile whose sums must still drain through all physical rows; N adds a one-column tile. These distinct mechanisms motivate dimension-specific candidate modes, but do not establish a scheduler threshold or prove speedup from splitting.')
 rows=[]
 for label,shape,reason in [('M: 128 → 129',(129,128,128),'Extra one-row wave'),('K: 128 → 129',(128,129,128),'127 inactive rows in tail tile'),('N: 128 → 129',(128,128,129),'127 inactive columns in tail tile')]:
@@ -158,7 +158,7 @@ table(s,['Change','Total cycles','Overall utilization','Why it hurts'],rows,y=2.
 text(s,'Controlled comparison: the other two dimensions stay at 128.',.85,1.8,11.6,.4,20,color=MUTED)
 takeaway(s,'Rationale: evaluate tails explicitly; an average over aligned shapes hides the hardest cases.')
 
-s=slide('Finding 4 • Buffer tradeoff','Longer waves help large M, but not small batches','results_study128 CSVs for 128x128_w128/256/512/1024; analysis.md §4',
+s=slide('Finding 4 • Buffer tradeoff','Longer waves help large M, but not small batches','results/study128 CSVs for 128x128_w128/256/512/1024; analysis.md §4',
 'For the large projection (2048,4096,4096), longer waves reduce repeated preload/fill/drain. Buffer words per A-input and output buffer equal w times 128. The M=1 and M=32 projections with K=N=4096 are unchanged once wave_rows>=128 because each already fits into a single M wave. Buffer capacities are logical word requirements, not SRAM area estimates. No benefit from partitioning has yet been measured.')
 rows=[]
 for w in [128,256,512,1024]:
@@ -169,7 +169,7 @@ table(s,['Wave rows','Words per buffer','Total cycles','Utilization'],rows,y=2.4
 text(s,'Small-M counterexample: M=1 or 32, K=N=4096 gains nothing from w > 128.',.85,5.7,11.7,.45,18,True,AMBER)
 takeaway(s,'Rationale: larger buffers are one option for long streams; short streams need another strategy.')
 
-s=slide('Finding 5 • Utilization versus performance','Smaller arrays are busier—but can take more cycles','results_study128/csv: comparison subset, 107 identical shapes, fixed wave_rows=128',
+s=slide('Finding 5 • Utilization versus performance','Smaller arrays are busier—but can take more cycles','results/study128/csv: comparison subset, 107 identical shapes, fixed wave_rows=128',
 'Values are computed directly from the common 107-shape subset, avoiding the much larger baseline grid. Weighted utilization is summed MACs divided by summed capacity. Sum of cycles is dominated by large workloads. A single 64x64 array has one quarter the PEs of a 128x128 array; this is not a comparison of four concurrent 64x64 cores. Under fixed buffers the 256x256 result is 85.85M cycles, still below the 128x128 result of 108.26M; the README sentence calling it slower than the baseline is inconsistent with its own table and is not used here.')
 rows=[]
 for a in [16,32,64,128,256]:
@@ -178,7 +178,7 @@ table(s,['Array','Physical PEs','Weighted utilization','Sum of cycles'],rows,y=2
 text(s,'A single 64×64 array has one quarter the PEs of a 128×128 array.',.9,5.77,11.7,.35,17,True,color=MUTED)
 takeaway(s,'Rationale: preserve the full PE budget and measure concurrent completion time, not core utilization alone.')
 
-s=slide('Finding 6 • Fair resource budgets','The preferred shape changes with the buffer policy','results_study128/analysis.md §6; derived/equal_pe_winners.csv',
+s=slide('Finding 6 • Fair resource budgets','The preferred shape changes with the buffer policy','results/study128/analysis.md §6; derived/equal_pe_winners.csv',
 'These are three monolithic fixed arrays with 16,384 PEs each, not physically demonstrated modes of the proposed 128x128 fabric. Fixed wave_rows=128 requires different A/output buffer sizes: 8192/32768, 16384/16384, 32768/8192. Fixed-buffer budgets allow at most 16384 words per buffer, producing wave_rows 64/128/64. Sole wins are over 107 common shapes; ties are shown separately. Aspect-ratio results motivate a resource-aware experiment, not a claim of reconfiguration speedup.')
 table(s,['Policy / sole wins','64×256','128×128','256×64','Ties'],[
 ['Fixed wave: w=128',21,11,10,65],['Fixed buffer: w=64/128/64',13,75,0,19]],y=2.35,row_h=.82,widths=[4.2,1.9,1.9,1.9,1.9])
@@ -223,7 +223,7 @@ for i,(title,body) in enumerate([
     text(s,title,1.7,y,10.4,.4,21,True); text(s,body,1.7,y+.48,10.4,.4,17,color=MUTED)
 takeaway(s,'Phase 1 identifies where capacity is lost. Phase 2 tests whether flexible modes can recover it.')
 
-s=slide('Appendix • Interpretation and provenance','What these results establish—and what remains open','docs/architecture.md; docs/verification.txt; results_study128/validation/validation_report.json',
+s=slide('Appendix • Interpretation and provenance','What these results establish—and what remains open','docs/architecture.md; docs/verification.txt; results/study128/validation/validation_report.json',
 'All numerical results come from saved local experiment artifacts. No new benchmark sweep was run. The original proposal uses schematic 100/50/25 percent occupancy illustrations; those are not the temporal utilization metric used here. The simulator has no memory latency, SRAM conflicts, weight-load overlap or numerical overflow model. The 128x128 baseline mean is 11.490%, capacity-weighted 23.033%; the common 107-shape subset has 23.444% capacity-weighted utilization. Different workload sets must not be mixed. Source hashes bind the caches to the fixed simulator; this presentation does not modify those files.')
 card(s,.75,1.9,5.8,3.95,'Established in Phase 1','Cycle-by-cycle fixed-array behavior\nShape-dependent losses and tail penalties\nBuffer / wave tradeoffs\nConsistency checks against direct runs')
 card(s,6.75,1.9,5.8,3.95,'Still to demonstrate','Concurrent split-mode speedup\nRouting, reduction and switching costs\nMemory-system performance\nRTL area, power and timing',AMBER)

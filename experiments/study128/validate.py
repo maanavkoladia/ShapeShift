@@ -158,7 +158,7 @@ def check_config(cfg, failures):
 def prior_cross_check(rows64):
     """Read-only: the 64x64_w128 comparison rows vs. the prior study's CSV."""
     prior = {}
-    with (ROOT / "results/gemm_utilization_64x64.csv").open(newline="") as handle:
+    with (ROOT / "results/baseline64/gemm_utilization_64x64.csv").open(newline="") as handle:
         for raw in csv.DictReader(handle):
             prior[(int(raw["M"]), int(raw["K"]), int(raw["N"]))] = raw
     shared = sorted(set(prior) & set(rows64))

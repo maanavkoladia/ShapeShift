@@ -82,13 +82,13 @@ Measure the multicast cost of each legal plan on one GEMM:
 
 Use the faster planner with the existing unicast predictor:
 
-    python -m scripts.cli.schedule_model --phase decode --context 256 --hidden 1024 --heads 16 --feed-forward 4096 --policy optimal --io-words-per-cycle 128 --predictor results_cnn_mapping/cycle_predictor.json
+    python -m scripts.cli.schedule_model --phase decode --context 256 --hidden 1024 --heads 16 --feed-forward 4096 --policy optimal --io-words-per-cycle 128 --predictor results/cnn_mapping/cycle_predictor.json
 
 Predicted CLI results label their cycle source. The saved predictor covers
 unicast at the two trained I/O rates, 32 and 128 words per cycle, and a
 reduction rate of 128 adds per cycle. Multicast schedules use measured costs.
 
-[Planning latency](../results_performance/planning.csv),
-[context buckets](../results_performance/buckets.csv),
-[multicast comparison](../results_performance/multicast.csv), and the
-[manifest](../results_performance/manifest.json) record the full results.
+[Planning latency](../results/performance/planning.csv),
+[context buckets](../results/performance/buckets.csv),
+[multicast comparison](../results/performance/multicast.csv), and the
+[manifest](../results/performance/manifest.json) record the full results.

@@ -16,7 +16,7 @@ vivado*.log
 *.fdb_latexmk
 *.fls
 *.log
-!results*/**/*.log
+!/results/**/*.log
 *.out
 *.nav
 *.snm

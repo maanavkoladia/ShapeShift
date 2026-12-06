@@ -1,7 +1,7 @@
 # Frozen predictor evaluation on new workloads
 
 This experiment tests the trained 16-unit MLP on VGG-16 and a larger decoder
-configuration. It loads the [saved predictor](../results_cnn_mapping/cycle_predictor.json)
+configuration. It loads the [saved predictor](../results/cnn_mapping/cycle_predictor.json)
 without updating its weights. The benchmark records its hash and any exact
 GEMM shapes that overlap the earlier training data.
 
@@ -39,7 +39,7 @@ cycles relative to the fixed 128×128 array as follows.
 | Decoder prefill | 1.3% | 0.0% |
 | Decoder decode | 38.8% | 22.0% |
 
-[Execution savings figure](../results_generalization/execution_savings.png)
+[Execution savings figure](../results/generalization/execution_savings.png)
 
 At 128 shared I/O words per cycle and a 16-cycle transition, the cold planning
 times and measured schedule gaps were:
@@ -50,7 +50,7 @@ times and measured schedule gaps were:
 | Decoder prefill | 48 → 14 | 17.3 s | 11.9 s | 12.0 s | 0.000% | 0.000% |
 | Decoder decode | 48 → 18 | 8.9 s | 5.1 s | 5.3 s | 0.025% | 0.000% |
 
-[Profiling tradeoff figure](../results_generalization/profiling_tradeoff.png)
+[Profiling tradeoff figure](../results/generalization/profiling_tradeoff.png)
 
 The heuristic tied the MLP shortlist in 20 of 30 bandwidth and switch
 scenarios and produced fewer cycles in the other 10. Both shortlists stayed
@@ -72,8 +72,8 @@ budgets, exhaustive ordering, and frozen model and source hashes.
     python -m unittest -v scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
     python -m scripts.checks.verify_model
 
-[Comparison CSV](../results_generalization/comparison.csv) contains the
-bandwidth and switching-cost sweep. The [cold timings](../results_generalization/timings.csv),
-[per-plan profiles](../results_generalization/profiles.csv), and
-[manifest](../results_generalization/manifest.json) record the underlying
+[Comparison CSV](../results/generalization/comparison.csv) contains the
+bandwidth and switching-cost sweep. The [cold timings](../results/generalization/timings.csv),
+[per-plan profiles](../results/generalization/profiles.csv), and
+[manifest](../results/generalization/manifest.json) record the underlying
 measurements and frozen-model provenance.

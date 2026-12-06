@@ -15,7 +15,7 @@ The same data and port rates apply to every policy, and mode changes happen
 between jobs.
 
 Every run is a checked RTL simulation: outputs, per-cycle MAC map and timing
-are compared with systolic.Simulator. Results go to rtl/study/results/.
+are compared with systolic.Simulator. Results go to results/rtl/.
 
     python3 rtl/study/run_study.py
 """
@@ -37,7 +37,7 @@ from systolic import Gemm  # noqa: E402
 from systolic.fabric import Fabric, FabricConfig  # noqa: E402
 from systolic.fast_scheduler import optimal_plans_fast  # noqa: E402
 
-OUT = HERE / "results"
+OUT = ROOT / "results" / "rtl"
 NWR = 16
 PLAN = dict(combined="combined", row="split_rows", col="split_cols", four="split_four")
 MODE_OF = {v: k for k, v in PLAN.items()}

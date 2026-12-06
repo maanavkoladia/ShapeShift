@@ -39,17 +39,17 @@ and configuration. Changing the simulator requires a new cache/output directory.
 
 ## Outputs and reproducibility
 
-- `results/gemm_utilization_64x64.csv`: 50,071 unique (M,K,N) records. Category
+- `results/baseline64/gemm_utilization_64x64.csv`: 50,071 unique (M,K,N) records. Category
   membership is a semicolon-separated set, allowing overlap without duplicate rows.
-- `results/measured_waves.jsonl`: raw per-wave original simulator summaries and
+- `results/baseline64/measured_waves.jsonl`: raw per-wave original simulator summaries and
   all 4096 PE counts, compressed as base64(zlib(little-endian uint64 array)).
   `measured_waves.pe_counts(record)` decodes a record. Summing the recorded PE
   counts over a GEMM's waves reconstructs the GEMM's per-PE activity totals.
-- `results/composition_validation.json`: direct-versus-cached equality checks.
-- `results/dataset_validation.json`: coverage, raw PE-counter integrity, and two
+- `results/baseline64/composition_validation.json`: direct-versus-cached equality checks.
+- `results/baseline64/dataset_validation.json`: coverage, raw PE-counter integrity, and two
   additional full-size DNN checks from `python experiments/verify_results.py`.
-- `results/manifest.json`: source/configuration hashes, CSV hash, runtime context.
-- `results/analysis.md`, `summary.json`, and six PNG figures.
+- `results/baseline64/manifest.json`: source/configuration hashes, CSV hash, runtime context.
+- `results/baseline64/analysis.md`, `summary.json`, and six PNG figures.
 
 Re-running resumes from the measured-wave cache. If manually interrupting during
 a cache write, remove any incomplete final JSONL line before resuming. Existing

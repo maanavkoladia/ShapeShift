@@ -157,7 +157,7 @@ def write_csv(path, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results_fabric"))
+    parser.add_argument("--output", type=Path, default=Path("results/fabric"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     started = perf_counter()

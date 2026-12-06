@@ -1,6 +1,6 @@
 param(
-    [string]$Results = "results_generalization",
-    [string]$CnnResults = "results_cnn_mapping"
+    [string]$Results = "results/generalization",
+    [string]$CnnResults = "results/cnn_mapping"
 )
 
 $ErrorActionPreference = "Stop"

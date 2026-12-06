@@ -16,19 +16,19 @@ python -B -m scripts.cli.schedule_prototype --gemm 8 4 8 --gemm 3 9 5 --multicas
 ```
 
 The first command preserves snapshots of the existing RTL measurements and
-frozen predictor under `results_next_steps/inputs/`. Later runs reuse those
+frozen predictor under `results/next_steps/inputs/`. Later runs reuse those
 snapshots rather than following concurrent RTL edits. Use a new `--output`
 directory to evaluate a newer set of RTL measurements. The input profile JSON
 comes from `rtl/build/study/profile_config/results.json`; it must exist for a
 first run. Checked-in experiment snapshots make the existing run reproducible
 without a new Verilator build.
 
-Start with [the generated results](../results_next_steps/analysis.md).
-[The manifest](../results_next_steps/manifest.json) records source hashes,
-input hashes, budgets, and experiment sizes. [The audit](../results_next_steps/summary.json)
+Start with [the generated results](../results/next_steps/analysis.md).
+[The manifest](../results/next_steps/manifest.json) records source hashes,
+input hashes, budgets, and experiment sizes. [The audit](../results/next_steps/summary.json)
 checks those hashes, cycle accounting, oracle bounds, and all 192 new large-array
 profiles against the earlier independently saved generalization study.
-[Regression output](../results_next_steps/verification.txt) records 41 passing
+[Regression output](../results/next_steps/verification.txt) records 41 passing
 unit tests and seven original-model audit cases.
 
 ## Result-port-aware scheduling

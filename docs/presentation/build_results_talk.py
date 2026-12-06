@@ -52,7 +52,7 @@ def takeaway(s,t):
 
 @lru_cache(None)
 def data(cfg):
-    with (ROOT/f'results_study128/csv/gemm_{cfg}.csv').open(newline='') as f:
+    with (ROOT/f'results/study128/csv/gemm_{cfg}.csv').open(newline='') as f:
         return {(int(r['M']),int(r['K']),int(r['N'])):r for r in csv.DictReader(f)}
 
 def common(cfg):return [r for r in data(cfg).values() if 'comparison' in r['categories'].split(';')]
@@ -139,7 +139,7 @@ takeaway(s,'Two controls: fixed wave length, then fixed A-input and output buffe
 s=slide('Loading and empty columns waste capacity differently',
     '128×128 array, wave_rows=128 • Each bar accounts for 100% of available PE-cycles',60,
     'The bars use the measured capacity components, normalized by all physical PEs times total cycles. In the aligned case, every row and column participates, but only 25.1% of capacity performs useful MACs: weight loading takes 25.1% and pipeline fill/drain accounts for 49.8%. The narrow case uses M=1024,K=128,N=8; most columns never compute in each wave. Increasing the total stream length does not make those missing columns useful. This distinction matters for the design: longer streams address repeated temporal overhead, whereas adapting effective width targets spatial waste. Weight loading is serial and every output drains through the full physical height in our model. These fractions describe idle PE-cycle capacity, not successive wall-clock phases, and they are not a universal accelerator efficiency limit.',
-    'results_study128/csv/gemm_128x128_w128.csv; docs/architecture.md')
+    'results/study128/csv/gemm_128x128_w128.csv; docs/architecture.md')
 components=[('Useful MACs','cap_useful_macs',BLUE),('Weight loading','cap_preload_idle',GOLD),('Fill / drain','cap_exec_temporal_idle',PURPLE),('Unused columns','cap_spatial_unused_cols',LIGHT)]
 for y,label,shape in [(2.4,'Aligned\n(128, 128, 128)',(128,128,128)),(4.1,'Narrow output\n(1024, 128, 8)',(1024,128,8))]:
     rr=data('128x128_w128')[shape]; cap=int(rr['capacity_pe_cycles']); x=3.4
@@ -159,7 +159,7 @@ takeaway(s,'The mapper needs to distinguish empty columns from short-stream over
 s=slide('Crossing a tile boundary creates a costly tail',
     '128 → 129 on one axis; other axes stay at 128 • Aligned baseline: 25.10% utilization',60,
     'The aligned reference has 25.10% overall utilization and takes 510 cycles. Increasing M creates an extra wave with only one input row. Increasing K creates a second K tile with only one active row, while sums still drain through all 128 physical rows. Increasing N creates a second N tile with only one active column. The costs are not identical: the K tail doubles total time, while the M and N examples take 893 cycles. The useful work increases by only 1/128, under one percent, in each case. That is why the workload generator probes 127/128/129 and other boundaries rather than testing only powers of two. These examples tell us what to test in a smaller-core mode; they do not yet demonstrate that a concurrent split removes the cost.',
-    'results_study128/csv/gemm_128x128_w128.csv: aligned and three trace_case tails')
+    'results/study128/csv/gemm_128x128_w128.csv: aligned and three trace_case tails')
 for x,axis,shape,cause in [(.8,'M → 129',(129,128,128),'One-row extra wave'),(4.95,'K → 129',(128,129,128),'One active row in the tail'),(9.1,'N → 129',(128,128,129),'One active column in the tail')]:
     rr=data('128x128_w128')[shape]
     tx(s,axis,x,2.2,3.5,.5,26,True)
@@ -172,7 +172,7 @@ takeaway(s,'Less than 1% more work can trigger 75–100% more cycles in this bas
 s=slide('Longer waves help long sequences—not small batches',
     '128×128 array • Same projection dimensions: K=N=4096 • Overall utilization',65,
     'Each line changes only the number of streamed rows M while using the same K=N=4096 projection. All six wave limits come directly from the experiment CSVs. The long-sequence case climbs as longer waves amortize repeated preload and fill/drain. The M=1 and M=32 lines are flat: even the shortest tested wave accommodates those rows, so more buffering cannot help them. For M=2048, going from wave_rows=128 to 1024 cuts total cycles from 8,355,840 to 2,879,488 and raises utilization from 25.1% to 72.8%. That requires eight times the capacity in each input and output buffer. For a future mapper, wave length is therefore a resource-dependent decision, and short streams remain a reason to test a different execution organization.',
-    'results_study128/csv/gemm_128x128_w{32,64,128,256,512,1024}.csv')
+    'results/study128/csv/gemm_128x128_w{32,64,128,256,512,1024}.csv')
 waves=[32,64,128,256,512,1024]
 series=[]
 for m,col in [(2048,BLUE),(32,TEAL),(1,BLACK)]:
@@ -190,7 +190,7 @@ takeaway(s,'More buffering addresses long streams; it does not solve short-strea
 s=slide('Smaller arrays are busier—but take longer to finish',
     'Same 107 GEMMs • Fixed wave_rows=128 • Different array sizes have different PE counts',65,
     'Here the workload set is identical across every array. Weighted utilization is total useful MACs divided by total PE-cycle capacity, while total cycles sums completion times over the 107 cases. Small arrays amortize their shorter pipelines better and have higher utilization, but supply fewer processing elements. The 16x16 array reaches about 71.8% utilization and takes 2.26 billion cycles; the 256x256 array reaches only 13.2% but takes 48.1 million. A particularly relevant comparison is 64x64 versus 128x128: the smaller array is better utilized, but takes about 2.46 times the aggregate cycles. This does not measure four concurrent 64x64 cores. It establishes why we must keep total compute resources constant and evaluate concurrent completion before claiming partitioning improves performance.',
-    'results_study128 CSVs, comparison subset, square sizes with w128')
+    'results/study128 CSVs, comparison subset, square sizes with w128')
 tx(s,'Array',.8,2.0,1.5,.4,18,True)
 tx(s,'Weighted utilization',2.9,2.0,4.0,.4,18,True)
 tx(s,'Total cycles (millions)',7.6,2.0,4.9,.4,18,True)
@@ -207,7 +207,7 @@ takeaway(s,'Four smaller cores must earn a speedup together; per-core utilizatio
 s=slide('Equal PE count, different shapes, different winners',
     'Layer-inspired cases • 16,384 PEs each • w=128 • Total cycles; highlighted cell is fastest',65,
     'These three layer-inspired cases are in the common comparison set. A 1x1 CNN expansion with small K=64 benefits from the shorter 64-row, wider array. A stem convolution with N=64 and K=147 benefits from the 256-row, 64-column array because it avoids a second K tile. A 3x3 layer with N=128 favors the square array. The precise counts are taken from the fixed-wave CSVs. This is stronger evidence than comparing different PE budgets: geometry alone changes the best configuration. However, buffer requirements still differ under fixed wave length, and the next slide controls them. These rectangles are separate monolithic arrays; 64x256 and 256x64 are not assumed to be realizable merely by cutting a physical 128x128 square. The result motivates shape-aware mapping rather than prescribing a physical routing topology.',
-    'results_study128 CSVs: 64x256_w128, 128x128_w128, 256x64_w128; workloads.py DNN')
+    'results/study128 CSVs: 64x256_w128, 128x128_w128, 256x64_w128; workloads.py DNN')
 cols=[4.8,7.45,10.1]
 for x,label in zip(cols,['64×256','128×128','256×64']):tx(s,label,x,2.05,2.2,.5,24,True,True)
 cases=[('CNN 1×1 expansion',(3136,64,256)),('CNN stem',(12544,147,64)),('CNN 3×3 layer',(784,1152,128))]
@@ -224,8 +224,8 @@ takeaway(s,'No single aspect ratio wins these cases; the workload must guide the
 s=slide('Buffer limits change which shape wins',
     'Fixed-buffer policy: cap both A-input and output storage at 16,384 words each',60,
     'The top row repeats the equal-PE comparison with wave_rows fixed at 128. The two rectangles need asymmetric buffers: 8,192/32,768 words or 32,768/8,192 words, compared with 16,384/16,384 for the square. The bottom row caps each buffer at 16,384 words, so the rectangles drop to wave_rows=64 while the square stays at 128. The square rises from 11 sole wins to 75, and the tall rectangle goes from 10 to zero. This does not establish that the square always wins: the wide rectangle still has 13 sole wins. The key lesson is experimental fairness. A candidate shape can lose its advantage when the wave length must fit the available storage. Future split modes must share an aggregate budget rather than silently receiving a full buffer allocation per core.',
-    'results_study128/derived/equal_pe_winners.csv; experiments/study128/configs.py')
-with (ROOT/'results_study128/derived/equal_pe_winners.csv').open(newline='') as f: winners=list(csv.DictReader(f))
+    'results/study128/derived/equal_pe_winners.csv; experiments/study128/configs.py')
+with (ROOT/'results/study128/derived/equal_pe_winners.csv').open(newline='') as f: winners=list(csv.DictReader(f))
 counts={}
 for policy in ['fixed_wave','fixed_buffer']:
     rr=[r for r in winners if r['policy']==policy]; assert len(rr)==107
@@ -249,7 +249,7 @@ takeaway(s,'Fair comparison requires equal buffer budgets—not just equal numbe
 s=slide('The data gives us three priorities for the mapper',
     'Design implications from Phase 1; split-mode benefits still need to be measured',55,
     'This is the transition from results to the architecture. First, short M and thin K/N tails motivate testing smaller effective subarrays that reduce traversal costs or fit the active dimensions. Second, large M benefits from overhead amortization, so combined modes and longer feasible waves remain candidates rather than splitting everything. Third, storage limits must be applied before ranking modes, because they can alter the attainable wave length and the preferred shape. M is temporal in this stationary-RHS model, K maps to rows, and N to columns. These are candidate features and experiments, not thresholds learned from the current dataset. A mapper must also know whether it can distribute enough work to keep multiple cores active and what broadcast or reduction is required.',
-    'results_study128/analysis.md §§3–7; proposed Phase 2 implications')
+    'results/study128/analysis.md §§3–7; proposed Phase 2 implications')
 for y,evidence,action in [(2.2,'Short streams and thin tails','Test smaller effective subarrays'),(3.5,'Long streams amortize overhead','Retain combined / longer-wave options'),(4.8,'Buffer limits change the winner','Rank only modes that fit the budget')]:
     tx(s,evidence,.85,y,5.1,.8,25,True)
     tx(s,'→',6.1,y,.6,.6,28,True)

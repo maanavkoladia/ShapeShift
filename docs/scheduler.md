@@ -77,12 +77,12 @@ fixed-array speed for these GEMMs.
 - [Scheduler tests](../scripts/checks/verify_scheduler.py) compare with exhaustive search on
   80 short sequences and cover lookahead, changing K plans without switching
   geometry, profile reuse, cycle accounting, and workload dimensions.
-- [Comparison](../results_scheduler/comparison.csv) covers four policies,
+- [Comparison](../results/scheduler/comparison.csv) covers four policies,
   two workloads, three shared I/O scenarios, and five switch costs.
-- [Reference schedules](../results_scheduler/reference_schedules.csv) give
+- [Reference schedules](../results/scheduler/reference_schedules.csv) give
   the full per-layer traces at 128 I/O words per cycle and a 16-cycle switch.
-- [Plan profiles](../results_scheduler/profiles.csv) and the
-  [run manifest](../results_scheduler/manifest.json) record the cost table and
+- [Plan profiles](../results/scheduler/profiles.csv) and the
+  [run manifest](../results/scheduler/manifest.json) record the cost table and
   reproducibility inputs.
 
 The benchmark completed in 23.02 seconds and saved 288 plan profiles, 120

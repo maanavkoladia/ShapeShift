@@ -13,7 +13,7 @@ routed timing exists yet (priority 3 needs a full Vivado install), so all
 comparisons assume a common clock.
 
 ```bash
-python3 rtl/study/run_study.py        # ~1 minute; writes rtl/study/results/
+python3 rtl/study/run_study.py        # ~1 minute; writes results/rtl/
 ```
 
 ## What was added to the RTL and testbench
@@ -64,7 +64,7 @@ Grid:
 - Shapes: the (8,4,8) fixture, aligned (16,8,8), narrow-N (16,8,2) and
   short-K (16,2,8).
 
-Data: [port_sweep.csv](results/port_sweep.csv).
+Data: [port_sweep.csv](../../results/rtl/port_sweep.csv).
 
 ### Why the fixture flips: the cycle breakdown
 
@@ -81,7 +81,7 @@ At P = 2, W = 8 (roughly the original prototype's port rate):
 | four-way | 81 | 64 | 1 | 0 | 14 | 2 | 128 / 128 |
 | four-way + multicast | **49** | 32 | 1 | 0 | 14 | 2 | 64 / 128 |
 
-![cycle breakdown](results/port_breakdown_P2_W8.svg)
+![cycle breakdown](../../results/rtl/port_breakdown_P2_W8.svg)
 
 Load, not compute, sets the full-job time at prototype port rates:
 
@@ -121,7 +121,7 @@ every tested P up to 16.
 - **Multicast wins at every rate.** Four-way and row split with multicast
   win at every tested rate, including 0.5 words/cycle.
 
-![fixture flip map](results/port_flip_fixture.svg)
+![fixture flip map](../../results/rtl/port_flip_fixture.svg)
 
 Each heat map shows the fixed array's cycles divided by the best
 configurable mode's cycles. The left panel allows unicast only; the right
@@ -140,16 +140,16 @@ design never does worse than a tie.
 
 The multicast panels for the other shapes:
 
-- **short-K (16,2,8)** ([map](results/port_flip_short-K.svg)): the split
+- **short-K (16,2,8)** ([map](../../results/rtl/port_flip_short-K.svg)): the split
   modes win with multicast in all 30 cells, by 1.04× to 1.91×. Unicast row
   split already wins for P ≥ 2 at W ≥ 2.
-- **aligned (16,8,8)** ([map](results/port_flip_aligned.svg)): no split
+- **aligned (16,8,8)** ([map](../../results/rtl/port_flip_aligned.svg)): no split
   helps. The configurable design falls back to combined and ties, except 6
   cells where it wins by at most 1.02×. With K = 8 on a split core (R = 4), four-way needs two
   serial K waves. Those waves bring two descriptors and twice the
   partial-output traffic. At P = 2, W = 8 four-way + multicast takes 146
   cycles against 135 fixed, even though compute is 36 against 38.
-- **narrow-N (16,8,2)** ([map](results/port_flip_narrow-N.svg)): at most
+- **narrow-N (16,8,2)** ([map](../../results/rtl/port_flip_narrow-N.svg)): at most
   1.02× (multicast, 15 of 30 cells). The reason is the same K = 8 depth. Unicast column split is
   1.83× *slower* (192 against 105 cycles), because it duplicates A and splits
   only two columns.
@@ -188,8 +188,8 @@ and mode changes happen between jobs. The policies:
 - `rtl_oracle`: the same optimizer over RTL-measured per-GEMM costs for
   every (mode, mapping) pair. No executed policy beat it.
 
-Data: [replay.csv](results/replay.csv).
-Figures: [unicast](results/replay_unicast.svg), [multicast](results/replay_multicast.svg).
+Data: [replay.csv](../../results/rtl/replay.csv).
+Figures: [unicast](../../results/rtl/replay_unicast.svg), [multicast](../../results/rtl/replay_multicast.svg).
 
 Speedup over fixed across the 12 sequence × port settings:
 
@@ -200,7 +200,7 @@ Speedup over fixed across the 12 sequence × port settings:
 | python_modes_balanced | 0.991× | 5 / 6 | 0.859× | 1.045× | 8 / 4 | 0.885× |
 | rtl_oracle | **1.069×** | 12 / 0 | 1.012× | **1.116×** | 12 / 0 | 1.022× |
 
-![replay](results/replay_multicast.svg)
+![replay](../../results/rtl/replay_multicast.svg)
 
 **Findings**
 

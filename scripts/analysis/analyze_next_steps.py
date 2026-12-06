@@ -93,7 +93,7 @@ def analyze(out,verify):
         assert isclose(median(values),float(row['median_ms']),rel_tol=1e-10)
         assert isclose(values[29],float(row['p95_ms']),rel_tol=1e-10)
     profiles=read(out/'planning_profiles.csv')
-    prior=read(ROOT/'results_generalization/profiles.csv')
+    prior=read(ROOT/'results/generalization/profiles.csv')
     prior_idx={(r['workload'],r['m'],r['k'],r['n'],r['plan']):r['cycles'] for r in prior if r['bandwidth']=='128'}
     aliases=dict(vgg16='vgg16',prefill='decoder_prefill',decode='decoder_decode')
     for r in profiles:
@@ -152,7 +152,7 @@ def analyze(out,verify):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output',type=Path,default=ROOT/'results_next_steps')
+    parser.add_argument('--output',type=Path,default=ROOT/'results/next_steps')
     parser.add_argument('--verify',action='store_true')
     args=parser.parse_args()
     analyze(args.output,args.verify)

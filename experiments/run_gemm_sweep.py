@@ -24,7 +24,7 @@ from workloads import workloads
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers",type=int,default=min(8,os.cpu_count() or 1))
-    parser.add_argument("--output-dir",type=Path,default=ROOT/"results")
+    parser.add_argument("--output-dir",type=Path,default=ROOT/"results/baseline64")
     parser.add_argument("--direct",action="store_true",help="Run every full GEMM without memoization (much slower)")
     parser.add_argument("--skip-plots",action="store_true")
     args = parser.parse_args()

@@ -111,19 +111,19 @@ profiles for matched budgets within each size and recomputed each of the
     python -m unittest -v scripts.checks.verify_partitions scripts.checks.verify_replay scripts.checks.verify_memory scripts.checks.verify_performance scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
     python -m scripts.checks.verify_model
 
-- [Fine-grid comparison](../results_partitions/fine_comparison.csv) includes
+- [Fine-grid comparison](../results/partitions/fine_comparison.csv) includes
   wave tuning, mode choices, profile counts, and planning medians.
-- [Geometry sensitivity](../results_partitions/geometry_sensitivity.csv)
+- [Geometry sensitivity](../results/partitions/geometry_sensitivity.csv)
   tests each added geometry independently and all five together. The
   legacy modes remain available in every arm.
-- [Scaling comparison](../results_partitions/scale_comparison.csv) reports
+- [Scaling comparison](../results/partitions/scale_comparison.csv) reports
   fixed and adaptive cycles within each size.
 
 ## Evidence for the report and presentation
 
 | Claim | Evidence and scope |
 |---|---|
-| Shape determines where a fixed array loses capacity | The fixed-array sweeps isolate short M waves, shallow K tiles, and narrow N tiles. [Baseline analysis](../results_study128/analysis.md) |
+| Shape determines where a fixed array loses capacity | The fixed-array sweeps isolate short M waves, shallow K tiles, and narrow N tiles. [Baseline analysis](../results/study128/analysis.md) |
 | Adaptivity can improve cycle count after matching memory capabilities | Both architectures choose their memory policy per layer from the same menu. Cycle savings span 11.8%–29.5% across the reported cases. [Matched memory results](memory_experiments.md) |
 | Caching resolves a practical planning bottleneck in the tested replay | Warm 64-token plans match the measured sequence oracle in the six stress cases. The cold mixed-decode comparison shows what happens when solving is on the request path. [Replay results](replay.md) |
 | The neural planner and heuristic have different advantages | The heuristic matches or beats the MLP shortlist at equal profile budgets in the independent sweep. The frozen MLP alone chooses a near-optimal schedule with zero target profiles. [Generalization results](generalization.md) |

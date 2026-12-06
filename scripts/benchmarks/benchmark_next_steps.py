@@ -51,10 +51,10 @@ def snapshot(output):
     dest = output / "inputs"
     dest.mkdir(parents=True, exist_ok=True)
     sources = {
-        "ports.csv": "rtl/study/results/port_sweep.csv",
-        "replay.csv": "rtl/study/results/replay.csv",
+        "ports.csv": "results/rtl/port_sweep.csv",
+        "replay.csv": "results/rtl/replay.csv",
         "rtl_profiles.json": "rtl/build/study/profile_config/results.json",
-        "predictor.json": "results_cnn_mapping/cycle_predictor.json",
+        "predictor.json": "results/cnn_mapping/cycle_predictor.json",
     }
     for name, source in sources.items():
         target = dest/name
@@ -274,7 +274,7 @@ def planning_experiments(output):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output",type=Path,default=ROOT/"results_next_steps")
+    parser.add_argument("--output",type=Path,default=ROOT/"results/next_steps")
     parser.add_argument("--skip-planning",action="store_true")
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)

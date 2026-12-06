@@ -20,7 +20,7 @@ can run as one array or as 2/4 smaller cores, chosen per GEMM, to cut total cycl
 
   Benchmark entry points live in `scripts/benchmarks/`, with analysis in
   `scripts/analysis/` and verification in `scripts/checks/`. Each study
-  writes to a `results_*/` directory. The narrative is in `docs/*.md`.
+  writes to a subdirectory of `results/`. The narrative is in `docs/*.md`.
 - **RTL** (`rtl/`): a 64-PE SystemVerilog fabric (four 4×4 blocks), plus a fixed
   8×8 baseline built from the same source. Both are checked every clock against
   `systolic/model.py` in Verilator. `rtl/study/` holds the multicast, port-sweep and
@@ -34,9 +34,8 @@ can run as one array or as 2/4 smaller cores, chosen per GEMM, to cut total cycl
 - **Never modify `systolic/model.py`.** Its SHA-256
   (`3ab1900c038dd794d325341bce476b7b676b7694c10b50298744791d6023e373`) is bound
   into every manifest and wave cache. Changing it invalidates all results.
-- **Do not edit or regenerate `results/`** (the prior 64×64 study) or the
-  scripts whose hashes it records (`experiments/*.py`), unless fixing a
-  demonstrated error.
+- **Do not edit or regenerate `results/baseline64/`** (the prior 64×64 study).
+  Its manifest records the sources used for the original run.
 - Keep fixed-array experiments independent of the Phase 2 fabric and mapper.
   Phase 2 measures core waves through the same simulator and composes parallel
   rounds in a separate module. Memoization is allowed only for identical,
@@ -64,7 +63,7 @@ python3 -m scripts.cli.simulate --m 128 --k 64 --n 64             # single GEMM,
 .venv/bin/python experiments/run_gemm_sweep.py        # prior 64x64 study (don't rerun)
 ```
 
-## 128×128 study (`experiments/study128/` → `results_study128/`)
+## 128×128 study (`experiments/study128/` → `results/study128/`)
 
 Run every step from the repo root with `.venv/bin/python`, in this order:
 
@@ -108,18 +107,18 @@ Run every step from the repo root with `.venv/bin/python`, in this order:
 ## Phase 2 software and RTL commands
 
 ```bash
-python -B -m scripts.analysis.analyze_next_steps --verify   # 41 unit tests + model audit (~2 s); see results_next_steps/verification.txt
+python -B -m scripts.analysis.analyze_next_steps --verify   # 41 unit tests + model audit (~2 s); see results/next_steps/verification.txt
 python -B -m scripts.benchmarks.benchmark_<study>             # fabric, scheduler, cnn, learned, generalization, memory, replay,
                                            # partitions, small_models, performance, next_steps
 python3 rtl/run_regression.py              # needs Verilator 5 (--timing) + C++20; rtl/scripts/fetch_tools.sh on Ubuntu
-python3 rtl/study/run_study.py             # RTL port sweep + replay (~1 min); writes rtl/study/results/
+python3 rtl/study/run_study.py             # RTL port sweep + replay (~1 min); writes results/rtl/
 ```
 
 - Verilator is not installed on this machine, so RTL numbers come from
-  `rtl/RESULTS.md` and `rtl/study/results/*.csv`. Do not claim a fresh RTL rerun.
+  `rtl/RESULTS.md` and `results/rtl/*.csv`. Do not claim a fresh RTL rerun.
 - No synthesis or routed timing exists: the Vivado scripts were never run. Every
   speedup is in cycles at a common clock.
-- Host planning times in `results_next_steps/` were measured on a Windows Intel host
+- Host planning times in `results/next_steps/` were measured on a Windows Intel host
   (CPython 3.11.7). They are not reproducible here; cycle counts are deterministic.
 
 ## Report and presentation
@@ -135,7 +134,7 @@ python3 presentation/count_words.py # per-speaker word count / timing for script
   phase-one fixed-array kernel profiling. Superseded report drafts remain in
   Git history.
 - **Every number in the report, slides and script must trace to a file in
-  `results*/`, `rtl/study/results/`, or `rtl/RESULTS.md`.** Don't round values
+  `results/` or `rtl/RESULTS.md`.** Don't round values
   beyond what the source shows: write "21.2–29.5%", not "21–30%".
 - **The report prints no file paths, "Source:" lines, or repo/GitHub links**, and
   cites only outside literature (no team proposal/update decks). Keep traceability

@@ -190,7 +190,7 @@ def frame_box(slide, x, y, w, h, color=STONE):
 def wave_timeline(slide):
     """Per-wave preload/execute timelines for M = 128 and 129 (K = N = 128), from the study CSV."""
     R = 128
-    data = {int(r["M"]): r for r in rows("results_study128/csv/gemm_128x128_w128.csv")
+    data = {int(r["M"]): r for r in rows("results/study128/csv/gemm_128x128_w128.csv")
             if r["K"] == r["N"] == "128" and r["M"] in {"128", "129"}}
     x0, scale = 2.55, 9.0 / 1000
     for tick in (0, 250, 500, 750, 1000):
@@ -341,7 +341,7 @@ def boundary_slide(deck):
 
 def multicast_path(slide):
     """Operand-storage write path, unicast vs multicast (rtl/src/ss_fabric.sv, rtl/README.md)."""
-    ports = {r["variant"]: r for r in rows("rtl/study/results/port_sweep.csv")
+    ports = {r["variant"]: r for r in rows("results/rtl/port_sweep.csv")
              if r["shape"].startswith("fixture") and r["P"] == "2" and r["W"] == "8"}
     for i, (heading, transfers, key) in enumerate([
         ("Unicast", [("edge 0, mcast 0", [0]), ("edge 1, mcast 0", [1])], "four"),
@@ -446,7 +446,7 @@ def build():
 
     fixed_wave = {
         int(row["M"]): int(row["cycles"])
-        for row in rows("results_study128/csv/gemm_128x128_w128.csv")
+        for row in rows("results/study128/csv/gemm_128x128_w128.csv")
         if row["N"] == row["K"] == "128" and row["M"] in {"128", "129"}
     }
     slide = make_slide(deck, "Motivation: one extra row costs another wave", "Fixed 128 × 128 software model  |  K = N = 128  |  128-row wave limit")
@@ -531,7 +531,7 @@ def build():
     slide = make_slide(deck, "What multicast changes", "Split cores sharing an operand each need a copy. Shown: the two A banks.")
     multicast_path(slide)
 
-    ports = {row["variant"]: row for row in rows("rtl/study/results/port_sweep.csv")
+    ports = {row["variant"]: row for row in rows("results/rtl/port_sweep.csv")
              if row["shape"].startswith("fixture") and row["P"] == "2" and row["W"] == "8"}
     slide = make_slide(deck, "Multicast made four-way splitting pay off", "RTL simulation  |  GEMM (8, 4, 8)  |  2 input / 8 output words per cycle")
     phase_colors = [("load", STONE), ("accept", INK), ("compute", ORANGE), ("out_stall", "9CADB7")]
@@ -543,7 +543,7 @@ def build():
     ], 90, [0, 20, 40, 60, 80], "Cycles from first write to last accepted result")
     label(slide, .82, 6.05, 11.65, .5, "Multicast cut source writes from 128 words to 64.", 22, INK, True)
 
-    replay = rows("rtl/study/results/replay.csv")
+    replay = rows("results/rtl/replay.csv")
     fixed = {(r["seq"], r["P"], r["W"]): int(r["total"]) for r in replay if r["policy"] == "fixed"}
     slide = make_slide(deck, "Choosing when to split improved the replay", "RTL simulation  |  Geometric-mean speedup over fixed  |  12 settings per column")
     for x, name, width in [(1.00, "Policy", 5.5), (7.0, "Unicast", 1.75), (9.32, "Multicast", 2.25)]:
@@ -563,7 +563,7 @@ def build():
                   ORANGE if index == 2 else INK, index == 2)
     label(slide, .86, 5.78, 11.5, .46, "The RTL-profile scheduler beat fixed in all 12 multicast settings.", 21, INK, True)
 
-    memory = rows("results_memory/layer_tuned_comparison.csv")
+    memory = rows("results/memory/layer_tuned_comparison.csv")
     slide = make_slide(deck, "Cycle savings held with matched memory", "128 × 128 software model  |  Four workloads  |  Three bandwidth settings")
     for index, (key, name) in enumerate([
         ("resnet50", "ResNet-50"), ("vgg16", "VGG-16"),
@@ -578,7 +578,7 @@ def build():
               21, ORANGE, True)
     label(slide, .86, 5.83, 11.5, .51, "Fixed and adaptive could each tune memory policy per GEMM.", 21, INK, True)
 
-    predictor = {row["policy"]: row for row in rows("results_generalization/timings.csv")
+    predictor = {row["policy"]: row for row in rows("results/generalization/timings.csv")
                  if row["workload"] == "vgg16" and row["bandwidth"] == "128"}
     slide = make_slide(deck, "What the neural network actually predicts",
                        "A small host-side MLP estimates cycles for each candidate plan.")
@@ -603,7 +603,7 @@ def build():
           f"The heuristic used the same profile count and took {float(heuristic['seconds']):.1f} s.",
           20, GRAY)
 
-    plans = {row["policy"]: row for row in rows("results_next_steps/planning.csv")
+    plans = {row["policy"]: row for row in rows("results/next_steps/planning.csv")
              if row["workload"] == "decode" and row["clock_mhz"] == "1000" and row["uses"] == "1"}
     slide = make_slide(deck, "Planning overhead can erase a cycle win", "One illustrative decode step  |  Measured host time + modeled execution at assumed 1 GHz")
     legend(slide, [("GEMM execution", STONE, 1.48), ("Host planning", ORANGE, 1.30)])

@@ -74,7 +74,7 @@ def compare(rows, cases, memory_policies, fixed_mhz=None, adaptive_mhz=None, pla
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profiles", type=Path, default=Path("results_memory/profiles.csv"))
+    parser.add_argument("--profiles", type=Path, default=Path("results/memory/profiles.csv"))
     parser.add_argument("--switch-cycles", type=int, default=16,
                         help="Extra mode-switch cycles after the modeled wave has drained")
     parser.add_argument("--multicast-cycles", type=int, default=0,

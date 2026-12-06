@@ -58,7 +58,7 @@ def replay(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("results_partitions"))
+    parser.add_argument("--output", type=Path, default=Path("results/partitions"))
     args = parser.parse_args()
     rows = list(replay(read_csv(args.output / "fine_profiles.csv")))
     write_csv(args.output / "geometry_sensitivity.csv", rows)

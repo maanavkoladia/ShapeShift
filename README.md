@@ -19,9 +19,9 @@ The [editable PowerPoint](presentation/ShapeShift_UT_Final_Talk.pptx) includes s
 
 1. **A cycle-by-cycle, register-level simulator** of a stationary-RHS (weight-stationary) systolic
    array (`systolic/model.py`). It supplies the measured wave timing used by both phases.
-2. **The Phase 1 study on a 64×64 array** (`experiments/*.py` → `results/`). This is the first fixed
+2. **The Phase 1 study on a 64×64 array** (`experiments/*.py` → `results/baseline64/`). This is the first fixed
    baseline, characterized with about 50k GEMMs.
-3. **The 128×128 data-collection study** (`experiments/study128/` → `results_study128/`). It covers a
+3. **The 128×128 data-collection study** (`experiments/study128/` → `results/study128/`). It covers a
    128×128 baseline with an exhaustive M,N grid, a wave-length sweep, square array sizes, equal-PE
    rectangular arrays, and two explicit buffer policies.
 
@@ -55,7 +55,7 @@ The [editable PowerPoint](presentation/ShapeShift_UT_Final_Talk.pptx) includes s
 13. **The final scheduling study** checks an analytical cost model against saved RTL measurements,
     measures host planning overhead, and models two hardware extensions. The planning experiment
     uses a separate 128×128 software fabric. [Methods and reproduction](docs/next_steps_experiments.md)
-    and [results](results_next_steps/analysis.md).
+    and [results](results/next_steps/analysis.md).
 
 > Read [`docs/architecture.md`](docs/architecture.md) before interpreting any number. Agents and
 > contributors should also read [`CLAUDE.md`](CLAUDE.md) for the hard rules: never edit the simulator,
@@ -156,11 +156,11 @@ and rectangular arrays. The captured result is in `docs/verification.txt`.
 
 ## 2. Phase 1: 64×64 study
 
-`experiments/run_gemm_sweep.py` → `results/`. This study uses a fixed 64×64 array with
+`experiments/run_gemm_sweep.py` → `results/baseline64/`. This study uses a fixed 64×64 array with
 wave_rows = 128 and 50,071 unique GEMMs: an exhaustive M,N = 1..128 grid at K = 64/256/768, plus
 square, skinny, wide, irregular, and DNN-like categories. Main outcomes: mean utilization 16.08%,
 capacity-weighted 19.80%, and a best case of 40.25% for full (128,64,64) waves. Details are in
-[`results/analysis.md`](results/analysis.md) and [`experiments/README.md`](experiments/README.md).
+[`results/baseline64/analysis.md`](results/baseline64/analysis.md) and [`experiments/README.md`](experiments/README.md).
 These results are frozen. The 128×128 study does not modify or rerun them; it only cross-checks them
 read-only (§3.5).
 
@@ -317,7 +317,7 @@ Unused rows map to K, unused columns to N, and preload plus fill/drain to M (str
 | **Cached vs. direct** | uncached full-GEMM runs vs. memoized composition, **all counters and every PE count**. 4 shapes per config with tails on every axis, plus 6 more on the baseline, including (197,768,768) and (12544,147,64) | **78/78 pass across 18/18 configs** |
 | Precheck (gating) | 4 uncached GEMMs per config before any memoized measuring | 72/72 pass |
 | Direct traces | 7 traced cases: direct counters and per-PE maps vs. cached; trace length = cycles | 7/7 pass |
-| Prior 64×64 cross-check (read-only) | 28 shapes shared with `results/gemm_utilization_64x64.csv`; all 9 integer counters | 0 mismatches |
+| Prior 64×64 cross-check (read-only) | 28 shapes shared with `results/baseline64/gemm_utilization_64x64.csv`; all 9 integer counters | 0 mismatches |
 | Hashes | simulator SHA-256 and every CSV SHA-256 match `manifest.json` | pass |
 | Model audit | `scripts/checks/verify_model.py` (numeric outputs, timing, MAC locations) | pass |
 
@@ -325,7 +325,7 @@ Unused rows map to K, unused columns to N, and preload plus fill/drain to M (str
 
 **Coverage: COMPLETE.** 18 configurations, **66,628 unique GEMM shapes** (all on the baseline; 107 of
 them run on every config), and **68,447 GEMM×config rows**. The full analysis, with every table, is in
-[`results_study128/analysis.md`](results_study128/analysis.md).
+[`results/study128/analysis.md`](results/study128/analysis.md).
 
 #### Baseline: 128×128, w = 128
 
@@ -389,10 +389,10 @@ These results are identical for context 128 and context 512.
 - **N** is spatial in columns. A thin N tile shortens its own wave, so it is cheaper than the
   equivalent K tail.
 
-Plots: [`axis_boundary_M`](results_study128/plots/axis_boundary_M_128x128.png),
-[`axis_boundary_K`](results_study128/plots/axis_boundary_K_128x128.png),
-[`axis_boundary_N`](results_study128/plots/axis_boundary_N_128x128.png), and
-[`neighbourhoods`](results_study128/plots/axis_boundary_neighbourhoods_128x128.png).
+Plots: [`axis_boundary_M`](results/study128/plots/axis_boundary_M_128x128.png),
+[`axis_boundary_K`](results/study128/plots/axis_boundary_K_128x128.png),
+[`axis_boundary_N`](results/study128/plots/axis_boundary_N_128x128.png), and
+[`neighbourhoods`](results/study128/plots/axis_boundary_neighbourhoods_128x128.png).
 
 #### Wave length (128×128, comparison set)
 
@@ -460,7 +460,7 @@ tails, and M tails cost amortization. Per GEMM: the K:N aspect ratio, which pred
 winner; the buffer budget, which sets w; and the fraction of waves that are tails. All of these are
 CSV columns (`k_tail`, `n_tail`, `m_tail`, `*_tiles`, `cap_*`).
 
-#### Figures (`results_study128/plots/`)
+#### Figures (`results/study128/plots/`)
 
 | Figure | Shows |
 |---|---|
@@ -493,7 +493,7 @@ CSV columns (`k_tail`, `n_tail`, `m_tail`, `*_tiles`, `cap_*`).
 
 ### 3.8 Output files
 
-All under `results_study128/`:
+All under `results/study128/`:
 
 | Path | Contents |
 |---|---|
@@ -549,7 +549,8 @@ curl -sSfL https://bootstrap.pypa.io/get-pip.py | .venv/bin/python
 | [systolic/](systolic/) | Reference simulator, partitionable fabric model, scheduler, and cost models |
 | [scripts/](scripts/) | CLI, benchmark, analysis, and verification entry points |
 | [rtl/](rtl/) | SystemVerilog prototype, model-checked testbench, and RTL experiments |
-| [experiments/](experiments/), `results/`, and `results_*/` | Study code, saved measurements, and manifests |
+| [experiments/](experiments/) | Fixed-array characterization code |
+| [results/](results/) | Saved software and RTL measurements, figures, and manifests |
 
 Run Python tools as modules from the repository root:
 

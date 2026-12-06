@@ -31,7 +31,7 @@ def dimensions(row):
 def training_data(root, excluded_shapes):
     rates = {"io128": 128, "io32": 32}
     measurements = {}
-    paths = (root / "results_fabric/all_plans.csv", root / "results_scheduler/profiles.csv")
+    paths = (root / "results/fabric/all_plans.csv", root / "results/scheduler/profiles.csv")
     for path in paths:
         for row in read_csv(path):
             # The earlier fabric sweep charged a switch from combined on each split.
@@ -171,8 +171,8 @@ def benchmark(cnn_output, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cnn-output", type=Path, default=Path("results_cnn_mapping"))
-    parser.add_argument("--output", type=Path, default=Path("results_cnn_mapping"))
+    parser.add_argument("--cnn-output", type=Path, default=Path("results/cnn_mapping"))
+    parser.add_argument("--output", type=Path, default=Path("results/cnn_mapping"))
     args = parser.parse_args()
     benchmark(args.cnn_output, args.output)
 

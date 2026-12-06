@@ -35,7 +35,7 @@ from waves import (PE_FIELD, compose, measure_wave, model_config, wave_frequenci
                    wave_keys, wave_stats)
 from workloads import baseline_workloads, comparison_workloads, workloads_for  # noqa: E402
 
-DEFAULT_OUT = ROOT / "results_study128"
+DEFAULT_OUT = ROOT / "results/study128"
 CACHE_SCHEMA = 1
 
 

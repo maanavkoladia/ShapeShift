@@ -49,7 +49,7 @@
 \item Goal: more work from the \alert{same} PEs
 \end{itemize}
 \end{columns}
-\src{results\_study128/csv/gemm\_128x128\_w128.csv}
+\src{results/study128/csv/gemm\_128x128\_w128.csv}
 \end{frame}
 
 % 3 -------------------------------------------------------------------------
@@ -67,7 +67,7 @@
 Even a perfect fit $(128,128,128)$:\\
 \hero{25.1\%} {\large utilization}
 \end{columns}
-\src{results\_study128/csv/gemm\_128x128\_w128.csv ($K=128$)}
+\src{results/study128/csv/gemm\_128x128\_w128.csv ($K=128$)}
 \end{frame}
 
 % 4 -------------------------------------------------------------------------
@@ -108,7 +108,7 @@ Even a perfect fit $(128,128,128)$:\\
 {\small Cache hit}\\[1mm]
 \hero{5.2--6.6\,\textmu s}
 \end{columns}
-\src{results\_next\_steps/planning\_latency.csv}
+\src{results/next\_steps/planning\_latency.csv}
 \end{frame}
 
 % 6 -------------------------------------------------------------------------
@@ -129,7 +129,7 @@ Cycle estimator & saved RTL runs & 1,632/1,632 exact \\
 
 \vspace{1mm}
 {\small Exact integer match \;|\; random stalls \;|\; mid-job mode switches}
-\src{rtl/RESULTS.md, results\_next\_steps/verification.txt}
+\src{rtl/RESULTS.md, results/next\_steps/verification.txt}
 \end{frame}
 
 % 7 -------------------------------------------------------------------------
@@ -142,7 +142,7 @@ Cycle estimator & saved RTL runs & 1,632/1,632 exact \\
 {\small faster than fixed}\\[3mm]
 {\small 128 $\to$ 64\\source words}
 \end{minipage}
-\src{rtl/study/results/port\_sweep.csv (Verilator)}
+\src{results/rtl/port\_sweep.csv (Verilator)}
 \end{frame}
 
 % 8 -------------------------------------------------------------------------
@@ -157,7 +157,7 @@ Cycle estimator & saved RTL runs & 1,632/1,632 exact \\
 \hero{1.116$\times$}\\
 {\small geomean with multicast}
 \end{columns}
-\src{rtl/study/results/replay.csv (RTL, 4 sequence families $\times$ 3 port settings)}
+\src{results/rtl/replay.csv (RTL, 4 sequence families $\times$ 3 port settings)}
 \end{frame}
 
 % 10 -------------------------------------------------------------------------
@@ -171,7 +171,7 @@ Cycle estimator & saved RTL runs & 1,632/1,632 exact \\
 {\small fewer cycles}\\[5mm]
 {\small $128\times128$ model\\16,384 PEs in both arms\\fixed picks its best memory policy per layer}
 \end{columns}
-\src{results\_memory/layer\_tuned\_comparison.csv}
+\src{results/memory/layer\_tuned\_comparison.csv}
 \end{frame}
 
 % 10 -------------------------------------------------------------------------
@@ -188,7 +188,7 @@ Cycle estimator & saved RTL runs & 1,632/1,632 exact \\
 \item Deep $K$: stay combined
 \end{itemize}
 \end{columns}
-\src{results\_next\_steps/planning.csv, rtl/study/README.md}
+\src{results/next\_steps/planning.csv, rtl/study/README.md}
 \end{frame}
 
 % 10 ------------------------------------------------------------------------

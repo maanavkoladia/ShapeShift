@@ -2,7 +2,7 @@
 
 The submitted PDF is [team_17_report.pdf](../final%20submission/team_17_report.pdf). Upload [ShapeShift_LaTeX.zip](ShapeShift_LaTeX.zip) to Overleaf to edit the report.
 The LaTeX entry point is `main.tex`. Section files are in `sections/`, and figures are in `figures/`.
-The architecture, cycle breakdowns, and RTL boundary diagram are drawn in TikZ. The fixed-array heatmap is copied from `results_study128/plots/`.
+The architecture, cycle breakdowns, and RTL boundary diagram are drawn in TikZ. The fixed-array heatmap is copied from `results/study128/plots/`.
 
 Build from this directory:
 

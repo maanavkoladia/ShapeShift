@@ -88,14 +88,14 @@ conservation, service-cycle accounting, and the tuned-policy bounds.
     python -m unittest -v scripts.checks.verify_memory scripts.checks.verify_performance scripts.checks.verify_generalization scripts.checks.verify_cnn_mapping scripts.checks.verify_scheduler scripts.checks.verify_fabric
     python -m scripts.checks.verify_model
 
-- [Matched comparisons](../results_memory/comparison.csv) report cycles,
+- [Matched comparisons](../results/memory/comparison.csv) report cycles,
   compute, waits, output service, backing and on-chip words, reuse, and overlap.
-- [Per-plan profiles](../results_memory/profiles.csv) and
-  [manifest](../results_memory/manifest.json) record resource use and sources.
-- [Tuned comparisons](../results_memory/tuned_comparison.csv) let each
+- [Per-plan profiles](../results/memory/profiles.csv) and
+  [manifest](../results/memory/manifest.json) record resource use and sources.
+- [Tuned comparisons](../results/memory/tuned_comparison.csv) let each
   architecture choose its best tested memory policy.
-- [Layer-tuned comparisons](../results_memory/layer_tuned_comparison.csv) allow
+- [Layer-tuned comparisons](../results/memory/layer_tuned_comparison.csv) allow
   both architectures to choose the policy per GEMM and report those choices.
-- [Multicast penalty sweep](../results_memory/multicast_penalty.csv) adds
+- [Multicast penalty sweep](../results/memory/multicast_penalty.csv) adds
   0–64 cycles to every split K step on the multicast path, including steps
   without duplicates. Each GEMM can fall back to the same unicast geometry.
