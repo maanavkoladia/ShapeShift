@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 
 WPM = 140
-text = Path(__file__).with_name("script.md").read_text().split("## Likely Q&A")[0]
+text = Path(__file__).with_name("script.md").read_text(encoding="utf-8-sig").split("## Likely Q&A")[0]
 words, slide_words, speaker = Counter(), {}, None
 for block in re.split(r"(?m)^## ", text)[1:]:
     title, body = block.split("\n", 1)
