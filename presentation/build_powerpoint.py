@@ -58,6 +58,22 @@ def topic(slide, x, y, w, heading, body):
     label(slide, x, y + .42, w, 1.0, body, 18)
 
 
+def diagram_box(slide, x, y, w, h, title, detail=None, fill=PALE):
+    rect(slide, x, y, w, h, fill)
+    title_color = WHITE if fill == ORANGE else INK
+    label(slide, x + .08, y + .13, w - .16, .29, title, 15, title_color, True, PP_ALIGN.CENTER)
+    if detail:
+        label(slide, x + .09, y + .48, w - .18, h - .51, detail, 12, GRAY, align=PP_ALIGN.CENTER)
+
+
+def arrow(slide, x, y, w, h, downward=False, color=ORANGE):
+    kind = MSO_SHAPE.DOWN_ARROW if downward else MSO_SHAPE.RIGHT_ARROW
+    shape = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = RGBColor.from_string(color)
+    shape.line.fill.background()
+
+
 def make_slide(deck, title, subtitle=None):
     slide = deck.slides.add_slide(deck.slide_layouts[6])
     slide.background.fill.solid()
@@ -138,6 +154,23 @@ def build():
     topic(slide, 7.12, 2.43, 5.10, "Weight-stationary", "Each processing element holds a value from B.")
     topic(slide, 7.12, 4.26, 5.10, "M streams through time", "Preload, fill, and drain all contribute to completion time.")
 
+    slide = make_slide(deck, "Where a fixed array loses time",
+                       "Each diagram shows a different way a GEMM can underuse the same physical grid.")
+    cases = [
+        ("Narrow output", "Some columns never get work.", lambda r, c: c < 2),
+        ("Shallow reduction", "Some rows forward sums without multiplying.", lambda r, c: r < 2),
+        ("Tail tile", "A partial tile still needs another pass.", lambda r, c: r < 2 and c < 3),
+    ]
+    for i, (name, caption, active) in enumerate(cases):
+        x = .86 + i * 4.02
+        label(slide, x, 2.27, 3.62, .41, name, 20, INK, True, PP_ALIGN.CENTER)
+        for row in range(4):
+            for col in range(5):
+                rect(slide, x + .57 + col * .51, 3.00 + row * .49, .44, .42,
+                     ORANGE if active(row, col) else STONE)
+        label(slide, x, 5.28, 3.62, .78, caption, 18, GRAY, align=PP_ALIGN.CENTER)
+    legend(slide, [("Active PE", ORANGE, 1.13), ("Idle for this tile", STONE, 2.0)], y=6.25)
+
     fixed_wave = {
         int(row["M"]): int(row["cycles"])
         for row in rows("results_study128/csv/gemm_128x128_w128.csv")
@@ -150,34 +183,57 @@ def build():
     ], 1000, [0, 250, 500, 750, 1000], "Simulated completion cycles", y=2.63, spacing=1.03)
     label(slide, .82, 5.65, 11.5, .55, "The extra row triggers a second weight preload and drain.", 23, INK, True)
 
-    slide = make_slide(deck, "Implementation: four modes, same PEs", "Boundary routing changes which blocks operate together.")
-    for index, (heading, colors, dims) in enumerate([
-        ("Combined", [ORANGE] * 4, "1 × 8 × 8"),
-        ("Row split", [ORANGE, ORANGE, STONE, STONE], "2 × (4 × 8)"),
-        ("Column split", [ORANGE, STONE, ORANGE, STONE], "2 × (8 × 4)"),
-        ("Four-way split", [ORANGE, STONE, INK, "9CADB7"], "4 × (4 × 4)"),
+    slide = make_slide(deck, "Implementation: four modes, same PEs",
+                       "64-PE RTL prototype  |  Four 4 × 4 blocks with configurable boundaries")
+    diagram_box(slide, 4.51, 2.07, 4.22, .54, "Mode request + tile command", fill=ORANGE)
+    arrow(slide, 6.49, 2.61, .26, .33, downward=True)
+    diagram_box(slide, 4.51, 2.93, 4.22, .53, "Controller selects boundary muxes")
+    arrow(slide, 6.49, 3.46, .26, .29, downward=True)
+    diagram_box(slide, .83, 3.81, 2.77, 1.21, "Operand staging", "128 activation / 64 weight bytes\nMulticast writes when enabled")
+    arrow(slide, 3.73, 4.19, .58, .21)
+    rect(slide, 4.47, 3.76, 4.30, 1.52, STONE)
+    for i in range(4):
+        x, y = 4.57 + (i % 2) * 2.05, 3.84 + (i // 2) * .70
+        diagram_box(slide, x, y, 1.98, .61, f"Block {i + 1} · 4 × 4")
+    arrow(slide, 8.89, 4.19, .58, .21)
+    diagram_box(slide, 9.64, 3.81, 2.83, 1.21, "Result port", "Ready / valid output beats\nINT32 partial sums")
+    label(slide, 4.45, 5.42, 4.34, .38, "A moves right  ·  partial sums move down", 13, GRAY, align=PP_ALIGN.CENTER)
+    for i, (mode, geometry, colors) in enumerate([
+        ("Combined", "One 8 × 8", [ORANGE] * 4),
+        ("Row split", "Two 4 × 8", [ORANGE, ORANGE, INK, INK]),
+        ("Column split", "Two 8 × 4", [ORANGE, INK, ORANGE, INK]),
+        ("Four-way", "Four 4 × 4", [ORANGE, INK, STONE, "9CADB7"]),
     ]):
-        start = .81 + 3.01 * index
-        label(slide, start, 2.20, 2.67, .4, heading, 19, INK, True, PP_ALIGN.CENTER)
-        for cell, color in enumerate(colors):
-            rect(slide, start + .62 + (cell % 2) * .76, 2.91 + (cell // 2) * .76, .70, .70, color)
-        label(slide, start, 4.61, 2.67, .45, dims, 17, GRAY, align=PP_ALIGN.CENTER)
-    label(slide, .82, 5.82, 11.8, .46, "64-PE SystemVerilog prototype  •  16,384-PE software model", 21, INK, True)
+        x = 1.12 + 3.02 * i
+        for j, color in enumerate(colors):
+            rect(slide, x + .25 * (j % 2), 6.11 + .25 * (j // 2), .22, .22, color)
+        label(slide, x + .61, 6.09, 1.85, .28, mode, 16, ORANGE, True)
+        label(slide, x + .61, 6.42, 1.85, .28, geometry, 14, GRAY)
 
-    slide = make_slide(deck, "The scheduler chooses a mode for each GEMM")
-    for index, (head, body) in enumerate([
-        ("Ordered shapes", "Read M, K, N in\nexecution order."),
-        ("Candidate costs", "Estimate compute\nand data movement."),
-        ("Mode sequence", "Minimize total cycles,\nincluding changes."),
-        ("Tile descriptors", "Execute the plan and\ncache it for reuse."),
+    slide = make_slide(deck, "The scheduler chooses a mode for each GEMM",
+                       "Host software chooses the plan; the RTL fabric executes the commands.")
+    label(slide, .85, 2.22, 2.5, .28, "COMPILE A PLAN", 13, ORANGE, True)
+    for i, (title, detail) in enumerate([
+        ("Ordered GEMMs", "(M, K, N) for each layer"),
+        ("Cost candidates", "Profiles, heuristic, or MLP"),
+        ("Sequence optimizer", "Minimize cycles + switches"),
+        ("Compiled plan", "Modes and logical tiles"),
     ]):
-        x = .81 + index * 3.04
-        rect(slide, x, 2.86, 2.52, 1.68, PALE)
-        label(slide, x + .15, 3.01, 2.26, .39, head, 17, ORANGE, True)
-        label(slide, x + .15, 3.51, 2.26, .85, body, 16)
-        if index < 3:
-            label(slide, x + 2.60, 3.38, .38, .43, "→", 23, ORANGE, True, PP_ALIGN.CENTER)
-    label(slide, .82, 5.50, 11.6, .58, "The objective is completion cycles, including the cost of switching.", 23, INK, True)
+        x = .85 + i * 3.06
+        diagram_box(slide, x, 2.71, 2.43, 1.03, title, detail)
+        if i < 3:
+            arrow(slide, x + 2.54, 3.08, .41, .17)
+    rect(slide, 11.22, 3.74, .026, .50, ORANGE)
+    rect(slide, 5.62, 4.23, 5.63, .026, ORANGE)
+    arrow(slide, 5.52, 4.25, .22, .55, downward=True)
+    label(slide, .85, 4.41, 2.5, .29, "REUSE & EXECUTE", 13, ORANGE, True)
+    diagram_box(slide, .85, 4.91, 2.65, 1.05, "Known workload", "Shape signature + starting mode")
+    arrow(slide, 3.62, 5.28, .56, .18)
+    diagram_box(slide, 4.32, 4.91, 2.63, 1.05, "Cached plan", "Reuse the compiled sequence")
+    arrow(slide, 7.07, 5.28, .60, .18)
+    diagram_box(slide, 7.84, 4.91, 2.12, 1.05, "Command stream", "Mode changes + tiles")
+    arrow(slide, 10.06, 5.28, .47, .18)
+    diagram_box(slide, 10.64, 4.91, 2.02, 1.05, "RTL fabric", "Operand / result ports")
 
     slide = make_slide(deck, "Research methodology", "Matched PE and buffer budgets  |  Fixed, always split, and scheduled policies")
     topic(slide, .84, 2.33, 5.56, "64-PE RTL simulation",
@@ -187,6 +243,47 @@ def build():
     rect(slide, .84, 4.28, 11.61, .015, STONE)
     topic(slide, .84, 4.63, 11.4, "Correctness checks",
           "Exact GEMM outputs, per-cycle MAC activity, stalls and mode changes. The software passed 41 tests. The RTL checker caught all 10 injected faults.")
+
+    slide = make_slide(deck, "What we changed and what we held fixed",
+                       "We evaluated the prototype and the larger software model separately.")
+    columns = [
+        (.87, 3.20, "Experiment"),
+        (4.15, 4.05, "Changed"),
+        (8.40, 4.09, "Held fixed"),
+    ]
+    for x, width, heading in columns:
+        label(slide, x, 2.27, width, .39, heading, 19, ORANGE, True)
+    matrix = [
+        ("RTL port sweep\nand sequence replay", "Partition, multicast,\ninput and result rates", "Same GEMMs, 64 PEs,\noperand capacity"),
+        ("Larger GEMM model", "Array mode, memory policy,\nbacking and on-chip rates", "Same workload and total\nPE and buffer budgets"),
+        ("Host planning", "Heuristic, neural prediction,\ncompiled schedule reuse", "Same decode GEMMs and\nassumed execution clock"),
+    ]
+    for y, row in zip((2.94, 3.98, 5.02), matrix, strict=True):
+        rect(slide, .85, y - .16, 11.67, .012, STONE)
+        for (x, width, _), text in zip(columns, row, strict=True):
+            label(slide, x, y, width, .82, text, 17)
+    label(slide, .86, 6.35, 11.66, .30, "Compare policies within each row; keep simulated cycles and measured CPU time distinct.", 15, GRAY)
+
+    slide = make_slide(deck, "What multicast changes", "Both split cores need the same weight tile in this example.")
+    for i, (heading, arrows, caption) in enumerate([
+        ("Unicast", ("→", "→"), "Two source writes"),
+        ("Multicast", ("↗", "↘"), "One source write, two bank deliveries"),
+    ]):
+        x = .90 + i * 5.98
+        label(slide, x, 2.27, 5.4, .42, heading, 22, ORANGE, True)
+        for j in range(2):
+            y = 3.16 + j * 1.07
+            rect(slide, x + 3.05, y, 1.83, .69, PALE)
+            label(slide, x + 3.18, y + .17, 1.55, .34, f"Bank {j + 1}", 18, INK, True)
+            label(slide, x + 1.88, (y if i == 0 else 3.46 + j * .43) + .13, .86, .42,
+                  arrows[j], 29, ORANGE, True, PP_ALIGN.CENTER)
+            if i == 0:
+                rect(slide, x, y, 1.58, .69, STONE)
+                label(slide, x + .12, y + .17, 1.34, .36, "Weight tile", 16, INK, True)
+        if i == 1:
+            rect(slide, x, 3.70, 1.58, .69, STONE)
+            label(slide, x + .12, 3.87, 1.34, .36, "Weight tile", 16, INK, True)
+        label(slide, x, 5.73, 5.47, .59, caption, 20, INK, True)
 
     ports = {row["variant"]: row for row in rows("rtl/study/results/port_sweep.csv")
              if row["shape"].startswith("fixture") and row["P"] == "2" and row["W"] == "8"}
@@ -235,6 +332,31 @@ def build():
               21, ORANGE, True)
     label(slide, .86, 5.83, 11.5, .51, "Fixed and adaptive could each tune memory policy per GEMM.", 21, INK, True)
 
+    predictor = {row["policy"]: row for row in rows("results_generalization/timings.csv")
+                 if row["workload"] == "vgg16" and row["bandwidth"] == "128"}
+    slide = make_slide(deck, "What the neural network actually predicts",
+                       "A small host-side MLP estimates cycles for each candidate plan.")
+    for i, (head, detail) in enumerate([
+        ("Shape + plan", "Tile fit, traffic,\nand split geometry"),
+        ("16 ReLU units", "Predict one\ncycle cost"),
+        ("Scheduler", "Rank plans or\nprofile a shortlist"),
+    ]):
+        x = .87 + i * 4.12
+        rect(slide, x, 2.30, 3.14, 1.57, PALE)
+        label(slide, x + .18, 2.49, 2.78, .39, head, 20, ORANGE, True)
+        label(slide, x + .18, 3.03, 2.78, .77, detail, 17)
+        if i < 2:
+            label(slide, x + 3.31, 2.82, .58, .46, "→", 26, ORANGE, True, PP_ALIGN.CENTER)
+    exact, learned, heuristic = (predictor[key] for key in ("exact", "mlp_shortlist", "heuristic_shortlist"))
+    label(slide, .87, 4.32, 11.53, .37, "VGG-16 shortlist experiment  |  128 I/O words per cycle", 17, GRAY, True)
+    label(slide, .87, 4.93, 11.53, .47,
+          f"{exact['profiles']} → {learned['profiles']} profiled plans   |   "
+          f"{float(exact['seconds']):.1f} → {float(learned['seconds']):.1f} s on the host",
+          24, INK, True)
+    label(slide, .87, 5.76, 11.53, .61,
+          f"The heuristic used the same profile count and took {float(heuristic['seconds']):.1f} s.",
+          20, GRAY)
+
     plans = {row["policy"]: row for row in rows("results_next_steps/planning.csv")
              if row["workload"] == "decode" and row["clock_mhz"] == "1000" and row["uses"] == "1"}
     slide = make_slide(deck, "Planning overhead can erase a cycle win", "One illustrative decode step  |  Measured host time + modeled execution at assumed 1 GHz")
@@ -264,7 +386,7 @@ def build():
     for slide, (_, block) in zip(deck.slides, narration, strict=True):
         _, speaker, spoken_text = block.split("\n", 2)
         slide.notes_slide.notes_text_frame.text = speaker.strip("*") + "\n\n" + spoken_text.strip()
-    deck.save(HERE / "ShapeShift_UT.pptx")
+    deck.save(HERE / "ShapeShift_UT_16_Architecture.pptx")
 
 
 if __name__ == "__main__":
