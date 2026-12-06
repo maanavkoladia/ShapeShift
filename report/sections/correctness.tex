@@ -5,7 +5,7 @@ The numerical reference is direct integer matrix multiplication. The register-le
 \toprule Test & Verification criterion & Result \\ \midrule
 Model audit & Independent timing formula, per-clock MAC locations, per-PE counts, numeric vs shape-only runs; 7 array configurations & PASS \\
 Software unit tests & All fabric plans vs direct GEMM; DP vs brute force on 80 random sequences; memory conservation; cache keys; output beats vs register trace & 41/41 PASS \\
-$128\times128$ study & Memoized waves vs direct full-GEMM runs on every configuration & PASS \\
+$128\times128$ study & Memoized wave composition vs 78 direct GEMMs across 18 configurations & 78/78 PASS \\
 RTL, default seed & Per-clock MAC bitmap, every output's coordinate, value, lane and final flag, stall accounting; fixed / configurable designs & 51 / 88 cases \\
 RTL, seed 2025 & Same, 300 random GEMMs & 311 / 348 cases \\
 RTL fault injection & 10 seeded bugs (handshake, weight order, routing, multicast, \ldots) & 10/10 caught \\
@@ -13,14 +13,12 @@ Cycle estimator & Python prototype estimator vs saved RTL measurements & 1,632/1
 \bottomrule
 \end{tabularx}
 \end{center}
-\source{\file{results_next_steps/verification.txt}, \file{results_study128/validation/validation_report.json}, \file{rtl/RESULTS.md}. We reran the unit tests and the model audit on Linux with Python 3.14.4 on 2026-12-06, and they passed. The RTL runs used Verilator 5.020.}
+\source{\file{results_next_steps/verification.txt}, \file{results_next_steps/summary.json}, \file{results_study128/validation/validation_report.json}, and \file{rtl/RESULTS.md}. The saved software audit ran on Windows with Python 3.11.7, recorded December~4, 2026 (UTC). The recorded RTL regressions used Verilator 5.020.}
 
-The RTL testbench also randomizes backpressure and input stalls, and checks that a pending result stays bit-identical until it is accepted. It also runs mode switches with a job in flight. Appendix~\ref{app:checks} lists the fixtures.
+The RTL testbench randomizes backpressure and input stalls. Its pending-result assertion checks that valid, the lane mask, data and $M/N$ coordinates remain stable until acceptance. Core IDs and final flags are checked when the result transfers. The testbench also requests mode switches with a job in flight. Appendix~\ref{app:checks} lists the fixtures.
 
 The matrix comparison verifies tile placement and accumulation across $K$. The per-cycle MAC mask detects missing or unexpected operations. The output checker verifies lane assignment, final flags and exactly-once delivery. The stall tests verify output stability under backpressure. The mode-switch tests verify that commands targeting a new geometry wait for the active job to drain.
 
-The cost estimator is a separate check of performance accounting. It matched the saved RTL port sweep and per-GEMM profiles exactly under the tested interface. The later schedule comparison composes these measured per-GEMM costs with a switch charge. Its agreement with the profile oracle validates mode selection on those cases and is distinct from replaying complete sequences in RTL.
+The estimator matched the saved RTL port sweep and per-GEMM profiles exactly under the tested interface. The estimator selected plans from estimated costs. Their composed cost was then checked against the oracle using measured per-GEMM costs and a one-cycle switch charge. The check establishes an equal objective value for the tested settings. The direct RTL replay is a separate experiment.
 
-
-
-\textbf{Verification scope.} Multi-$K$ accumulation occurs in the testbench. The RTL accepts operand writes while idle and expects the host to provide legal descriptor extents. Verification covers the integer design in simulation. Floating-point and post-synthesis behavior remain outside its scope.
+\textbf{Verification scope.} Multi-$K$ accumulation occurs in the testbench. The host protocol requires operand writes while the fabric is idle and descriptors with legal extents. Hardware write enables are ungated by the busy signal. Verification covers the integer design in simulation. Floating-point and post-synthesis behavior remain outside its scope.

@@ -28,14 +28,14 @@ Over all 15 shapes, the mapper and oracle reach $1.015\times$ and always-split $
 \bottomrule
 \end{tabular}\\[6pt]
 \begin{tabular}{@{}lrrrr@{}}
-\toprule Held-out trace & Profiles & Exact s & MLP s & Heur.\ s \\ \midrule
+\toprule Evaluation trace & Profiles & Exact s & MLP s & Heur.\ s \\ \midrule
 VGG-16 & 96 / 29 & 31.3 & 28.7 & 28.1 \\
 Prefill & 48 / 14 & 17.3 & 11.9 & 12.0 \\
 Decode & 48 / 18 & 8.9 & 5.1 & 5.3 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Left: 16-cycle switch (\file{results_cnn_mapping/cnn_comparison.csv}). Right: single cold runs, with profiles listed as exact / shortlist. Both shortlists stayed within 0.025\% of the exact schedule, and prediction alone stayed within 0.461\% (\file{results_generalization/}). Profile counts drop more than wall time does, because candidate plans share measured waves.
+Left: 16-cycle switch (\file{results_cnn_mapping/cnn_comparison.csv}). Right: single cold runs, with profiles listed as exact / shortlist. Both shortlists stayed within 0.025\% of the exact schedule, and prediction alone stayed within 0.461\%. VGG-16 shares one GEMM shape, $(1,4096,4096)$, with the MLP training set. Neither decoder trace shares a training shape (\file{results_generalization/manifest.json}). Profile counts drop more than wall time does because candidate plans share measured waves.
 
 \subsection{Serving replay, finer partitions, small models}
 \begin{center}\small
@@ -76,7 +76,9 @@ Forward + dbl.\ buf. & 1.138 & 1.220 & 57/13 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Left: \file{rtl/study/results/replay.csv}. Scored by the new estimator from measured RTL costs, the scheduler reaches $1.059\times$ (unicast) and $1.109\times$ (multicast) and matches the oracle in 24/24 settings (\file{results_next_steps/rtl_scheduling.csv}). Right: geomeans over 70 cases, with wins and losses counted against today's adaptive design. If the accumulator rate drops from 16 to 4 or 1, the best variant's gain over today's adaptive design falls from $1.138\times$ to $1.013\times$ or $0.717\times$ (\file{results_next_steps/hardware.csv}, \file{accumulator_sensitivity.csv}).
+The first table reports direct RTL replays (\file{rtl/study/results/replay.csv}). In a separate experiment, the estimator selected plans using estimated costs. We scored those plans using composed measured per-GEMM RTL costs plus a one-cycle switch charge. They tied the oracle's cycle cost in all 24 settings and reached $1.059\times$ (unicast) and $1.109\times$ (multicast) over fixed with its mapping tuned (\file{results_next_steps/rtl_scheduling.csv}). In the direct replay, mode switches overlapped operand loading.
+
+The second table reports geometric means over 70 analytical cases. Wins and losses are relative to the streaming adaptive baseline. The accumulator throughput and extra latency were varied together at $(16,0)$, $(4,1)$, and $(1,4)$ in units of words per cycle and cycles per tile. Final-sum forwarding with double buffering achieved $1.138\times$, $1.013\times$, and $0.717\times$ against that baseline, respectively (\file{results_next_steps/hardware.csv}, \file{results_next_steps/accumulator_sensitivity.csv}).
 
 \subsection{\texorpdfstring{Planning totals (ms, one use, 1\,GHz)}{Planning totals}}
 \begin{center}\small
@@ -88,4 +90,4 @@ Decode & 5.040 & 4.465 & 9.009 & 4.496 & 3.090 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Cached exact excludes offline profiling (42.18, 16.84 and 8.16\,s). For the decoder traces, a cache hit with a prepared signature takes 5.2--6.6\,\textmu s, against 476--491\,\textmu s when the signature is rebuilt from raw shapes. Profiling pays off over \(n\) uses only if \(n(F-A-H)>P\) (\file{results_next_steps/planning.csv}, \file{planning_latency.csv}).
+Cached exact excludes offline profiling (42.18, 16.84 and 8.16\,s). For the decoder traces, a cache hit with a prepared signature takes 5.2--6.6\,\textmu s, against 476--491\,\textmu s when the signature is rebuilt from raw shapes. Profiling pays off over \(n\) uses only if \(n(F-A-H)>P\), where \(F\) and \(A\) are fixed and adaptive execution time, \(H\) is per-use host overhead, and \(P\) is upfront profiling time (\file{results_next_steps/planning.csv}, \file{results_next_steps/planning_latency.csv}).

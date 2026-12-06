@@ -30,12 +30,12 @@ The compiled path holds a plan for each GEMM. In the RTL replay, the testbench t
 
 The MLP predicts a scalar cycle cost for a legal candidate from the shape, tile and transfer features. The scheduler can use those costs directly or use their ranking to decide which candidates to profile. A heuristic uses simpler estimates from the same dimensions. A cache hit reuses the compiled path and skips either predictor. Appendix~\ref{app:design} gives the recurrence and training configuration.
 
-Planning runs on one host thread. During characterization, independent worker processes simulate separate waves. The RTL accepts operand writes while idle and keeps pending result data stable until the sink accepts it. The controller applies a mode change after the previous job's outputs have drained.
+Planning runs on one host thread. During characterization, independent worker processes simulate separate waves. The host writes operands only while the fabric is idle. The RTL holds pending result data until the sink accepts it, and the controller applies a mode change after the previous job's outputs have drained.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}P{.24\linewidth}P{.24\linewidth}Y@{}}
 \toprule Design decision & Alternative evaluated & Experimental evidence \\ \midrule
-Minimize completion cycles & Maximize per-GEMM utilization (proposal) & Always-four-way, with unicast writes, was faster than fixed in only 1/12 RTL replays. \\
+Minimize completion cycles & Always split four ways & Four-way unicast beat fixed in only 1/12 RTL replays, showing why mode selection must include data movement. \\
 Multicast operand writes & Duplicate writes per core & 81 $\to$ 49 cycles on the fixture (\S\ref{sec:opt}). \\
 Plan offline, reuse from cache & Profile on the request path & Profiling took 8.16--42.18 s; a cache hit takes 5.2--6.6\,\textmu s. \\
 \bottomrule
