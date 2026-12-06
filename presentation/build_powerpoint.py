@@ -479,9 +479,6 @@ def build():
         label(slide, x + .61, 6.09, 1.85, .28, mode, 16, ORANGE, True)
         label(slide, x + .61, 6.42, 1.85, .28, geometry, 14, GRAY)
 
-    pe_slide(deck)
-    boundary_slide(deck)
-
     slide = make_slide(deck, "The scheduler chooses a mode for each GEMM",
                        "Host software chooses the plan; the RTL fabric executes the commands.")
     label(slide, .85, 2.22, 2.5, .28, "COMPILE A PLAN", 13, ORANGE, True)
@@ -507,11 +504,8 @@ def build():
     arrow(slide, 10.06, 5.28, .47, .18)
     diagram_box(slide, 10.64, 4.91, 2.02, 1.05, "RTL fabric", "Operand / result ports")
 
-    slide = make_slide(deck, "Methodology: every RTL run is model-checked", "Matched PE and buffer budgets  |  Fixed, always split, and scheduled policies")
-    verification_flow(slide)
-
-    slide = make_slide(deck, "What we changed and what we held fixed",
-                       "We evaluated the prototype and the larger software model separately.")
+    slide = make_slide(deck, "Methodology: what we changed and held fixed",
+                       "Compare fixed, always split, and scheduled modes under the same resource budgets.")
     columns = [
         (.87, 3.20, "Experiment"),
         (4.15, 4.05, "Changed"),
@@ -520,15 +514,19 @@ def build():
     for x, width, heading in columns:
         label(slide, x, 2.27, width, .39, heading, 19, ORANGE, True)
     matrix = [
-        ("RTL port sweep\nand sequence replay", "Partition, multicast,\ninput and result rates", "Same GEMMs, 64 PEs,\noperand capacity"),
-        ("Larger GEMM model", "Array mode, memory policy,\nbacking and on-chip rates", "Same workload and total\nPE and buffer budgets"),
-        ("Host planning", "Heuristic, neural prediction,\ncompiled schedule reuse", "Same decode GEMMs and\nassumed execution clock"),
+        ("64-PE RTL simulations", "Mode and multicast\nSweep input and output rates", "Same GEMMs, PEs and storage\nCompare at each port setting"),
+        ("128 × 128 GEMM model", "Array mode and memory policy\nSweep backing and on-chip rates", "Same layer shapes, PE count\nand aggregate buffers"),
+        ("Host planning", "Heuristic, neural prediction,\nand cached schedule", "Same decode GEMMs\nSame assumed execution clock"),
     ]
     for y, row in zip((2.94, 3.98, 5.02), matrix, strict=True):
         rect(slide, .85, y - .16, 11.67, .012, STONE)
         for (x, width, _), text in zip(columns, row, strict=True):
             label(slide, x, y, width, .82, text, 17)
-    label(slide, .86, 6.35, 11.66, .30, "Compare policies within each row; keep simulated cycles and measured CPU time distinct.", 15, GRAY)
+    label(slide, .86, 6.35, 11.66, .30, "RTL timing includes loads and stalls. Host planning is timed separately.", 15, GRAY)
+
+    slide = make_slide(deck, "Methodology: every RTL run is model-checked",
+                       "The Python reference and RTL simulator receive the same GEMM and mode.")
+    verification_flow(slide)
 
     slide = make_slide(deck, "What multicast changes", "Split cores sharing an operand each need a copy. Shown: the two A banks.")
     multicast_path(slide)
@@ -618,15 +616,22 @@ def build():
     bar_rows(slide, entries, 10, range(0, 11, 2), "Milliseconds per decode step", spacing=.69)
     label(slide, .83, 6.29, 11.70, .33, "Cached exact includes lookup; offline profiling is outside the request.", 15, GRAY)
 
-    slide = make_slide(deck, "What we learned")
-    topic(slide, .85, 2.05, 11.55, "Use the split that fits the workload",
-          "A faster kernel helps only if operand loading and result traffic leave a net gain.")
-    topic(slide, .85, 3.55, 11.55, "Compile known shapes ahead of time",
-          "A cached schedule keeps most of the gain on the request path.")
-    topic(slide, .85, 5.05, 11.55, "Measure the hardware cost next",
-          "Matched synthesis and place-and-route would establish frequency and area.")
+    slide = make_slide(deck, "Conclusion", "Shape-aware scheduling saved cycles at the same PE budget.")
+    reductions = [100 * (1 - int(r["optimal_cycles"]) / int(r["fixed_cycles"])) for r in memory]
+    topic(slide, .85, 2.21, 11.55, f"{ports['fixed']['total']} → {ports['four+mc']['total']} cycles in RTL",
+          "Four-way splitting paid off once multicast removed duplicate operand writes.")
+    topic(slide, .85, 3.63, 11.55, f"{min(reductions):.1f}–{max(reductions):.1f}% fewer GEMM cycles in the software model",
+          "Scheduled modes improved the tested CNN and decoder workloads under matched budgets.")
+    topic(slide, .85, 5.05, 11.55, "Cached planning kept the decode savings",
+          "Cold neural planning erased the savings on the tested one-shot decode.")
 
-    script = (HERE / "script.md").read_text(encoding="utf-8-sig").split("## Likely Q&A")[0]
+    for draw_backup in (pe_slide, boundary_slide):
+        backup = draw_backup(deck)
+        backup._element.set("show", "0")
+
+    script = (HERE / "script.md").read_text(encoding="utf-8-sig")
+    main_script, backup_script = script.split("## Backup slides", 1)
+    script = main_script + backup_script[backup_script.index("## Slide "):]
     blocks = re.split(r"(?m)^## Slide (\d+): ", script)
     narration = list(zip(blocks[1::2], blocks[2::2], strict=True))
     if [int(number) for number, _ in narration] != list(range(1, len(deck.slides) + 1)):
@@ -634,7 +639,7 @@ def build():
     for slide, (_, block) in zip(deck.slides, narration, strict=True):
         _, speaker, spoken_text = block.split("\n", 2)
         slide.notes_slide.notes_text_frame.text = speaker.strip("*") + "\n\n" + spoken_text.strip()
-    deck.save(HERE / "ShapeShift_UT_16_Architecture.pptx")
+    deck.save(HERE / "ShapeShift_UT_Final_Talk.pptx")
 
 
 if __name__ == "__main__":

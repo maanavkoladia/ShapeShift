@@ -1,10 +1,10 @@
-"""Count spoken words per speaker in script.md (spoken text + transitions; excludes headers and Q&A)."""
+"""Count main-talk words per speaker in script.md (spoken text and transitions)."""
 import re
 from collections import Counter
 from pathlib import Path
 
 WPM = 140
-text = Path(__file__).with_name("script.md").read_text(encoding="utf-8-sig").split("## Likely Q&A")[0]
+text = Path(__file__).with_name("script.md").read_text(encoding="utf-8-sig").split("## Backup slides")[0]
 words, slide_words, speaker = Counter(), {}, None
 for block in re.split(r"(?m)^## ", text)[1:]:
     title, body = block.split("\n", 1)
