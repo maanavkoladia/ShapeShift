@@ -1,4 +1,4 @@
-﻿\section{Extended results}
+\section{Supplementary Performance Results}
 \label{app:results}
 \subsection{Fixed array}
 The $64\times64$ sweep has 16.08\% mean and 19.80\% capacity-weighted utilization (\file{results/summary.json}). On the $128\times128$ 107-shape set, raising the wave cap from 128 to 1,024 lifts weighted utilization from 23.44\% to 54.79\% (geomean cycles $0.644\times$), but A and output buffers grow from 16,384 to 131,072 words each. With 16,384-word buffers, $256\times256$ takes 85.85\,M total cycles against 108.26\,M on $128\times128$, despite lower utilization (7.39\% vs 23.44\%). So utilization alone does not rank designs with different PE counts (\file{results_study128/summary.json}).

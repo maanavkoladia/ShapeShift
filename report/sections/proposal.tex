@@ -1,9 +1,9 @@
-\textbf{Success criterion.} \textquotedblleft Improve useful PE work without increasing the total compute resources\textquotedblright{} \cite{proposal}. The phase-one update made this concrete: fewer total cycles after the costs of cooperation \cite{update}. \textbf{Met} on every matched comparison in \S4 (Tables~\ref{tab:replay} and~\ref{tab:memory}). It is \textbf{not met} by always-split or by cold MLP planning, and it is unproven in wall-clock time until routed timing exists.
+\textbf{Success criterion.} \textquotedblleft Improve useful PE work without increasing the total compute resources\textquotedblright{} \cite{proposal}. The phase-one update made this concrete by requiring fewer total cycles after the costs of cooperation \cite{update}. The criterion was met for the RTL-profile scheduler on the reported replays and for the scheduled software-model comparisons in Tables~\ref{tab:replay} and~\ref{tab:memory}. It failed for many always-split cases and for cold MLP planning in the one-shot decode test. Routed timing is still needed to establish device latency.
 
-The proposal had no explicit risk table. The first two rows reconstruct risks implied by its design and evaluation slides; the rest arose during the project.
+The table distinguishes design risks anticipated in the proposal from issues observed during implementation.
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}p{.3\linewidth}p{.1\linewidth}X@{}}
-\toprule Risk & Seen? & What we saw, and what we did \\ \midrule
+\begin{tabularx}{\linewidth}{@{}P{.30\linewidth}P{.10\linewidth}Y@{}}
+\toprule Design risk & Status & Observation and design response \\ \midrule
 One fixed shape underfills irregular GEMMs & Yes & Axis sweeps located tail waves and idle rows and columns (Figure~\ref{fig:grid}). \\
 Smaller cores do not cut total time & Partly & Always-four-way lost 11/12 unicast replays. We added cost-aware selection with combined as fallback. \\
 Shared operands inflate traffic & Yes & 128 vs 64 source words on the fixture. We added multicast writes. \\
@@ -14,4 +14,6 @@ Routed clock penalty & Open & The Vivado flow is scripted but has not been run; 
 \end{tabularx}
 \end{center}
 \label{sec:scope}
-\textbf{Scope.} We added sequence scheduling, memory-policy studies, cached planning, a 64-PE RTL prototype and an RTL-calibrated estimator. We did not deliver a $128\times128$ RTL, routed area or frequency, or real model execution. All network shapes are illustrative, derived from published layer dimensions.
+The delivered scope includes sequence scheduling, memory-policy experiments, cached planning, a 64-PE RTL prototype and an RTL cost estimator. The workload-scale fabric is a software model. The reported CNN and decoder results use GEMM dimensions derived from layer configurations. Device area, frequency and end-to-end model latency remain unmeasured.
+
+The project initially used utilization to identify idle rows, idle columns and repeated waves. The unicast result showed that higher utilization can coincide with higher job latency when operand traffic increases. The final scheduler minimizes completion cycles and the evaluation accounts separately for the host time needed to obtain a plan.

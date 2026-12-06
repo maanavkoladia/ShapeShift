@@ -1,67 +1,74 @@
 ﻿\documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,booktabs,tabularx,longtable,graphicx,tikz,fancyhdr,xurl,titlesec,enumitem}
+\usepackage{amsmath,booktabs,tabularx,longtable,graphicx,tikz,fancyhdr,xurl,titlesec,enumitem,float}
 \definecolor{ReportOrange}{HTML}{F7921D}
-\definecolor{ReportGray}{HTML}{7F807F}
-\titleformat{\section}{\normalfont\Large\bfseries\color{ReportOrange}}{\thesection}{1em}{}
-\titlespacing*{\section}{0pt}{12pt}{4pt}
-\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\definecolor{ReportGray}{HTML}{565B60}
+\definecolor{ReportInk}{HTML}{27323A}
+\titleformat{\section}{\normalfont\Large\bfseries\color{ReportInk}}{\textcolor{ReportOrange}{\thesection}}{.65em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{ReportInk}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{17pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={ShapeShift Final Project Report},pdfauthor={Ibraheem Moin, Maanav Koladia, Mazen Hassouna}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyfoot[C]{\small\color{ReportGray} ShapeShift --- ECE 382N Final Project Report --- page \thepage}
+\fancyfoot[L]{\small\color{ReportGray} ShapeShift \enspace\textbar\enspace ECE 382N}
+\fancyfoot[R]{\small\color{ReportGray}\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 2pt}
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
 \setlength{\emergencystretch}{2em}
-\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlist[itemize]{leftmargin=1.3em,itemsep=3pt,topsep=4pt,parsep=0pt}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcommand{\file}[1]{\nolinkurl{#1}}
 \newcommand{\source}[1]{\par{\small\emph{Source:} #1}\par}
 \begin{document}
-\begin{center}
-{\LARGE\bfseries\color{ReportOrange} Final Project Report}\\[3pt]
-{\Large ShapeShift}\\[3pt]
-{\large Shape-aware scheduling for systolic arrays}\\[4pt]
-ECE 382N \enspace|\enspace Group 17 \enspace|\enspace Fall 2026\\
+{\small\bfseries\color{ReportOrange} ECE 382N FINAL PROJECT REPORT}\par
+\vspace{3pt}
+{\huge\bfseries\color{ReportInk} ShapeShift}\par
+{\large Shape-aware scheduling for systolic arrays}\par
+{\small\color{ReportGray} Group 17 \enspace\textbar\enspace Fall 2026}\par
 % TODO before submission: add each member's EID (required by the report spec).
-Ibraheem Moin \quad Maanav Koladia \quad Mazen Hassouna
-\end{center}
+Ibraheem Moin \quad Maanav Koladia \quad Mazen Hassouna\par
+{\color{ReportOrange}\rule{\linewidth}{.7pt}}\par
 
-\section{Summary}
-\textbf{ShapeShift lets one fixed pool of systolic-array processing elements (PEs) run as one large array or as two or four smaller cores, choosing per matrix multiplication (GEMM), so a model's ordered GEMMs finish in fewer cycles on the same hardware.}
+\section{Project Overview}
+ShapeShift schedules matrix multiplications (GEMMs) on a systolic array that can operate as a single array or as two or four smaller cores. Each mode uses the same pool of processing elements (PEs). The scheduler selects a mode and tiling for each GEMM in an ordered workload to reduce total completion cycles.
 
-\textbf{What exists now.} Given the dimensions and order of a model's GEMMs, our Python tools simulate a fixed array cycle by cycle, cost every legal partition, and return a minimum-cycle mode schedule, either computed on demand or reused from a cache. A 64-PE SystemVerilog prototype runs the combined mode and three split modes. A fixed $8\times8$ baseline is built from the same source. Workload studies use a 16,384-PE ($128\times128$) software model.
+A register-level Python model supplies candidate costs to the sequence optimizer. Compiled schedules can be cached and reused. A 64-PE SystemVerilog prototype implements the four modes alongside a fixed baseline built from the same source. The workload-scale experiments use a separate 16,384-PE software model.
 
-\textbf{Headline result.} The proposal's bar was to \textquotedblleft improve useful PE work without increasing the total compute resources\textquotedblright{} \cite{proposal}, measured as fewer total cycles once the cost of cooperation is included \cite{update}. \textbf{Met in cycle simulation; physical clock rate and area are not yet measured.}
+The proposal set a fixed compute budget and defined success as fewer cycles after accounting for cooperation costs \cite{proposal,update}. The results below summarize performance in cycle simulation. Post-route frequency and area remain unmeasured.
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
 \toprule
 Experiment (equal PEs and buffers in both arms) & Fixed & ShapeShift & Result \\ \midrule
 RTL (64 PEs), GEMM $(8,4,8)$, full job$^a$ & 63 cycles & 49 cycles & $1.29\times$ faster \\
-RTL (64 PEs), 12 GEMM-sequence replays$^a$ & 1.000 & 1.116 geomean & 12/12 wins \\
+RTL (64 PEs), 12 replays using RTL-measured costs$^a$ & 1.000 & 1.116 geomean & 12/12 wins \\
 Model ($128\times128$), 4 workloads, 3 memory setups & tuned & \multicolumn{2}{r}{11.8--29.5\% fewer cycles} \\
-Model ($128\times128$), decoder decode step$^b$ & 5.04 ms & 3.09 ms & $1.63\times$ faster \\
+Model ($128\times128$), one decode step, cached exact$^b$ & 5.04 ms & 3.09 ms & $1.63\times$ faster \\
 \bottomrule
 \end{tabularx}\\[2pt]
-\parbox{\linewidth}{\raggedright\footnotesize $^a$Verilator simulation with multicast writes; the fixture uses 2 operand / 8 result words per cycle. \enspace $^b$Measured host planning plus GEMMs at an assumed 1\,GHz.}
+\parbox{\linewidth}{\raggedright\footnotesize $^a$Verilator with multicast. The fixture uses 2 operand / 8 result words per cycle. The original Python scheduler achieved $1.081\times$ across the same replays. \enspace $^b$Measured host overhead plus modeled GEMM time at an assumed 1\,GHz. The cache hit excludes offline profiling.}
 \end{center}
 
-\textbf{Why it came out that way.} Smaller cores win on short, narrow, or shallow GEMMs only if splitting does not multiply data movement. With ordinary (unicast) operand writes, the four-way split sends every operand twice and takes 81 cycles on the fixture above, slower than fixed. Multicast writes restore the fixed array's 64 source words and bring it to 49. GEMMs with deep reductions still favor the combined array, so the scheduler must be able to stay combined.
+The RTL fixture illustrates the tradeoff. Four-way splitting shortens computation, but unicast duplicates the operand writes and raises job latency to 81 cycles. Multicast restores the original source traffic and brings the total down to 49 cycles. Some deep reductions still favor the combined mode because smaller cores can require additional partial-result transfers.
 
-\section{What you built}
+\section{System Architecture and Implementation}
 \input{sections/design}
-\section{Correctness}
+\section{Functional Verification}
 \input{sections/correctness}
-\section{Performance}
+\section{Performance Evaluation}
 \input{sections/performance}
-\section{Against the proposal}
+\section{Project Objectives and Outcomes}
 \input{sections/proposal}
-\section{Team and process}
-\input{sections/team}
-\section{Reproducing your results}
-\input{sections/reproduction}
 \input{sections/references}
 \clearpage
 \appendix

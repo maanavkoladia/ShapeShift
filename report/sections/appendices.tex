@@ -1,8 +1,8 @@
-﻿\section{Design details}
+\section{Architectural Specifications}
 \label{app:design}
 \textbf{Wave timing.} At execution clock \(t\), row \(r\) injects the activation of local row \(i=t-r\) and column \(c\) injects a zero partial sum for \(i=t-c\). Both reach PE \((r,c)\) at \(t=i+r+c\), and output \((i,c)\) leaves the bottom row at \(i+R+c-1\). A wave of \(m\) rows and \(n\) active columns therefore ends after \(m+R+n-2\) execution clocks, plus \(R\) clocks of preload. If the active depth \(k<R\), the partial sums still pass through the padded rows. The model finds completion by waiting for every tagged output; the formula is an independent audit. Loop order is \(N\) tile, \(M\) wave, \(K\) tile. Only identical, independent, shape-only waves are memoized, and each memoized result was checked against direct runs.
 
-\textbf{Utilization.} \(U=MKN/(R\,C\,T)\) over all physical PEs and all modeled clocks, including preload. Aggregates are capacity-weighted: total MACs divided by total PE-cycles. \texttt{weights\_in}/\texttt{activations\_in} count words crossing the array boundary, not DRAM traffic.
+\textbf{Utilization.} \(U=MKN/(RCT)\) counts all physical PEs and modeled cycles, including preload. The aggregate is total MACs divided by total PE-cycles. The operand counters record transfers at the array boundary. The separate memory model accounts for backing traffic.
 
 \textbf{Buffers and tiling.} A geometry with \(g\) cores of \(r\times c\) and aggregate A/output budgets \(A_b,O_b\) has wave cap \(w=\min(\lfloor A_b/(gr)\rfloor,\lfloor O_b/(gc)\rfloor)\). With 16,384 words each, that is 128 rows combined and 64 for the split modes. A plan with \(s\) \(K\) shards runs \(g/s\) output tiles at once and charges \((s-1)mn\) cross-core adds per \(m\times n\) tile, at 128 adds per cycle by default. The memory model adds a backing link, an on-chip link, a per-batch latency \(L\) (service \(L+\lceil x/B\rceil\) for \(x\) words), a word-bounded LRU cache for B, optional double buffering, and multicast. It omits SRAM bank conflicts and burst coalescing (\file{systolic/memory.py}).
 
@@ -12,7 +12,33 @@ starting from combined mode. Ties go to the path with fewer switches. Keeping on
 
 \textbf{RTL contract.} \file{rtl/src/ss_fabric.sv} joins four \(4\times4\) blocks. Mode muxes select, at each cut, between neighbor data and fresh injection. Storage is 128\,B for A and 64\,B for B in both designs. A 187-bit command carries per-core tile extents, offsets and a last-\(K\) bit. An idle mode switch takes 1 cycle; a busy one waits for the old job's outputs to drain. The result port carries 16 lanes per beat, and the test sink accepts a beat only when its 16-word token bucket covers every valid lane. Full interface: \file{rtl/README.md}.
 
-\section{Workloads}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=latex, every node/.style={font=\small},
+    logic/.style={draw=black!65,align=center,text width=27mm,minimum height=8mm,inner sep=2pt},
+    mux/.style={logic,draw=ReportOrange,fill=ReportOrange!12,text width=22mm}
+]
+\node[logic] (west) at (0,0) {Left block output};
+\node[logic] (a) at (3.4,0) {Local activation};
+\node[mux] (col) at (1.7,-1.02) {Column mux};
+\node[logic] (right) at (1.7,-2.10) {Right block input};
+\draw[->] (west.south) -- (col.north west);
+\draw[->] (a.south) -- (col.north east);
+\draw[->] (col) -- (right);
+\node[logic] (north) at (7.0,0) {Upper block output};
+\node[logic] (b) at (10.4,0) {Local weight and zero sum};
+\node[mux] (row) at (8.7,-1.02) {Row mux};
+\node[logic] (lower) at (8.7,-2.10) {Lower block input};
+\draw[->] (north.south) -- (row.north west);
+\draw[->] (b.south) -- (row.north east);
+\draw[->] (row) -- (lower);
+\end{tikzpicture}
+\caption{RTL routing at the two configurable boundaries. Joined blocks forward their neighbor's registered stream. A split selects the local operand path and, at the row boundary, starts a new partial sum. The result port reads row 7 and also row 3 when the rows are split. A pending result can stall the shared step signal. Source: \file{rtl/src/ss_fabric.sv}.}
+\label{fig:rtlboundary}
+\end{figure}
+
+\section{Workloads and Configurations}
 \label{app:workloads}
 \begin{longtable}{@{}p{.22\linewidth}p{.73\linewidth}@{}}
 \toprule Study & Workload and configuration \\ \midrule
@@ -27,7 +53,7 @@ Decoders & Illustrative 12 blocks: hidden 768, context 128, 336 GEMMs (initial);
 \end{longtable}
 Softmax, normalization, optimizer and framework costs are excluded. FlexSA \cite{flexsa} studies a related flexible array for pruned CNN training. Its workloads and baselines differ from ours, so we do not compare ratios directly.
 
-\section{Verification detail}
+\section{Verification Cases}
 \label{app:checks}
 \textbf{RTL fixtures}, from \file{rtl/RESULTS.md}: $(8,4,8)$ takes 30, 18, 26 and 14 enabled clocks in combined, row, column and four-way modes, and all four produce the same 256 MACs and 64 outputs. The tail case $(3,2,5)$ emits 15 outputs in 22 clocks and matches the model's per-clock trace. Multi-$K$ $(3,9,5)$ emits 30 partials, 15 of them final, in 44 clocks. Mode switches issued with a job in flight drained in 29 and 21 cycles. The ten injected faults were: ready ignored, row-split sums not restarted, LOAD one clock long, mode accepted while busy, reversed weights, column mux removed, \texttt{out\_taken} disabled, wrong coordinate, final flag forced, and multicast skipping bank 2. The checker caught every one and passed the unmodified design.
 

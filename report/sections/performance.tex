@@ -1,7 +1,7 @@
-﻿\subsection{Method}
+\subsection{Experimental Methodology}
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}p{.2\linewidth}p{.36\linewidth}X@{}}
-\toprule Evidence & Machine, tools, runs & What the count includes \\ \midrule
+\begin{tabularx}{\linewidth}{@{}P{.20\linewidth}P{.36\linewidth}Y@{}}
+\toprule Experiment & Environment and sampling & Measurement boundary \\ \midrule
 Fixed and adaptive cycle models & Python; $64\times64$ sweep on Windows (8 workers), $128\times128$ on Linux x86-64 (4 workers). Deterministic, so one run per case. & Model clocks, MACs and words. Later models add I/O, reductions and mode switches. \\
 RTL prototype & Verilator 5.020, g++ 13, Ubuntu 24.04. One deterministic simulation per case, each checked against the model. & First operand write through last accepted result: loading, accept, compute, output stalls. \\
 Host planning & Windows, Intel Family 6 Model 186, CPython 3.11.7. Median of 31 interleaved samples after 3 warm-up rounds. & Planning time plus simulated cycles at an assumed 1\,GHz. Fixed has zero planning time. \\
@@ -9,21 +9,25 @@ Host planning & Windows, Intel Family 6 Model 186, CPython 3.11.7. Median of 31 
 \end{tabularx}
 \end{center}
 
-\subsection{Baselines}
+The fixed-array study varies individual GEMM dimensions to locate tile-boundary effects. The 64-PE RTL study compares modes at matched input and output rates, first for individual GEMMs and then for four sequences at three port settings. The larger software study uses CNN and decoder layer dimensions and varies backing and on-chip bandwidth. Fixed and adaptive configurations select from the same memory policies.
+
+Cycle savings are reported as \(1-C_\mathrm{adaptive}/C_\mathrm{fixed}\). Replay speedup is the geometric mean of \(C_\mathrm{fixed}/C_\mathrm{adaptive}\) across twelve settings. The host-planning study adds measured CPU time to modeled GEMM cycles divided by an assumed clock frequency. RTL totals include operand writes and output stalls. Host totals include either compilation or cache lookup, depending on the policy.
+
+\subsection{Comparison Baselines}
 \begin{itemize}
 \item \textbf{Fixed array}, same PE count and buffers: the $128\times128$ model, or the RTL $8\times8$ built from the same source with mode routing tied off. In the memory studies, the fixed array may pick its best memory policy per layer.
 \item \textbf{Always four-way}: split every GEMM, which shows what splitting costs without a scheduler.
 \item \textbf{Scheduled}: our dynamic program over measured (oracle) or estimated costs. The configurable RTL held in combined mode tied fixed in all 12 replay settings.
 \end{itemize}
 
-\subsection{Results}
+\subsection{Experimental Results}
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.8\linewidth]{figures/baseline.png}
 \caption{Fixed $128\times128$ model, $K=128$, wave cap 128, every $M,N\in[1,256]$. Utilization (left) and cycles (right) jump at each tile boundary. Source: \file{results_study128/plots/heatmap_mn_util_cycles_128x128_K128.png}.}
 \label{fig:grid}
 \end{figure}
-\textbf{Notice in Figure~\ref{fig:grid}:} one extra row costs a whole wave. Going from $M=128$ to $129$ (with $K=N=128$) raises latency from 510 to 893 cycles and drops utilization from 25.10\% to 14.45\%. Going to $K=129$ instead doubles latency to 1,020. These cliffs are what partitioning targets.
+At \(K=N=128\), increasing \(M\) from 128 to 129 adds a second wave. Latency rises from 510 to 893 cycles and utilization falls from 25.10\% to 14.45\% (Figure~\ref{fig:grid}). Increasing \(K\) from 128 to 129 instead adds a reduction tile and doubles latency to 1,020 cycles.
 
 \begin{figure}[!ht]
 \centering
@@ -45,7 +49,9 @@ Host planning & Windows, Intel Family 6 Model 186, CPython 3.11.7. Median of 31 
 \caption{64-PE Verilator fixture $(8,4,8)$, operand link 2 words/cycle, result sink 8 words/cycle. Bars: loading (light), accept (black), compute (dark), output stall (white). Source: \file{rtl/study/results/port_sweep.csv}.}
 \label{fig:rtl}
 \end{figure}
-\textbf{Notice in Figure~\ref{fig:rtl}:} the split cuts compute from 30 to 14 cycles, but with unicast writes loading doubles from 32 to 64 cycles. Multicast keeps the fast kernel and the original load time. Table~\ref{tab:replay} shows the same effect over whole GEMM sequences.
+Figure~\ref{fig:rtl} isolates the effect of operand delivery on a single GEMM. Table~\ref{tab:replay} reports the corresponding sequence results.
+
+For the fixture, the totals are \(32+1+30+0=63\) fixed, \(64+1+14+2=81\) with unicast, and \(32+1+14+2=49\) with multicast. In each sum the terms are operand loading, command accept, enabled compute, and output stalls. The multicast and unicast schedules use the same split and do the same arithmetic. Multicast removes 32 load clocks by reducing source writes from 128 to 64 words. Against fixed, four-way multicast saves 16 compute clocks and spends two more on output stalls, for a net saving of 14 clocks (22.2\%).
 
 \begin{table}[!ht]
 \centering\small
@@ -90,9 +96,12 @@ Illustrative decoder, decode & 11.8\% & 11.8\% & 21.2\% \\
 \caption{Illustrative 12-block decoder, one decode step at context 256. Light: simulated $128\times128$ execution at 1\,GHz. Dark: median host planning time. The cached arm excludes 8.16\,s of offline profiling. Source: \file{results_next_steps/planning.csv}.}
 \label{fig:planning}
 \end{figure}
-\textbf{Notice in Figure~\ref{fig:planning}:} all three adaptive schedules save about the same execution time (3.08\,ms vs 5.04\,ms), but planning time decides whether the saving survives. The cold MLP spends 5.92\,ms planning, which is more than it saves. Appendix~\ref{app:results} lists VGG-16 and prefill.
+The three adaptive schedules reduce modeled execution from 5.04 to about 3.08\,ms. Cold MLP planning adds 5.92\,ms, which exceeds the execution savings (Figure~\ref{fig:planning}). Appendix~\ref{app:results} reports the corresponding VGG-16 and prefill results.
 
-\subsection{Analysis}
+\textbf{Learned cost estimation.} On VGG-16 at 128 words/cycle, the neural shortlist reduced the number of profiled plans from 96 to 29 and profiling time from 31.3 to 28.7 seconds. Candidate plans share profiled waves, so plan count overstates the time saved. The equally sized heuristic shortlist took 28.1 seconds. This experiment measures cost-table construction. The decode comparison measures plan selection or retrieval for one request.
+\source{\file{results_generalization/timings.csv}, \file{results_next_steps/planning.csv}.}
+
+\subsection{Bottlenecks and Sensitivity}
 \begin{itemize}
 \item \textbf{Fixed array: preload and tails.} Even the aligned $(128,128,128)$ GEMM reaches only 25.10\% utilization. Its 510 clocks are 128 of weight preload plus 382 of execution, and each PE does only 128 MACs in that time. Tail tiles add whole waves (Figure~\ref{fig:grid}). Splitting helps by shortening $R$ and running tail tiles in parallel.
 \item \textbf{Operand link.} At prototype port rates, loading sets total time (32 of 63 cycles in fixed). Unicast four-way needs at least 8 words/cycle of operand bandwidth to win. With multicast, the best split beats fixed at every tested rate pair, by 1.04--1.84$\times$ (\file{rtl/study/README.md}).
@@ -101,6 +110,6 @@ Illustrative decoder, decode & 11.8\% & 11.8\% & 21.2\% \\
 \item \textbf{Clock.} Adaptive wins in wall time only if $f_a/f_f > C_a/C_f$. On the fixture that means the configurable design must keep at least 77.8\% of the fixed design's clock, and routed timing is not yet measured. The next gain needs hardware accumulation plus overlapped loading: the analytical 64-PE model predicts $1.138\times$ over the current adaptive design (57 of 70 cases improve), if accumulator bandwidth keeps up.
 \end{itemize}
 
-\subsection{One optimization, start to finish}
+\subsection{Operand Multicast}
 \label{sec:opt}
-\textbf{Symptom.} The first RTL measurement showed four-way cutting the $(8,4,8)$ kernel from 30 to 14 enabled clocks, yet the full job took 85 cycles against 77 for fixed. \textbf{Measurement.} A per-cycle attribution (load, accept, compute, stall) over a 960-run port sweep showed that loading had doubled: unicast sends 128 source words instead of 64. \textbf{Change.} We added a multicast bit to each operand write lane. One transfer now writes both edge banks, at the cost of one bit and a second write enable. \textbf{Result.} 81 $\to$ 49 cycles at 2/8 words per cycle (Figure~\ref{fig:rtl}). The replay geomean rose from 1.069$\times$ to 1.116$\times$. The bottleneck moved to the result port and to deep-$K$ GEMMs. A seeded bug that skipped the second bank was caught by 60 value mismatches.
+An initial RTL check measured 85 cycles for four-way unicast and 77 cycles for fixed under its shared-port fixture. The subsequent 960-run sweep separated operand loading, command acceptance, computation, and output stalls. At the 2/8-word-per-cycle setting, unicast sent 128 source words compared with 64 for fixed. A multicast bit on each write lane enables both edge banks from one transfer. This reduced four-way latency from 81 to 49 cycles at that setting (Figure~\ref{fig:rtl}). Across sequences, the RTL-profile scheduler increased from $1.069\times$ with unicast to $1.116\times$ with multicast. Disabling the second bank in a fault-injection run produced 60 value mismatches. Source: \file{rtl/RESULTS.md} and \file{rtl/study/results/replay.csv}.

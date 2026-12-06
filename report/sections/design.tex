@@ -1,4 +1,4 @@
-﻿\begin{figure}[!ht]
+\begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[>=latex,every node/.style={font=\small},box/.style={draw,align=center,minimum height=11mm,text width=31mm,inner sep=3pt}]
 \node[box] (shapes) at (0,0) {Ordered GEMMs\\$(M,K,N)$};
@@ -12,25 +12,33 @@
 \draw[->] (plan)--(ports); \draw[->] (ports)--(pes); \draw[->] (pes)--(sink);
 \draw[->] (plan.south west)--(pes.north east);
 \end{tikzpicture}
-\caption{Control and data flow. The top row runs in Python on the host. The bottom row is the fabric: the RTL prototype, or the $128\times128$ software model.}
+\caption{Host scheduling and fabric execution. The host compiles mode and tile descriptors. The fabric consumes staged operands and emits result beats.}
 \label{fig:architecture}
 \end{figure}
 
-\textbf{Fixed core.} For \(C[M,N]=A[M,K]\,B[K,N]\), physical rows hold \(K\), columns hold \(N\), and rows of \(A\) stream through in waves of up to \(w\) rows. Each PE keeps one element of \(B\) stationary, passes activations right and partial sums down, and does one multiply-accumulate (MAC) per clock. A wave of \(m\) rows on an \(R\)-row core takes \(m+2R+n-2\) clocks, including \(R\) clocks of weight preload. Utilization is \(MKN/(R\,C\,T)\), with every PE and every clock in the denominator. The register-level model \file{systolic/model.py} is the reference for all other tools (Appendix~\ref{app:design}).
+\subsection{Weight-Stationary Dataflow}
+For \(C[M,N]=A[M,K]\,B[K,N]\), the array maps \(K\) to physical rows and \(N\) to physical columns. Rows of \(A\) enter in waves of up to \(w\) rows. Each PE holds one element of \(B\), forwards activations to the right and partial sums down, and performs one multiply-accumulate (MAC) per enabled cycle with valid operands. A wave with \(m\) input rows and \(n\) active columns takes \(m+2R+n-2\) cycles on a core with \(R\) physical rows, including \(R\) cycles to preload weights. Utilization is \(MKN/(RCT)\) for the full \(R\)-by-\(C\) array over \(T\) cycles. Appendix~\ref{app:design} derives the timing used to check the register-level model.
 
-\textbf{Partitionable fabric.} Four \(64\times64\) blocks run as one \(128\times128\), two \(64\times128\) (row split), two \(128\times64\) (column split), or four \(64\times64\) cores. The PE count and buffer budget stay the same in every mode. Cores take disjoint output tiles in parallel, or optionally split one tile's \(K\) range and pay for cross-core adds. The RTL prototype is the same design at \(8\times8\) scale, built from \(4\times4\) blocks.
+\textbf{Partitionable fabric.} Four \(64\times64\) blocks run as one \(128\times128\), two \(64\times128\) (row split), two \(128\times64\) (column split), or four \(64\times64\) cores. The PE count and buffer budget stay the same in every mode. The software model assigns disjoint output tiles to cores in a round and waits for the slowest core before advancing. It also supports splitting one tile's \(K\) range across cores, with an explicit cross-core reduction cost. The smaller $8\times8$ RTL prototype validates the four geometries with $4\times4$ blocks. For multi-$K$ work, its testbench accumulates the partial results.
 
 \textbf{Scheduler.} For each GEMM, the host lists the legal mode and tiling plans and attaches a cost from simulation, a heuristic, or a 16-unit MLP. Dynamic programming over the ordered sequence then minimizes total cycles plus a charge per geometry change. A cache keyed by the workload and the incoming mode reuses compiled paths.
 
-\textbf{CPU and hardware split.} Planning runs on one host thread before execution. Shape sweeps fan independent wave simulations out to worker processes; each worker owns its own state. The RTL uses ready/valid handshakes: operand writes are blocked while a job runs, a pending result beat stays stable under backpressure, and a mode change waits until the previous job's outputs have drained.
+\subsection{Schedule Compilation and Execution}
+Each candidate fixes a block geometry, a tiling, and, in the larger models, a policy for serving inputs and results. Two candidates can perform the same useful MACs but require different numbers of padded waves, shared writes, or partial-result transfers. The scheduler evaluates those costs along with computation. If changing geometry helps one GEMM by less than it costs to change back for the next, the sequence optimizer can keep the current mode.
+
+The compiled path holds a plan for each GEMM. In the RTL replay, the testbench translates this path into mode requests and tile commands, stages the operands, and accepts tagged result beats. The internal column cut can take activations from its neighbor or from a local bank. The row cut can take the neighbor's weights and sums or use local weights and start a new sum at zero. Figure~\ref{fig:rtlboundary} shows these choices.
+
+The MLP predicts a scalar cycle cost for a legal candidate from the shape, tile and transfer features. The scheduler can use those costs directly or use their ranking to decide which candidates to profile. A heuristic uses simpler estimates from the same dimensions. A cache hit reuses the compiled path and skips either predictor. Appendix~\ref{app:design} gives the recurrence and training configuration.
+
+Planning runs on one host thread. During characterization, independent worker processes simulate separate waves. The RTL accepts operand writes while idle and keeps pending result data stable until the sink accepts it. The controller applies a mode change after the previous job's outputs have drained.
 
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}p{.25\linewidth}X@{}}
-\toprule Decision & Rejected alternative & Reason (measured) \\ \midrule
+\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}P{.24\linewidth}Y@{}}
+\toprule Design decision & Alternative evaluated & Experimental evidence \\ \midrule
 Minimize completion cycles & Maximize per-GEMM utilization (proposal) & Always-four-way, with unicast writes, was faster than fixed in only 1/12 RTL replays. \\
 Multicast operand writes & Duplicate writes per core & 81 $\to$ 49 cycles on the fixture (\S\ref{sec:opt}). \\
 Plan offline, reuse from cache & Profile on the request path & Profiling took 8.16--42.18 s; a cache hit takes 5.2--6.6\,\textmu s. \\
 \bottomrule
 \end{tabularx}
 \end{center}
-Since the proposal, the objective changed from per-GEMM utilization to whole-sequence cycles, and the project added an RTL prototype (\S\ref{sec:scope}).
+Section~\ref{sec:scope} discusses how these decisions changed the scope of the original proposal.

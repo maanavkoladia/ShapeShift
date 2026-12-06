@@ -1,8 +1,8 @@
-﻿\textbf{Reference.} Exact integer matrix multiplication, and the unchanged register-level model (\file{systolic/model.py}, SHA-256 \texttt{3ab1900c\ldots}). All comparisons are exact. Every tool uses integer arithmetic (Python unbounded, RTL INT8$\times$INT8$\to$INT32 with reductions sized to avoid overflow), so we use no tolerance.
+The numerical reference is direct integer matrix multiplication. The register-level simulator (\file{systolic/model.py}, SHA-256 prefix \texttt{3ab1900c}) supplies per-cycle expectations. Python uses unbounded integers. The RTL tests use signed INT8 operands and INT32 accumulation with bounded reduction lengths. Verification requires exact equality.
 
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}Xr@{}}
-\toprule Check & What it compares & Result \\ \midrule
+\begin{tabularx}{\linewidth}{@{}P{.25\linewidth}Yr@{}}
+\toprule Test & Verification criterion & Result \\ \midrule
 Model audit & Independent timing formula, per-clock MAC locations, per-PE counts, numeric vs shape-only runs; 7 array configurations & PASS \\
 Software unit tests & All fabric plans vs direct GEMM; DP vs brute force on 80 random sequences; memory conservation; cache keys; output beats vs register trace & 41/41 PASS \\
 $128\times128$ study & Memoized waves vs direct full-GEMM runs on every configuration & PASS \\
@@ -17,6 +17,10 @@ Cycle estimator & Python prototype estimator vs saved RTL measurements & 1,632/1
 
 The RTL testbench also randomizes backpressure and input stalls, and checks that a pending result stays bit-identical until it is accepted. It also runs mode switches with a job in flight. Appendix~\ref{app:checks} lists the fixtures.
 
-\textbf{Concurrency tools.} The planner is single-threaded and the hardware is RTL, so ThreadSanitizer and compute-sanitizer do not apply. RTL concurrency is covered by the handshake checks above. There is no CI.
+The matrix comparison verifies tile placement and accumulation across $K$. The per-cycle MAC mask detects missing or unexpected operations. The output checker verifies lane assignment, final flags and exactly-once delivery. The stall tests verify output stability under backpressure. The mode-switch tests verify that commands targeting a new geometry wait for the active job to drain.
 
-\textbf{Known limitations.} Multi-$K$ accumulation happens in the testbench, not in hardware. Writing operands while a job is busy is unsupported. Descriptor extents are not checked in hardware. No floating-point mode exists, and nothing has been synthesized.
+The cost estimator is a separate check of performance accounting. It matched the saved RTL port sweep and per-GEMM profiles exactly under the tested interface. The later schedule comparison composes these measured per-GEMM costs with a switch charge. Its agreement with the profile oracle validates mode selection on those cases and is distinct from replaying complete sequences in RTL.
+
+
+
+\textbf{Verification scope.} Multi-$K$ accumulation occurs in the testbench. The RTL accepts operand writes while idle and expects the host to provide legal descriptor extents. Verification covers the integer design in simulation. Floating-point and post-synthesis behavior remain outside its scope.
